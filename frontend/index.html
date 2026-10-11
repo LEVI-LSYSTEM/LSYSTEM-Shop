@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LSYSTEM | ЗВУК ВЕЗДЕ</title>
+
+  <!-- ===== СТИЛИ ===== -->
+  <link rel="stylesheet" href="/styles/base.css">
+  <link rel="stylesheet" href="/styles/layout.css">
+  <link rel="stylesheet" href="/styles/components.css">
+  <link rel="stylesheet" href="/styles/pages.css">
+
+  <!-- ===== ШРИФТЫ ===== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ===== ОБЩИЕ КОМПОНЕНТЫ (шапка / модалки / подвал) ===== -->
+  <div id="header-placeholder"></div>
+  <div id="modals-placeholder"></div>
+
+  <!-- ===== HERO-БЛОК ===== -->
+  <section class="hero" id="hero">
+
+    <!-- Софиты -->
+    <div class="hero__spotlights">
+      <div class="hero__spot"></div>
+      <div class="hero__spot"></div>
+      <div class="hero__spot"></div>
+      <div class="hero__spot"></div>
+      <div class="hero__spot"></div>
+      <div class="hero__side-spot"></div>
+      <div class="hero__side-spot"></div>
+      <div class="hero__floor-spot"></div>
+      <div class="hero__floor-spot"></div>
+      <div class="hero__floor-spot"></div>
+    </div>
+
+    <!-- Дальние мигающие софиты -->
+    <div class="hero__far-spotlights">
+      <div class="far-spot"></div>
+      <div class="far-spot"></div>
+      <div class="far-spot"></div>
+      <div class="far-spot"></div>
+      <div class="far-spot"></div>
+      <div class="far-spot"></div>
+      <div class="far-spot"></div>
+      <div class="far-spot"></div>
+      <div class="far-spot"></div>
+      <div class="far-spot"></div>
+    </div>
+
+    <!-- Пол -->
+    <div class="hero__floor">
+      <div class="hero__floor-inner"></div>
+    </div>
+    <div class="hero__floor-glow"></div>
+    <div class="hero__floor-shadow"></div>
+
+    <!-- Дымка и эффекты -->
+    <div class="hero__haze"></div>
+    <div class="hero__metal"></div>
+    <div class="hero__vignette"></div>
+
+    <!-- Частицы -->
+    <div class="hero__particles">
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+
+    <!-- Контент -->
+    <div class="hero__content">
+
+      <!-- Неоновая вывеска -->
+      <div class="hero__neon">
+        <h1 class="hero__title">
+          <span class="hero__line">
+            <span class="hero__char" data-char="З">З</span>
+            <span class="hero__char" data-char="В">В</span>
+            <span class="hero__char" data-char="У">У</span>
+            <span class="hero__char" data-char="К">К</span>
+          </span>
+          <span class="hero__line">
+            <span class="hero__char" data-char="В">В</span>
+            <span class="hero__char" data-char="Е">Е</span>
+            <span class="hero__char" data-char="З">З</span>
+            <span class="hero__char" data-char="Д">Д</span>
+            <span class="hero__char" data-char="Е">Е</span>
+          </span>
+        </h1>
+      </div>
+
+      <!-- Карточка товара с автолистанием -->
+      <div class="hero__card-wrapper">
+        <button class="hero__arrow hero__arrow--prev" id="prevCard" aria-label="Предыдущий товар">
+          <span data-icon="chevronLeft"></span>
+        </button>
+        <div class="hero__card-container">
+          <div class="hero__card-slider" id="cardSlider"></div>
+        </div>
+        <button class="hero__arrow hero__arrow--next" id="nextCard" aria-label="Следующий товар">
+          <span data-icon="chevronRight"></span>
+        </button>
+      </div>
+
+      <!-- Индикаторы -->
+      <div class="hero__dots" id="dotsContainer"></div>
+
+      <!-- Кнопка в каталог -->
+      <a href="#catalog" class="hero__cta">
+        <span>Перейти в каталог</span>
+        <span data-icon="arrowRight"></span>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- ===== SOCIAL PROOF ПАНЕЛЬ ===== -->
+  <section class="social-proof" id="socialProof">
+    <div class="social-proof__container">
+      <div class="social-proof__grid">
+
+        <!-- Блок 1: Видеообзоры -->
+        <div class="social-proof__block social-proof__block--video">
+          <div class="social-proof__header">
+            <span class="social-proof__icon" data-icon="video"></span>
+            <span class="social-proof__label">Видеообзоры</span>
+          </div>
+          <div class="social-proof__carousel" id="videoCarousel">
+            <div class="social-proof__track" id="videoTrack"></div>
+            <button class="social-proof__nav-btn social-proof__nav-btn--prev" id="videoPrev" aria-label="Предыдущий">
+              <span data-icon="chevronLeft"></span>
+            </button>
+            <button class="social-proof__nav-btn social-proof__nav-btn--next" id="videoNext" aria-label="Следующий">
+              <span data-icon="chevronRight"></span>
+            </button>
+          </div>
+          <div class="social-proof__dots" id="videoDots"></div>
+        </div>
+
+        <!-- Блок 2: Установки -->
+        <div class="social-proof__block social-proof__block--install">
+          <div class="social-proof__header">
+            <span class="social-proof__icon" data-icon="camera"></span>
+            <span class="social-proof__label">Установки</span>
+          </div>
+          <div class="social-proof__carousel" id="installCarousel">
+            <div class="social-proof__track" id="installTrack"></div>
+            <button class="social-proof__nav-btn social-proof__nav-btn--prev" id="installPrev" aria-label="Предыдущий">
+              <span data-icon="chevronLeft"></span>
+            </button>
+            <button class="social-proof__nav-btn social-proof__nav-btn--next" id="installNext" aria-label="Следующий">
+              <span data-icon="chevronRight"></span>
+            </button>
+          </div>
+          <div class="social-proof__dots" id="installDots"></div>
+        </div>
+
+        <!-- Блок 3: Отзывы -->
+        <div class="social-proof__block social-proof__block--reviews">
+          <div class="social-proof__header">
+            <span class="social-proof__icon" data-icon="star"></span>
+            <span class="social-proof__label">Отзывы</span>
+          </div>
+          <div class="social-proof__reviews" id="reviewsContainer"></div>
+        </div>
+
+        <!-- Блок 4: Отзывы клиентов -->
+        <div class="social-proof__block social-proof__block--customer-reviews">
+          <div class="social-proof__header">
+            <span class="social-proof__icon" data-icon="star"></span>
+            <span class="social-proof__label">Отзывы клиентов</span>
+          </div>
+          <div class="social-proof__carousel" id="customerReviewsCarousel">
+            <div class="social-proof__track" id="customerReviewsTrack"></div>
+            <button class="social-proof__nav-btn social-proof__nav-btn--prev" id="customerReviewsPrev" aria-label="Предыдущий отзыв">
+              <span data-icon="chevronLeft"></span>
+            </button>
+            <button class="social-proof__nav-btn social-proof__nav-btn--next" id="customerReviewsNext" aria-label="Следующий отзыв">
+              <span data-icon="chevronRight"></span>
+            </button>
+          </div>
+          <div class="social-proof__dots" id="customerReviewsDots"></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== КАТАЛОГ ===== -->
+  <section class="catalog" id="catalog">
+    <div class="catalog__container">
+      <h2 class="catalog__title">Каталог</h2>
+
+      <!-- Категории -->
+      <div class="catalog__categories" id="categoriesContainer"></div>
+
+      <!-- Подкатегории -->
+      <div class="catalog__subcategories" id="subcategoriesContainer"></div>
+
+      <!-- Поиск и фильтры -->
+      <div class="catalog__filters-row">
+        <div class="catalog__search-wrapper">
+          <input type="text" class="catalog__search" id="searchInput" placeholder="Поиск товаров..." autocomplete="off">
+          <span class="catalog__search-icon" data-icon="search"></span>
+          <button class="catalog__search-clear" id="searchClear" aria-label="Очистить поиск">
+            <span data-icon="close"></span>
+          </button>
+        </div>
+
+        <div class="catalog__filters">
+          <div class="catalog__filter-group">
+            <label class="catalog__filter-label">Цена</label>
+            <div class="catalog__price-slider">
+              <input type="range" min="0" max="500000" value="500000" class="catalog__slider" id="priceSlider">
+              <span class="catalog__price-value" id="priceValue">500 000 ₽</span>
+            </div>
+          </div>
+
+          <div class="catalog__filter-group">
+            <label class="catalog__filter-label">Новинки</label>
+            <label class="catalog__toggle">
+              <input type="checkbox" id="newOnly">
+              <span class="catalog__toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="catalog__filter-group">
+            <label class="catalog__filter-label">В наличии</label>
+            <label class="catalog__toggle">
+              <input type="checkbox" id="inStockOnly" checked>
+              <span class="catalog__toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Сетка товаров -->
+      <div class="catalog__grid" id="catalogGrid"></div>
+
+      <!-- Кнопка показать больше -->
+      <button class="catalog__load-more" id="loadMore">Показать больше</button>
+    </div>
+  </section>
+
+  <!-- ===== ПОДВАЛ ===== -->
+  <div id="footer-placeholder"></div>
+
+  <!-- ===== СКРИПТЫ ===== -->
+  <script type="module" src="/js/components.js"></script>
+  <script type="module" src="/js/main.js"></script>
+
+</body>
+</html>

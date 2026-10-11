@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LSYSTEM Shop ADMIN</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <!-- Яндекс.Метрика -->
+    <script>
+        (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j=0; j<document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+        (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+
+        ym(12345678, "init", {
+            clickmap:true,
+            trackLinks:true,
+            accurateTrackBounce:true,
+            webvisor:true
+        });
+    </script>
+    <noscript><div><img src="https://mc.yandex.ru/watch/12345678" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+    
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+    <!-- ===== ШАПКА ===== -->
+    <header class="admin-header">
+        <div class="admin-header__container">
+            <div class="admin-header__logo">
+                <img src="logo.png" alt="LSYSTEM">
+                <span>LSYSTEM Shop ADMIN</span>
+            </div>
+            <div class="admin-header__right">
+                <span class="admin-header__user" id="adminUser">admin</span>
+                <button class="admin-header__logout" id="logoutBtn">Выйти</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== САЙДБАР ===== -->
+    <aside class="admin-sidebar">
+        <nav class="admin-nav">
+            <a href="#" class="admin-nav__link active" data-tab="dashboard">📊 Главная</a>
+            <a href="#" class="admin-nav__link" data-tab="statistics">📈 Статистика</a>
+            <a href="#" class="admin-nav__link" data-tab="categories">📂 Категории</a>
+            <a href="#" class="admin-nav__link" data-tab="subcategories">📁 Подкатегории</a>
+            <a href="#" class="admin-nav__link" data-tab="products">📦 Товары</a>
+            <a href="#" class="admin-nav__link" data-tab="faq">📖 FAQ</a>
+            <a href="#" class="admin-nav__link" data-tab="social-proof">⭐ Социальные доказательства</a>
+        </nav>
+    </aside>
+
+    <!-- ===== ОСНОВНОЙ КОНТЕНТ ===== -->
+    <main class="admin-content">
+        <!-- ===== DASHBOARD ===== -->
+        <section class="admin-tab active" id="tab-dashboard">
+            <div class="admin-tab__header">
+                <h2 class="admin-tab__title">📊 Главная</h2>
+                <span class="admin-tab__time" id="currentTime"></span>
+            </div>
+            <div class="admin-stats" id="statsContainer">
+                <div class="admin-stat">
+                    <span class="admin-stat__value" id="statCategories">0</span>
+                    <span class="admin-stat__label">Категорий</span>
+                </div>
+                <div class="admin-stat">
+                    <span class="admin-stat__value" id="statSubcategories">0</span>
+                    <span class="admin-stat__label">Подкатегорий</span>
+                </div>
+                <div class="admin-stat">
+                    <span class="admin-stat__value" id="statProducts">0</span>
+                    <span class="admin-stat__label">Товаров</span>
+                </div>
+                <div class="admin-stat">
+                    <span class="admin-stat__value" id="statFaq">0</span>
+                    <span class="admin-stat__label">FAQ</span>
+                </div>
+            </div>
+            <div class="admin-welcome">
+                <div class="admin-welcome__icon">🚀</div>
+                <h3>Добро пожаловать в панель управления!</h3>
+                <p>Здесь вы можете управлять категориями, подкатегориями, товарами и FAQ.</p>
+                <div class="admin-welcome__shortcuts">
+                    <a href="#" class="admin-shortcut" data-tab="products">📦 Добавить товар</a>
+                    <a href="#" class="admin-shortcut" data-tab="categories">📂 Управлять категориями</a>
+                    <a href="#" class="admin-shortcut" data-tab="faq">📖 Управлять FAQ</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== СТАТИСТИКА ===== -->
+        <section class="admin-tab" id="tab-statistics">
+            <div class="admin-tab__header">
+                <h2 class="admin-tab__title">📈 Статистика</h2>
+                <button class="admin-btn admin-btn--refresh" id="refreshStatsBtn">🔄 Обновить</button>
+            </div>
+
+            <!-- Яндекс.Метрика -->
+            <div class="stats-metric">
+                <div class="stats-metric__header">
+                    <span class="stats-metric__icon">📊</span>
+                    <span class="stats-metric__title">Яндекс.Метрика</span>
+                    <span class="stats-metric__status" id="metricStatus">⏳ Загрузка...</span>
+                </div>
+                <div class="stats-metric__body" id="metricData">
+                    <div class="stats-metric__placeholder">
+                        Данные загружаются из Яндекс.Метрики...
+                    </div>
+                </div>
+                <div class="stats-metric__footer">
+                    <button class="admin-btn admin-btn--refresh" id="refreshMetricBtn">🔄 Обновить метрику</button>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <!-- Общая статистика -->
+                <div class="stats-card stats-card--primary">
+                    <div class="stats-card__header">
+                        <span class="stats-card__icon">📊</span>
+                        <span class="stats-card__title">Общая статистика</span>
+                    </div>
+                    <div class="stats-card__body">
+                        <div class="stats-row">
+                            <span class="stats-row__label">Всего категорий</span>
+                            <span class="stats-row__value" id="statCategoriesTotal">0</span>
+                        </div>
+                        <div class="stats-row">
+                            <span class="stats-row__label">Всего подкатегорий</span>
+                            <span class="stats-row__value" id="statSubcategoriesTotal">0</span>
+                        </div>
+                        <div class="stats-row">
+                            <span class="stats-row__label">Всего товаров</span>
+                            <span class="stats-row__value" id="statProductsTotal">0</span>
+                        </div>
+                        <div class="stats-row">
+                            <span class="stats-row__label">Всего FAQ</span>
+                            <span class="stats-row__value" id="statFaqTotal">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Товары -->
+                <div class="stats-card stats-card--accent">
+                    <div class="stats-card__header">
+                        <span class="stats-card__icon">📦</span>
+                        <span class="stats-card__title">Товары</span>
+                    </div>
+                    <div class="stats-card__body">
+                        <div class="stats-row">
+                            <span class="stats-row__label">Новинки</span>
+                            <span class="stats-row__value stats-row__value--new" id="statProductsNew">0</span>
+                        </div>
+                        <div class="stats-row">
+                            <span class="stats-row__label">В наличии</span>
+                            <span class="stats-row__value stats-row__value--stock" id="statProductsInStock">0</span>
+                        </div>
+                        <div class="stats-row">
+                            <span class="stats-row__label">Нет в наличии</span>
+                            <span class="stats-row__value stats-row__value--out" id="statProductsOutStock">0</span>
+                        </div>
+                        <div class="stats-row">
+                            <span class="stats-row__label">Средняя цена</span>
+                            <span class="stats-row__value" id="statProductsAvgPrice">0 ₽</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Категории -->
+                <div class="stats-card stats-card--info">
+                    <div class="stats-card__header">
+                        <span class="stats-card__icon">📂</span>
+                        <span class="stats-card__title">Категории</span>
+                    </div>
+                    <div class="stats-card__body">
+                        <div class="stats-row">
+                            <span class="stats-row__label">Активных категорий</span>
+                            <span class="stats-row__value" id="statCategoriesActive">0</span>
+                        </div>
+                        <div class="stats-row">
+                            <span class="stats-row__label">С подкатегориями</span>
+                            <span class="stats-row__value" id="statCategoriesWithSub">0</span>
+                        </div>
+                        <div class="stats-row">
+                            <span class="stats-row__label">Пустых категорий</span>
+                            <span class="stats-row__value stats-row__value--out" id="statCategoriesEmpty">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ -->
+                <div class="stats-card stats-card--success">
+                    <div class="stats-card__header">
+                        <span class="stats-card__icon">📖</span>
+                        <span class="stats-card__title">FAQ</span>
+                    </div>
+                    <div class="stats-card__body">
+                        <div class="stats-row">
+                            <span class="stats-row__label">Всего вопросов</span>
+                            <span class="stats-row__value" id="statFaqTotal2">0</span>
+                        </div>
+                        <div class="stats-row">
+                            <span class="stats-row__label">С деталями</span>
+                            <span class="stats-row__value" id="statFaqWithDetails">0</span>
+                        </div>
+                        <div class="stats-row">
+                            <span class="stats-row__label">Без деталей</span>
+                            <span class="stats-row__value stats-row__value--out" id="statFaqWithoutDetails">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== КАТЕГОРИИ ===== -->
+        <section class="admin-tab" id="tab-categories">
+            <div class="admin-tab__header">
+                <h2 class="admin-tab__title">📂 Категории</h2>
+                <button class="admin-btn admin-btn--add" data-modal="category">+ Добавить категорию</button>
+            </div>
+            <div class="admin-table-wrapper">
+                <table class="admin-table" id="categoriesTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Иконка</th>
+                            <th>Название</th>
+                            <th>Порядок</th>
+                            <th>Подкатегорий</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="categoriesBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===== ПОДКАТЕГОРИИ ===== -->
+        <section class="admin-tab" id="tab-subcategories">
+            <div class="admin-tab__header">
+                <h2 class="admin-tab__title">📁 Подкатегории</h2>
+                <button class="admin-btn admin-btn--add" data-modal="subcategory">+ Добавить подкатегорию</button>
+            </div>
+            <div class="admin-table-wrapper">
+                <table class="admin-table" id="subcategoriesTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Название</th>
+                            <th>Категория</th>
+                            <th>Порядок</th>
+                            <th>Товаров</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="subcategoriesBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===== ТОВАРЫ ===== -->
+        <section class="admin-tab" id="tab-products">
+            <div class="admin-tab__header">
+                <h2 class="admin-tab__title">📦 Товары</h2>
+                <button class="admin-btn admin-btn--add" data-modal="product">+ Добавить товар</button>
+            </div>
+            <div class="admin-table-wrapper">
+                <table class="admin-table admin-table--products" id="productsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Название</th>
+                            <th>Цена</th>
+                            <th>Категория</th>
+                            <th>Подкатегория</th>
+                            <th>Новинка</th>
+                            <th>В наличии</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===== FAQ ===== -->
+        <section class="admin-tab" id="tab-faq">
+            <div class="admin-tab__header">
+                <h2 class="admin-tab__title">📖 FAQ</h2>
+                <button class="admin-btn admin-btn--add" data-modal="faq">+ Добавить FAQ</button>
+            </div>
+            <div class="admin-table-wrapper">
+                <table class="admin-table" id="faqTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Тема</th>
+                            <th>Заголовок</th>
+                            <th>Детали</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="faqBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===== SOCIAL PROOF ===== -->
+        <section class="admin-tab" id="tab-social-proof">
+            <div class="admin-tab__header">
+                <h2 class="admin-tab__title">⭐ Социальные доказательства</h2>
+                <button class="admin-btn admin-btn--add" data-modal="social-proof">+ Добавить запись</button>
+            </div>
+            
+            <div class="admin-table-wrapper">
+                <table class="admin-table" id="socialProofTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Тип</th>
+                            <th>Заголовок</th>
+                            <th>Автор</th>
+                            <th>Платформа</th>
+                            <th>Кол-во</th>
+                            <th>Рейтинг</th>
+                            <th>Активно</th>
+                            <th>Порядок</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="socialProofBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===== МОДАЛКИ ===== -->
+    <div class="admin-modal-overlay" id="adminModal">
+        <div class="admin-modal">
+            <button class="admin-modal__close" id="modalClose">✕</button>
+            <h2 class="admin-modal__title" id="modalTitle">Добавить</h2>
+            <div class="admin-modal__body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- ===== ПОДКЛЮЧЕНИЕ СКРИПТОВ ===== -->
+    <script>
+        const SUPABASE_URL = 'https://hveiwcrofbpdiwuimcet.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh2ZWl3Y3JvZmJwZGl3dWltY2V0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwNDcwMzgsImV4cCI6MjEwMjYyMzAzOH0.XpzT32utXdkfPQMuQpyJA7_faGnheQoSAERsxBx5y58';
+        window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    </script>
+    <script src="admin.js"></script>
+
+</body>
+</html>

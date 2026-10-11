@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Личный кабинет — LSYSTEM</title>
+
+  <link rel="stylesheet" href="/styles/base.css">
+  <link rel="stylesheet" href="/styles/layout.css">
+  <link rel="stylesheet" href="/styles/components.css">
+  <link rel="stylesheet" href="/styles/pages.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div id="header-placeholder"></div>
+  <div id="modals-placeholder"></div>
+
+  <div class="profile-wrapper" id="profileWrapper">
+    <div class="dashboard" id="dashboard">
+
+      <!-- Шапка ЛК -->
+      <div class="dashboard__header">
+        <div class="dashboard__identity">
+          <span class="dashboard__eyebrow">ЛИЧНЫЙ КАБИНЕТ</span>
+          <div class="dashboard__email" id="userEmail"></div>
+        </div>
+        <div class="dashboard__actions">
+          <button class="account-login" type="button" data-action="login">
+            <span data-icon="login"></span>
+            <span>Войти</span>
+          </button>
+          <button class="logout" id="logoutBtn" type="button" style="display:none" data-action="logout">
+            <span data-icon="logout"></span>
+            <span>Выйти</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Заказы доступны до входа; история появится после авторизации -->
+      <div class="dashboard__orders account-card" id="ordersBlock">
+        <div class="dashboard__orders-title">
+          <span data-icon="package"></span>
+          <span>Мои заказы</span>
+          <span class="badge" id="ordersCount">0</span>
+        </div>
+
+        <div class="orders-tabs" id="ordersTabs">
+          <button class="orders-tab active" data-tab="active" type="button">
+            Актуальные <span class="count" id="activeCount"></span>
+          </button>
+          <button class="orders-tab" data-tab="completed" type="button">
+            Завершённые <span class="count" id="completedCount"></span>
+          </button>
+        </div>
+
+        <div class="orders-list" id="ordersList">
+          <div class="empty-state">
+            <span class="icon" data-icon="package"></span>
+            У вас пока нет заказов
+          </div>
+        </div>
+      </div>
+
+      <section class="account-products account-card" aria-labelledby="accountProductsTitle">
+        <div class="account-products__header">
+          <h2 id="accountProductsTitle">Возможно, вам понравится</h2>
+          <div class="account-products__controls">
+            <button type="button" class="account-products__nav" id="productsPrev" aria-label="Предыдущие товары">‹</button>
+            <button type="button" class="account-products__nav" id="productsNext" aria-label="Следующие товары">›</button>
+          </div>
+        </div>
+        <div class="account-products__viewport">
+          <div class="account-products__track" id="accountProductsTrack"></div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Подробности заказа -->
+  <div class="track-modal-overlay" id="trackModalOverlay">
+    <div class="track-modal">
+      <button class="track-modal__close" type="button" data-modal-close>
+        <span data-icon="close"></span>
+      </button>
+      <div class="track-modal__header">
+        <span data-icon="package"></span>
+        <h3>Подробности заказа</h3>
+      </div>
+      <div class="track-modal__body">
+        <div class="track-modal__row">
+          <span class="track-modal__label">Номер заказа</span>
+          <span class="track-modal__value highlight" id="trackOrderId">—</span>
+        </div>
+        <div class="track-modal__row">
+          <span class="track-modal__label">Дата</span>
+          <span class="track-modal__value" id="trackDate">—</span>
+        </div>
+        <div class="track-modal__row">
+          <span class="track-modal__label">Статус</span>
+          <span class="track-modal__value" id="trackStatus">—</span>
+        </div>
+        <div class="track-modal__row">
+          <span class="track-modal__label">Сумма</span>
+          <span class="track-modal__value" id="trackTotal">—</span>
+        </div>
+        <div class="track-modal__row">
+          <span class="track-modal__label">Позиций</span>
+          <span class="track-modal__value" id="trackItems">—</span>
+        </div>
+        <div class="track-modal__items" id="trackOrderItems"></div>
+        <div class="track-modal__track-code">
+          <span>Трек-номер</span>
+          LS-<span id="trackCode">XXXX-XXXX</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-placeholder"></div>
+
+  <script type="module" src="/js/components.js"></script>
+  <script type="module" src="/js/account.js"></script>
+
+</body>
+</html>

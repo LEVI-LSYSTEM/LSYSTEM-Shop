@@ -1,0 +1,1282 @@
+/* ============================================
+   admin.css — LSYSTEM Shop ADMIN
+   ============================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #0a0a0a;
+    font-family: 'Inter', sans-serif;
+    color: #e0e0e0;
+    overflow-x: hidden;
+}
+
+/* ============================================
+   ШАПКА
+   ============================================ */
+.admin-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    background: rgba(10, 10, 10, 0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(212, 180, 140, 0.06);
+    padding: 12px 24px;
+}
+
+.admin-header__container {
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.admin-header__logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.admin-header__logo img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+.admin-header__logo span {
+    font-weight: 700;
+    font-size: 18px;
+    color: #d4b48c;
+    letter-spacing: 1px;
+}
+
+.admin-header__right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.admin-header__user {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.3);
+}
+
+.admin-header__logout {
+    padding: 6px 16px;
+    border-radius: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.02);
+    color: rgba(255, 255, 255, 0.3);
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: all 0.25s;
+}
+
+.admin-header__logout:hover {
+    border-color: rgba(212, 180, 140, 0.1);
+    color: #d4b48c;
+}
+
+/* ============================================
+   САЙДБАР
+   ============================================ */
+.admin-sidebar {
+    position: fixed;
+    top: 68px;
+    left: 0;
+    width: 220px;
+    height: calc(100vh - 68px);
+    background: rgba(15, 15, 15, 0.95);
+    border-right: 1px solid rgba(255, 255, 255, 0.02);
+    padding: 20px 0;
+    overflow-y: auto;
+    z-index: 100;
+}
+
+.admin-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.admin-nav__link {
+    padding: 12px 20px;
+    color: rgba(255, 255, 255, 0.3);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 400;
+    transition: all 0.2s;
+    border-left: 2px solid transparent;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-nav__link:hover {
+    color: rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.admin-nav__link.active {
+    color: #d4b48c;
+    border-left-color: #d4b48c;
+    background: rgba(212, 180, 140, 0.03);
+}
+
+/* ============================================
+   ОСНОВНОЙ КОНТЕНТ
+   ============================================ */
+.admin-content {
+    margin-left: 220px;
+    margin-top: 68px;
+    padding: 24px 32px;
+    min-height: calc(100vh - 68px);
+}
+
+.admin-tab {
+    display: none;
+    animation: fadeIn 0.3s ease;
+}
+
+.admin-tab.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.admin-tab__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.admin-tab__title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #f0ece6;
+}
+
+.admin-tab__time {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.15);
+}
+
+/* ============================================
+   СТАТИСТИКА НА ГЛАВНОЙ
+   ============================================ */
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+.admin-stat {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 16px;
+    padding: 20px 24px;
+    border: 1px solid rgba(255, 255, 255, 0.02);
+    text-align: center;
+    transition: all 0.3s;
+}
+
+.admin-stat:hover {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(212, 180, 140, 0.04);
+    transform: translateY(-2px);
+}
+
+.admin-stat__value {
+    font-size: 32px;
+    font-weight: 700;
+    color: #d4b48c;
+    display: block;
+}
+
+.admin-stat__label {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.2);
+    margin-top: 4px;
+}
+
+/* ============================================
+   WELCOME БЛОК
+   ============================================ */
+.admin-welcome {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 16px;
+    padding: 30px 32px;
+    border: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+.admin-welcome__icon {
+    font-size: 40px;
+    margin-bottom: 8px;
+}
+
+.admin-welcome h3 {
+    font-size: 20px;
+    color: #f0ece6;
+    margin-bottom: 4px;
+}
+
+.admin-welcome p {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.3);
+    margin-bottom: 16px;
+}
+
+.admin-welcome__shortcuts {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.admin-shortcut {
+    padding: 8px 20px;
+    border-radius: 30px;
+    background: rgba(212, 180, 140, 0.04);
+    border: 1px solid rgba(212, 180, 140, 0.06);
+    color: rgba(255, 255, 255, 0.3);
+    font-size: 13px;
+    text-decoration: none;
+    transition: all 0.25s;
+    cursor: pointer;
+}
+
+.admin-shortcut:hover {
+    background: rgba(212, 180, 140, 0.06);
+    color: #d4b48c;
+    border-color: rgba(212, 180, 140, 0.1);
+}
+
+/* ============================================
+   СТАТИСТИКА — РАСШИРЕННАЯ
+   ============================================ */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.stats-card {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.02);
+    overflow: hidden;
+    transition: all 0.3s;
+}
+
+.stats-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(212, 180, 140, 0.04);
+}
+
+.stats-card__header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+.stats-card__icon {
+    font-size: 20px;
+}
+
+.stats-card__title {
+    font-size: 14px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.4);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stats-card__body {
+    padding: 16px 20px;
+}
+
+.stats-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.01);
+}
+
+.stats-row:last-child {
+    border-bottom: none;
+}
+
+.stats-row__label {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.3);
+}
+
+.stats-row__value {
+    font-size: 14px;
+    font-weight: 600;
+    color: #f0ece6;
+}
+
+.stats-row__value--new {
+    color: #ff2e1c;
+}
+
+.stats-row__value--stock {
+    color: #66dd88;
+}
+
+.stats-row__value--out {
+    color: rgba(255, 255, 255, 0.2);
+}
+
+/* ============================================
+   КНОПКИ
+   ============================================ */
+.admin-btn {
+    padding: 10px 24px;
+    border-radius: 40px;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.admin-btn--add {
+    background: #d4b48c;
+    color: #0a0a0a;
+}
+
+.admin-btn--add:hover {
+    transform: scale(1.02);
+    box-shadow: 0 4px 20px rgba(212, 180, 140, 0.15);
+}
+
+.admin-btn--refresh {
+    background: rgba(255, 255, 255, 0.02);
+    color: rgba(255, 255, 255, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.admin-btn--refresh:hover {
+    border-color: rgba(212, 180, 140, 0.1);
+    color: #d4b48c;
+}
+
+.admin-btn--edit {
+    background: rgba(212, 180, 140, 0.04);
+    color: #d4b48c;
+    border: 1px solid rgba(212, 180, 140, 0.1);
+    padding: 6px 14px;
+    font-size: 12px;
+}
+
+.admin-btn--edit:hover {
+    background: rgba(212, 180, 140, 0.08);
+}
+
+.admin-btn--delete {
+    background: rgba(255, 46, 28, 0.04);
+    color: #ff2e1c;
+    border: 1px solid rgba(255, 46, 28, 0.1);
+    padding: 6px 14px;
+    font-size: 12px;
+}
+
+.admin-btn--delete:hover {
+    background: rgba(255, 46, 28, 0.08);
+}
+
+.admin-btn--save {
+    background: #d4b48c;
+    color: #0a0a0a;
+    padding: 12px 32px;
+}
+
+.admin-btn--save:hover {
+    transform: scale(1.02);
+    box-shadow: 0 4px 20px rgba(212, 180, 140, 0.15);
+}
+
+.admin-btn--cancel {
+    background: rgba(255, 255, 255, 0.02);
+    color: rgba(255, 255, 255, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.admin-btn--cancel:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+/* ============================================
+   ТАБЛИЦЫ
+   ============================================ */
+.admin-table-wrapper {
+    overflow-x: auto;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.admin-table th {
+    text-align: left;
+    padding: 12px 16px;
+    color: rgba(255, 255, 255, 0.2);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.admin-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.admin-table td .actions {
+    display: flex;
+    gap: 6px;
+}
+
+.admin-table td .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.badge--new {
+    background: rgba(255, 46, 28, 0.1);
+    color: #ff2e1c;
+}
+
+.badge--in-stock {
+    background: rgba(50, 200, 80, 0.1);
+    color: #66dd88;
+}
+
+.badge--out-stock {
+    background: rgba(255, 46, 28, 0.05);
+    color: rgba(255, 255, 255, 0.2);
+}
+
+.admin-table tr:hover td {
+    background: rgba(255, 255, 255, 0.01);
+}
+
+/* ============================================
+   МОДАЛКА (улучшенная)
+   ============================================ */
+.admin-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(8px);
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.admin-modal-overlay.active {
+    display: flex;
+}
+
+.admin-modal {
+    background: linear-gradient(145deg, #1a1a1a, #0f0f0f);
+    border-radius: 32px;
+    border: 1px solid rgba(212, 180, 140, 0.06);
+    max-width: 720px;
+    width: 100%;
+    max-height: 90vh;
+    padding: 36px 40px 32px;
+    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.8);
+    position: relative;
+    overflow-y: auto;
+}
+
+.admin-modal::-webkit-scrollbar {
+    width: 4px;
+}
+.admin-modal::-webkit-scrollbar-track {
+    background: transparent;
+}
+.admin-modal::-webkit-scrollbar-thumb {
+    background: rgba(212, 180, 140, 0.15);
+    border-radius: 4px;
+}
+
+.admin-modal__close {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.15);
+    font-size: 24px;
+    cursor: pointer;
+    transition: color 0.2s;
+    font-family: 'Inter', sans-serif;
+    line-height: 1;
+}
+
+.admin-modal__close:hover {
+    color: #d4b48c;
+}
+
+.admin-modal__title {
+    font-size: 26px;
+    font-weight: 700;
+    color: #f0ece6;
+    margin-bottom: 20px;
+    letter-spacing: 0.5px;
+    padding-right: 30px;
+}
+
+/* ============================================
+   ПОЛЯ В МОДАЛКЕ (на всю ширину)
+   ============================================ */
+.admin-modal__body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.admin-modal__body .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+}
+
+.admin-modal__body .field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+}
+
+.admin-modal__body .field input,
+.admin-modal__body .field select,
+.admin-modal__body .field textarea {
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    background: rgba(255, 255, 255, 0.02);
+    color: #f0ece6;
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    transition: border-color 0.3s, background 0.3s;
+    width: 100%;
+}
+
+.admin-modal__body .field input:hover,
+.admin-modal__body .field select:hover,
+.admin-modal__body .field textarea:hover {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.admin-modal__body .field input:focus,
+.admin-modal__body .field select:focus,
+.admin-modal__body .field textarea:focus {
+    outline: none;
+    border-color: rgba(212, 180, 140, 0.15);
+    background: rgba(255, 255, 255, 0.03);
+    box-shadow: 0 0 20px rgba(212, 180, 140, 0.02);
+}
+
+.admin-modal__body .field input::placeholder,
+.admin-modal__body .field textarea::placeholder {
+    color: rgba(255, 255, 255, 0.08);
+}
+
+.admin-modal__body .field textarea {
+    resize: vertical;
+    min-height: 80px;
+    line-height: 1.6;
+}
+
+.admin-modal__body .field select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(255,255,255,0.1)' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 40px;
+}
+
+.admin-modal__body .field select option {
+    background: #1a1a1a;
+    color: #f0ece6;
+}
+
+/* ——— Чекбоксы (Новинка, В наличии) ——— */
+.admin-modal__body .field-checkbox {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 0;
+}
+
+.admin-modal__body .field-checkbox label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.4);
+    text-transform: none;
+    letter-spacing: 0;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.admin-modal__body .field-checkbox label:hover {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.admin-modal__body .field-checkbox input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    appearance: none;
+    -webkit-appearance: none;
+    border: 2px solid rgba(255, 255, 255, 0.06);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.02);
+    cursor: pointer;
+    position: relative;
+    transition: all 0.25s;
+    flex-shrink: 0;
+}
+
+.admin-modal__body .field-checkbox input[type="checkbox"]:checked {
+    border-color: #d4b48c;
+    background: rgba(212, 180, 140, 0.06);
+}
+
+.admin-modal__body .field-checkbox input[type="checkbox"]:checked::after {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #d4b48c;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.admin-modal__body .field-checkbox input[type="checkbox"]:hover {
+    border-color: rgba(212, 180, 140, 0.15);
+}
+
+/* ——— Красивые кастомные чекбоксы "Новинка" и "В наличии" ——— */
+.admin-modal__body .field-checkbox--highlight {
+    position: relative;
+    padding: 10px 16px 10px 48px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.admin-modal__body .field-checkbox--highlight:last-child {
+    margin-bottom: 0;
+}
+
+.admin-modal__body .field-checkbox--highlight:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(212, 180, 140, 0.2);
+    transform: translateX(2px);
+}
+
+/* Скрываем нативный чекбокс */
+.admin-modal__body .field-checkbox--highlight input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    margin: 0;
+    padding: 0;
+    pointer-events: none;
+}
+
+/* Кастомный чекбокс (квадрат) */
+.admin-modal__body .field-checkbox--highlight label {
+    position: relative;
+    padding-left: 0;
+    font-weight: 500;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.85);
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin: 0;
+    line-height: 1.4;
+    min-height: 24px;
+}
+
+/* Создаём кастомный квадрат */
+.admin-modal__body .field-checkbox--highlight label::before {
+    content: '';
+    position: absolute;
+    left: -32px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    border-radius: 8px;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.04);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    flex-shrink: 0;
+    box-sizing: border-box;
+}
+
+/* Стиль для галочки (скрыта по умолчанию) */
+.admin-modal__body .field-checkbox--highlight label::after {
+    content: '✓';
+    position: absolute;
+    left: -29px;
+    top: 50%;
+    transform: translateY(-50%) scale(0);
+    font-size: 16px;
+    font-weight: 700;
+    color: #d4b48c;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 0;
+    line-height: 1;
+    pointer-events: none;
+}
+
+/* Состояние checked */
+.admin-modal__body .field-checkbox--highlight input[type="checkbox"]:checked + label::before {
+    border-color: #d4b48c;
+    background: rgba(212, 180, 140, 0.12);
+    box-shadow: 0 0 20px rgba(212, 180, 140, 0.08), inset 0 0 20px rgba(212, 180, 140, 0.04);
+}
+
+.admin-modal__body .field-checkbox--highlight input[type="checkbox"]:checked + label::after {
+    transform: translateY(-50%) scale(1);
+    opacity: 1;
+}
+
+/* Анимация при наведении на чекбокс */
+.admin-modal__body .field-checkbox--highlight:hover label::before {
+    border-color: rgba(212, 180, 140, 0.4);
+    box-shadow: 0 0 20px rgba(212, 180, 140, 0.04);
+}
+
+/* Фокус для доступности */
+.admin-modal__body .field-checkbox--highlight input[type="checkbox"]:focus + label::before {
+    box-shadow: 0 0 0 3px rgba(212, 180, 140, 0.15), 0 0 20px rgba(212, 180, 140, 0.06);
+}
+
+/* Активное состояние (клик) */
+.admin-modal__body .field-checkbox--highlight input[type="checkbox"]:active + label::before {
+    transform: translateY(-50%) scale(0.92);
+}
+
+/* Дополнительное выравнивание для модалки */
+.admin-modal__body .field-checkbox--highlight label {
+    padding-left: 0;
+    justify-content: flex-start;
+}
+
+/* Для двух чекбоксов в ряд */
+.admin-modal__body .field-checkbox--highlight-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.admin-modal__body .field-checkbox--highlight-wrapper .field-checkbox--highlight {
+    margin-bottom: 0;
+}
+
+/* Альтернативный вариант: если чекбоксы идут подряд в одной строке */
+.admin-modal__body .field-checkbox--inline {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.admin-modal__body .field-checkbox--inline .field-checkbox--highlight {
+    flex: 1;
+    min-width: 150px;
+    margin-bottom: 0;
+}
+
+/* Адаптив для мобильных */
+@media (max-width: 768px) {
+    .admin-modal__body .field-checkbox--highlight-wrapper {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+    
+    .admin-modal__body .field-checkbox--inline {
+        flex-direction: column;
+    }
+    
+    .admin-modal__body .field-checkbox--inline .field-checkbox--highlight {
+        flex: none;
+        width: 100%;
+    }
+}
+
+/* ============================================
+   ХАРАКТЕРИСТИКИ И ГАЛЕРЕЯ
+   ============================================ */
+.spec-field,
+.gallery-field {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 6px;
+    align-items: center;
+}
+
+.spec-field input,
+.gallery-field input {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    background: rgba(255, 255, 255, 0.02);
+    color: #f0ece6;
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    transition: border-color 0.3s;
+}
+
+.spec-field input:focus,
+.gallery-field input:focus {
+    outline: none;
+    border-color: rgba(212, 180, 140, 0.12);
+}
+
+.spec-field .spec-key {
+    flex: 1;
+}
+
+.spec-field .spec-value {
+    flex: 1.5;
+}
+
+.gallery-field .gallery-url {
+    flex: 1;
+}
+
+.spec-remove,
+.gallery-remove {
+    background: rgba(255, 46, 28, 0.04);
+    color: #ff2e1c;
+    border: 1px solid rgba(255, 46, 28, 0.06);
+    border-radius: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 14px;
+    flex-shrink: 0;
+    transition: all 0.25s;
+    font-family: 'Inter', sans-serif;
+}
+
+.spec-remove:hover,
+.gallery-remove:hover {
+    background: rgba(255, 46, 28, 0.08);
+    border-color: rgba(255, 46, 28, 0.1);
+}
+
+.admin-btn--add-spec,
+.admin-btn--add-gallery {
+    background: rgba(212, 180, 140, 0.02);
+    color: rgba(212, 180, 140, 0.3);
+    border: 1px dashed rgba(212, 180, 140, 0.06);
+    padding: 8px 18px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 400;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: all 0.25s;
+    margin-top: 2px;
+    width: fit-content;
+}
+
+.admin-btn--add-spec:hover,
+.admin-btn--add-gallery:hover {
+    background: rgba(212, 180, 140, 0.04);
+    color: #d4b48c;
+    border-color: rgba(212, 180, 140, 0.1);
+}
+
+.admin-modal__body .field small {
+    color: rgba(255, 255, 255, 0.08);
+    font-size: 11px;
+    margin-top: 2px;
+    line-height: 1.4;
+}
+
+/* ============================================
+   КНОПКИ В МОДАЛКЕ
+   ============================================ */
+.admin-modal__actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+.admin-modal__actions .admin-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 12px 24px;
+    font-size: 15px;
+}
+
+/* ============================================
+   СТАТИСТИКА — ЯНДЕКС.МЕТРИКА
+   ============================================ */
+.stats-metric {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.02);
+    margin-bottom: 24px;
+    overflow: hidden;
+    transition: all 0.3s;
+}
+
+.stats-metric:hover {
+    border-color: rgba(212, 180, 140, 0.04);
+}
+
+.stats-metric__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+    flex-wrap: wrap;
+}
+
+.stats-metric__icon {
+    font-size: 20px;
+}
+
+.stats-metric__title {
+    font-size: 14px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.4);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stats-metric__status {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.15);
+    margin-left: auto;
+}
+
+.stats-metric__status.loaded {
+    color: #66dd88;
+}
+
+.stats-metric__status.error {
+    color: #ff4a3a;
+}
+
+.stats-metric__body {
+    padding: 20px;
+    min-height: 80px;
+}
+
+.stats-metric__placeholder {
+    color: rgba(255, 255, 255, 0.15);
+    font-size: 14px;
+    text-align: center;
+    padding: 20px 0;
+}
+
+.stats-metric__data {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+}
+
+.stats-metric__item {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 10px;
+    padding: 12px 16px;
+    text-align: center;
+}
+
+.stats-metric__item-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: #d4b48c;
+    display: block;
+}
+
+.stats-metric__item-label {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.2);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+}
+
+.stats-metric__footer {
+    padding: 12px 20px 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.02);
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* ============================================
+   АДАПТИВ
+   ============================================ */
+@media (max-width: 1024px) {
+    .admin-sidebar {
+        width: 60px;
+    }
+    .admin-sidebar .admin-nav__link span {
+        display: none;
+    }
+    .admin-content {
+        margin-left: 60px;
+        padding: 20px 16px;
+    }
+    .stats-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .admin-sidebar {
+        display: none;
+    }
+    .admin-content {
+        margin-left: 0;
+        margin-top: 60px;
+        padding: 16px;
+    }
+    .admin-header {
+        padding: 10px 16px;
+    }
+    .admin-header__logo span {
+        font-size: 15px;
+    }
+    .admin-stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+    .admin-stat {
+        padding: 16px;
+    }
+    .admin-stat__value {
+        font-size: 24px;
+    }
+    .admin-tab__title {
+        font-size: 20px;
+    }
+    .admin-modal {
+        padding: 24px 18px 20px;
+        max-width: 95vw;
+    }
+    .admin-modal__title {
+        font-size: 22px;
+    }
+    .admin-table-wrapper {
+        font-size: 12px;
+    }
+    .admin-table th,
+    .admin-table td {
+        padding: 8px 10px;
+    }
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    .admin-modal__actions {
+        flex-direction: column;
+    }
+    .admin-modal__actions .admin-btn {
+        width: 100%;
+        justify-content: center;
+    }
+    .spec-field,
+    .gallery-field {
+        flex-wrap: wrap;
+    }
+    .spec-field .spec-key,
+    .spec-field .spec-value,
+    .gallery-field .gallery-url {
+        flex: 1 1 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .admin-header__user {
+        display: none;
+    }
+    .admin-stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+    .admin-stat {
+        padding: 12px;
+    }
+    .admin-stat__value {
+        font-size: 20px;
+    }
+    .admin-welcome {
+        padding: 20px;
+    }
+    .admin-welcome h3 {
+        font-size: 17px;
+    }
+    .admin-welcome__shortcuts {
+        flex-direction: column;
+    }
+    .admin-shortcut {
+        text-align: center;
+    }
+    .stats-card__body {
+        padding: 12px 16px;
+    }
+    .admin-modal {
+        padding: 20px 14px 16px;
+    }
+    .admin-modal__title {
+        font-size: 19px;
+    }
+    .admin-modal__body .field input,
+    .admin-modal__body .field select,
+    .admin-modal__body .field textarea {
+        font-size: 13px;
+        padding: 10px 14px;
+    }
+    .stats-metric__header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+    .stats-metric__status {
+        margin-left: 0;
+    }
+    .stats-metric__data {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+    .stats-metric__item {
+        padding: 10px 12px;
+    }
+    .stats-metric__item-value {
+        font-size: 20px;
+    }
+    .admin-modal__body .field-checkbox {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+}
+
+/* ============================================
+   SOCIAL PROOF — ТАБЛИЦА
+   ============================================ */
+#socialProofTable td {
+    font-size: 13px;
+}
+
+#socialProofTable td code {
+    background: rgba(255, 255, 255, 0.02);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.2);
+}
+
+/* ============================================
+   МОДАЛКА — ПОЛЯ ДЛЯ SOCIAL PROOF
+   ============================================ */
+.field select {
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.02);
+    color: #f0ece6;
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    transition: border-color 0.3s;
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 8L1 3h10z' fill='rgba(255,255,255,0.2)'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+}
+
+.field select option {
+    background: #1a1a1a;
+    color: #f0ece6;
+}
+
+.field select:focus {
+    outline: none;
+    border-color: rgba(212, 180, 140, 0.15);
+}
+
+/* Чекбоксы в модалке */
+.field input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #d4b48c;
+    cursor: pointer;
+}
+
+.field label:has(input[type="checkbox"]) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #f0ece6;
+    cursor: pointer;
+}

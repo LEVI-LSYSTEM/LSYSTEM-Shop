@@ -1,0 +1,22 @@
+# ============================================
+# Защита api/ от прямого доступа к служебным файлам
+# ============================================
+
+# Запрет на .db, .log и всё служебное
+<FilesMatch "\.(db|db-wal|db-shm|log|sqlite|sqlite3)$">
+    Require all denied
+</FilesMatch>
+
+# Запрет на содержимое подпапок
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Прячем lib/, logs/, mail-templates/, data/
+    RewriteRule ^(lib|logs|mail-templates)/ - [F,L]
+</IfModule>
+
+# Не давать листинг папок
+Options -Indexes
+
+# UTF-8 по умолчанию
+AddDefaultCharset UTF-8

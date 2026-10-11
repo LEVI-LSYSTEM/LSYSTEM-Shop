@@ -1,0 +1,15 @@
+[2026-10-05 06:02:37] INFO: mail/file: письмо для sheslev2010@yandex.ru записано в mail.log
+[2026-10-05 06:02:53] INFO: auth/verify: вход user_id=2 email=sheslev2010@yandex.ru
+[2026-10-05 06:02:53] INFO: auth/merge-guest: user_id=2 cart=2 favs=0
+[2026-10-05 06:11:26] INFO: mail/file: письмо для sheslev2010@yandex.ru записано в mail.log
+[2026-10-05 06:11:52] INFO: auth/verify: вход user_id=2 email=sheslev2010@yandex.ru
+[2026-10-05 06:13:21] INFO: mail/file: письмо для levshes2001@gmail.com записано в mail.log
+[2026-10-05 06:13:37] INFO: auth/verify: вход user_id=3 email=levshes2001@gmail.com
+[2026-10-05 06:14:33] INFO: mail/file: письмо для levshes2001@gmail.com записано в mail.log
+[2026-10-05 06:14:41] INFO: auth/verify: вход user_id=3 email=levshes2001@gmail.com
+[2026-10-05 06:14:41] INFO: auth/merge-guest: user_id=3 cart=3 favs=0
+[2026-10-05 06:16:24] INFO: mail/file: письмо для levshes2001@gmail.com записано в mail.log
+[2026-10-05 06:16:35] INFO: auth/verify: вход user_id=3 email=levshes2001@gmail.com
+[2026-10-05 06:20:55] INFO: orders/create: ord_20261005_d8b8c593 user=3 total=201100
+[2026-10-05 06:20:55] INFO: mail/file: письмо для levshes2001@gmail.com записано в mail.log
+[2026-10-05 06:20:55] INFO: mail/file: письмо для admin@lsystem.ru записано в mail.log

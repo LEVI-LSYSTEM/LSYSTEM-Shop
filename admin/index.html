@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LSYSTEM Shop ADMIN — Вход</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0a;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-image: 
+                radial-gradient(ellipse at 50% 30%, rgba(60, 60, 60, 0.15) 0%, transparent 55%),
+                radial-gradient(ellipse at 50% 100%, rgba(180, 120, 80, 0.05) 0%, transparent 60%),
+                linear-gradient(180deg, #0f0f0f 0%, #0a0a0a 50%, #121212 100%);
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: rgba(20, 20, 20, 0.85);
+            backdrop-filter: blur(16px);
+            border-radius: 32px;
+            padding: 40px 36px;
+            border: 1px solid rgba(212, 180, 140, 0.06);
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6);
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .login-logo img {
+            width: 56px;
+            height: 56px;
+            object-fit: contain;
+            margin-bottom: 8px;
+        }
+
+        .login-logo h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #d4b48c;
+            letter-spacing: 2px;
+        }
+
+        .login-logo span {
+            display: block;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.2);
+            font-weight: 300;
+            letter-spacing: 0.5px;
+            margin-top: 2px;
+        }
+
+        .login-error {
+            background: rgba(255, 46, 28, 0.08);
+            border: 1px solid rgba(255, 46, 28, 0.1);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: #ff2e1c;
+            font-size: 14px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .login-error.show {
+            display: block;
+        }
+
+        .login-field {
+            margin-bottom: 16px;
+        }
+
+        .login-field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .login-field input {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, 0.02);
+            color: #f0ece6;
+            font-size: 16px;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.3s;
+        }
+
+        .login-field input::placeholder {
+            color: rgba(255, 255, 255, 0.15);
+        }
+
+        .login-field input:focus {
+            outline: none;
+            border-color: rgba(212, 180, 140, 0.15);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 40px;
+            border: none;
+            background: #d4b48c;
+            color: #0a0a0a;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            margin-top: 8px;
+        }
+
+        .login-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 30px rgba(212, 180, 140, 0.2);
+        }
+
+        .login-btn:active {
+            transform: scale(0.96);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.1);
+        }
+
+        .login-hint {
+            text-align: center;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.1);
+            margin-top: 4px;
+        }
+
+        @media (max-width: 480px) {
+            .login-box {
+                padding: 28px 20px;
+            }
+            .login-logo h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="login-box">
+            <div class="login-logo">
+                <img src="logo.png" alt="LSYSTEM" id="logoImg">
+                <h1>LSYSTEM</h1>
+                <span>Shop ADMIN</span>
+            </div>
+
+            <div class="login-error" id="loginError">Неверный логин или пароль</div>
+
+            <div class="login-field">
+                <label>Email</label>
+                <input type="email" id="loginEmail" placeholder="admin@lsystem.ru" value="admin@lsystem.ru">
+            </div>
+
+            <div class="login-field">
+                <label>Пароль</label>
+                <input type="password" id="loginPassword" placeholder="••••••••" value="admin123">
+            </div>
+
+            <button class="login-btn" id="loginBtn">Войти в панель</button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // 1. КОНФИГУРАЦИЯ SUPABASE (глобальная)
+        // ============================================
+        const SUPABASE_URL = 'https://hveiwcrofbpdiwuimcet.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh2ZWl3Y3JvZmJwZGl3dWltY2V0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwNDcwMzgsImV4cCI6MjEwMjYyMzAzOH0.XpzT32utXdkfPQMuQpyJA7_faGnheQoSAERsxBx5y58';
+
+        // Создаём клиент и сохраняем в window
+        window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // ============================================
+        // 2. ПРОВЕРКА СЕССИИ
+        // ============================================
+        (async function() {
+            const session = sessionStorage.getItem('admin_user');
+            if (session) {
+                try {
+                    const { data, error } = await window.supabaseClient.auth.getUser();
+                    if (!error && data?.user) {
+                        window.location.href = 'dashboard.html';
+                    } else {
+                        sessionStorage.removeItem('admin_user');
+                    }
+                } catch (e) {
+                    sessionStorage.removeItem('admin_user');
+                }
+            }
+        })();
+
+        // ============================================
+        // 3. ЭЛЕМЕНТЫ
+        // ============================================
+        const emailInput = document.getElementById('loginEmail');
+        const passwordInput = document.getElementById('loginPassword');
+        const loginBtn = document.getElementById('loginBtn');
+        const loginError = document.getElementById('loginError');
+
+        // ============================================
+        // 4. АВТОРИЗАЦИЯ ЧЕРЕЗ SUPABASE AUTH
+        // ============================================
+        async function handleLogin() {
+            const email = emailInput.value.trim();
+            const password = passwordInput.value.trim();
+
+            if (!email || !password) {
+                loginError.textContent = 'Заполните все поля';
+                loginError.classList.add('show');
+                return;
+            }
+
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Проверка...';
+            loginError.classList.remove('show');
+
+            try {
+                // Авторизация через Supabase Auth
+                const { data, error } = await window.supabaseClient.auth.signInWithPassword({
+                    email: email,
+                    password: password
+                });
+
+                if (error) {
+                    console.error('Ошибка входа:', error);
+                    loginError.textContent = error.message || 'Неверный email или пароль';
+                    loginError.classList.add('show');
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = 'Войти в панель';
+                    return;
+                }
+
+                if (data?.user) {
+                    // Сохраняем сессию
+                    sessionStorage.setItem('admin_user', JSON.stringify({
+                        id: data.user.id,
+                        email: data.user.email
+                    }));
+                    sessionStorage.setItem('admin_email', data.user.email);
+                    
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 300);
+                } else {
+                    loginError.textContent = 'Неверный email или пароль';
+                    loginError.classList.add('show');
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = 'Войти в панель';
+                }
+
+            } catch (e) {
+                console.error('Ошибка:', e);
+                loginError.textContent = 'Ошибка соединения';
+                loginError.classList.add('show');
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Войти в панель';
+            }
+        }
+
+        // ============================================
+        // 5. ОБРАБОТЧИКИ
+        // ============================================
+        loginBtn.addEventListener('click', handleLogin);
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                handleLogin();
+            }
+        });
+
+        console.log('🔐 LSYSTEM Shop ADMIN');
+        console.log('📝 Email: admin@lsystem.ru | Пароль: admin123');
+    </script>
+
+</body>
+</html>
