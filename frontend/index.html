@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="/styles/base.css">
   <link rel="stylesheet" href="/styles/layout.css">
   <link rel="stylesheet" href="/styles/components.css">
-  <link rel="stylesheet" href="/styles/pages.css">
+  <link rel="stylesheet" href="/styles/pages/common.css">
 
   <!-- ===== ШРИФТЫ ===== -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -128,7 +128,7 @@
       <div class="hero__dots" id="dotsContainer"></div>
 
       <!-- Кнопка в каталог -->
-      <a href="#catalog" class="hero__cta">
+      <a href="#catalogGrid" class="hero__cta">
         <span>Перейти в каталог</span>
         <span data-icon="arrowRight"></span>
       </a>
@@ -210,58 +210,7 @@
 
   <!-- ===== КАТАЛОГ ===== -->
   <section class="catalog" id="catalog">
-    <div class="catalog__container">
-      <h2 class="catalog__title">Каталог</h2>
-
-      <!-- Категории -->
-      <div class="catalog__categories" id="categoriesContainer"></div>
-
-      <!-- Подкатегории -->
-      <div class="catalog__subcategories" id="subcategoriesContainer"></div>
-
-      <!-- Поиск и фильтры -->
-      <div class="catalog__filters-row">
-        <div class="catalog__search-wrapper">
-          <input type="text" class="catalog__search" id="searchInput" placeholder="Поиск товаров..." autocomplete="off">
-          <span class="catalog__search-icon" data-icon="search"></span>
-          <button class="catalog__search-clear" id="searchClear" aria-label="Очистить поиск">
-            <span data-icon="close"></span>
-          </button>
-        </div>
-
-        <div class="catalog__filters">
-          <div class="catalog__filter-group">
-            <label class="catalog__filter-label">Цена</label>
-            <div class="catalog__price-slider">
-              <input type="range" min="0" max="500000" value="500000" class="catalog__slider" id="priceSlider">
-              <span class="catalog__price-value" id="priceValue">500 000 ₽</span>
-            </div>
-          </div>
-
-          <div class="catalog__filter-group">
-            <label class="catalog__filter-label">Новинки</label>
-            <label class="catalog__toggle">
-              <input type="checkbox" id="newOnly">
-              <span class="catalog__toggle-slider"></span>
-            </label>
-          </div>
-
-          <div class="catalog__filter-group">
-            <label class="catalog__filter-label">В наличии</label>
-            <label class="catalog__toggle">
-              <input type="checkbox" id="inStockOnly" checked>
-              <span class="catalog__toggle-slider"></span>
-            </label>
-          </div>
-        </div>
-      </div>
-
-      <!-- Сетка товаров -->
-      <div class="catalog__grid" id="catalogGrid"></div>
-
-      <!-- Кнопка показать больше -->
-      <button class="catalog__load-more" id="loadMore">Показать больше</button>
-    </div>
+    <div class="catalog__container" id="catalogMount"></div>
   </section>
 
   <!-- ===== ПОДВАЛ ===== -->

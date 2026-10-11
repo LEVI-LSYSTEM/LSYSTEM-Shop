@@ -1,0 +1,167 @@
+/* ============================================
+   common.css — Общие стили для страниц LSYSTEM
+   ============================================ */
+
+/* ============================================
+   ПЕРЕМЕННЫЕ СТРАНИЦ
+   ============================================ */
+:root {
+  --p-surface-soft:   rgba(255, 255, 255, 0.02);
+  --p-surface-hover:  rgba(255, 255, 255, 0.04);
+  --p-surface-deep:   rgba(0, 0, 0, 0.4);
+  --p-accent-04:      rgba(212, 180, 140, 0.04);
+  --p-accent-06:      rgba(212, 180, 140, 0.06);
+  --p-accent-08:      rgba(212, 180, 140, 0.08);
+  --p-accent-12:      rgba(212, 180, 140, 0.12);
+  --p-accent-15:      rgba(212, 180, 140, 0.15);
+  --p-accent-20:      rgba(212, 180, 140, 0.20);
+  --p-accent-25:      rgba(212, 180, 140, 0.25);
+  --p-accent-30:      rgba(212, 180, 140, 0.30);
+  --p-red-06:         rgba(255, 46, 28, 0.06);
+  --p-red-08:         rgba(255, 46, 28, 0.08);
+  --p-red-10:         rgba(255, 46, 28, 0.10);
+  --p-red-12:         rgba(255, 46, 28, 0.12);
+  --p-red-15:         rgba(255, 46, 28, 0.15);
+  --p-red-20:         rgba(255, 46, 28, 0.20);
+  --p-red-30:         rgba(255, 46, 28, 0.30);
+  --p-success-10:     rgba(50, 200, 80, 0.10);
+  --p-success-12:     rgba(50, 200, 80, 0.12);
+  --p-success-15:     rgba(50, 200, 80, 0.15);
+  --p-success-20:     rgba(50, 200, 80, 0.20);
+  --p-error-10:       rgba(255, 70, 70, 0.10);
+  --p-error-15:       rgba(255, 70, 70, 0.15);
+  --p-error-20:       rgba(255, 70, 70, 0.20);
+  --p-warning-06:     rgba(255, 200, 50, 0.06);
+  --p-warning-20:     rgba(255, 200, 50, 0.20);
+  --p-tg-12:          rgba(50, 150, 255, 0.12);
+  --p-tg-15:          rgba(50, 150, 255, 0.15);
+  --p-tg-20:          rgba(50, 150, 255, 0.20);
+  --p-tg-30:          rgba(50, 150, 255, 0.30);
+  --p-wa-12:          rgba(50, 200, 80, 0.12);
+  --p-wa-15:          rgba(50, 200, 80, 0.15);
+  --p-wa-20:          rgba(50, 200, 80, 0.20);
+  --p-wa-30:          rgba(50, 200, 80, 0.30);
+}
+
+[data-theme="light"] {
+  --p-surface-soft:  rgba(255, 255, 255, 0.45);
+  --p-surface-hover: rgba(255, 255, 255, 0.6);
+  --p-surface-deep:  rgba(255, 255, 255, 0.55);
+}
+
+/* ============================================
+   ОБЩИЕ ЭЛЕМЕНТЫ СТРАНИЦ
+   ============================================ */
+.page {
+  padding: 100px 20px 60px;
+  min-height: 100vh;
+  background: var(--bg);
+  transition: background 0.3s;
+}
+
+.page__container {
+  max-width: 1300px;
+  margin: 0 auto;
+}
+
+.page__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+}
+
+.page__title {
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.5px;
+}
+
+.page__back {
+  font-size: 14px;
+  color: var(--text-muted);
+  transition: color 0.2s;
+}
+
+.page__back:hover { color: var(--accent); }
+
+/* ============================================
+   ХЛЕБНЫЕ КРОШКИ
+   ============================================ */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-ghost);
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+}
+
+.breadcrumb a {
+  color: var(--text-muted);
+  transition: color 0.2s;
+}
+
+.breadcrumb a:hover { color: var(--accent); }
+
+.breadcrumb__current { color: var(--accent); }
+
+/* ============================================
+   ПУСТОЕ СОСТОЯНИЕ
+   ============================================ */
+.empty-block {
+  text-align: center;
+  padding: 60px 20px;
+  background: var(--bg-surface-soft);
+  border-radius: 24px;
+  border: 1px solid var(--border-soft);
+}
+
+.empty-block__icon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 16px;
+  color: var(--text-ghost);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-block__icon svg {
+  width: 64px;
+  height: 64px;
+}
+
+.empty-block__title {
+  font-size: 26px;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.empty-block__text {
+  font-size: 15px;
+  color: var(--text-faint);
+  margin-bottom: 24px;
+}
+
+.empty-block__btn {
+  display: inline-block;
+  padding: 14px 36px;
+  border-radius: 60px;
+  background: var(--accent);
+  color: #0a0a0a;
+  font-weight: 700;
+  font-size: 15px;
+  font-family: 'Inter', sans-serif;
+  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.empty-block__btn:hover {
+  background: var(--accent-soft);
+  transform: scale(1.03);
+  box-shadow: 0 8px 30px var(--p-accent-15);
+}

@@ -185,61 +185,7 @@
   </div>
 </div>
 
-<!-- 5. МОДАЛКА КОРЗИНЫ -->
-<div class="modal-overlay" id="cartModal">
-  <div class="modal modal--cart">
-    <button class="modal__close" type="button" data-modal-close>
-      <span data-icon="close"></span>
-    </button>
-
-    <div class="cart__header">
-      <div class="cart__header-left">
-        <span data-icon="cart"></span>
-        <h2 class="cart__title">Корзина</h2>
-      </div>
-      <span class="cart__count" id="cartCount">0 товаров</span>
-    </div>
-
-    <div class="cart__body" id="cartBody">
-      <div class="cart__empty" id="cartEmpty">
-        <div class="cart__empty-icon">
-          <span data-icon="cart"></span>
-        </div>
-        <h3>Корзина пуста</h3>
-        <p>Добавьте товары, чтобы оформить заказ</p>
-        <button class="cart__empty-btn" type="button" id="cartEmptyBtn">Перейти в каталог</button>
-      </div>
-      <div class="cart__list" id="cartList" style="display:none"></div>
-    </div>
-
-    <div class="cart__footer" id="cartFooter" style="display:none">
-      <div class="cart__summary">
-        <div class="cart__summary-row">
-          <span>Товары (<span id="cartItemsCount">0</span>)</span>
-          <span id="cartSubtotal">0 ₽</span>
-        </div>
-        <div class="cart__summary-row cart__summary-row--discount" id="cartDiscountRow" style="display:none">
-          <span>Выгода</span>
-          <span class="cart__discount-value" id="cartDiscount">-0 ₽</span>
-        </div>
-        <div class="cart__summary-row cart__summary-row--total">
-          <span>Итого</span>
-          <span class="cart__total" id="cartTotal">0 ₽</span>
-        </div>
-      </div>
-      <div class="cart__actions">
-        <button class="cart__btn cart__btn--clear" type="button" id="cartClearBtn">Очистить</button>
-        <button class="cart__btn cart__btn--checkout" type="button" id="cartCheckoutBtn">
-          <span>Оформить заказ</span>
-          <span data-icon="arrowRight"></span>
-        </button>
-      </div>
-      <p class="cart__note">Оплата при получении или онлайн</p>
-    </div>
-  </div>
-</div>
-
-<!-- 6. МОДАЛКА ИЗБРАННОГО -->
+<!-- 5. МОДАЛКА ИЗБРАННОГО -->
 <div class="modal-overlay" id="favoritesModal">
   <div class="modal modal--favorites">
     <button class="modal__close" type="button" data-modal-close>
@@ -267,7 +213,7 @@
   </div>
 </div>
 
-<!-- 7. МОДАЛКА ОФОРМЛЕНИЯ ЗАКАЗА -->
+<!-- 6. МОДАЛКА ОФОРМЛЕНИЯ ЗАКАЗА -->
 <div class="modal-overlay" id="checkoutModal">
   <div class="modal modal--checkout">
     <button class="modal__close" type="button" data-modal-close>
@@ -327,7 +273,6 @@
         <div class="checkout-section" id="checkoutAddress">
           <h3 class="checkout-section__title">Адрес доставки</h3>
 
-          <!-- Ozon / Яндекс ПВЗ -->
           <div class="checkout-fields" data-for="ozon yandex">
             <label class="field">
               <span>Город</span>
@@ -349,7 +294,6 @@
             </label>
           </div>
 
-          <!-- Почта России -->
           <div class="checkout-fields" data-for="post">
             <label class="field">
               <span>Индекс</span>
@@ -365,7 +309,6 @@
             </label>
           </div>
 
-          <!-- Самовывоз — нет полей адреса -->
           <div class="checkout-fields" data-for="pickup">
             <p class="checkout-note">Мы сообщим адрес и время, когда заказ будет готов.</p>
           </div>
@@ -416,4 +359,5 @@
       </form>
     </div>
   </div>
+</div>
 </div>

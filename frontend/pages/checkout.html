@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Оформление заказа — LSYSTEM</title>
+
+  <link rel="stylesheet" href="/styles/base.css">
+  <link rel="stylesheet" href="/styles/layout.css">
+  <link rel="stylesheet" href="/styles/components.css">
+  <link rel="stylesheet" href="/styles/pages/common.css">
+  <link rel="stylesheet" href="/styles/pages/checkout.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div id="header-placeholder"></div>
+  <div id="modals-placeholder"></div>
+
+  <main class="checkout-page">
+    <div class="checkout-page__container">
+
+      <div class="checkout-page__header">
+        <h1 class="checkout-page__title">Оформление заказа</h1>
+        <a href="/pages/cart.html" class="checkout-page__back">← Вернуться в корзину</a>
+      </div>
+
+      <div class="checkout-page__layout">
+
+        <!-- ЛЕВАЯ КОЛОНКА — ФОРМА -->
+        <section class="checkout-page__main">
+
+          <form class="checkout-form" id="checkoutForm" novalidate>
+
+            <!-- Способ получения -->
+            <div class="checkout-block">
+              <h2 class="checkout-block__title">Способ получения</h2>
+              <div class="checkout-methods" id="checkoutMethods">
+                <label class="checkout-method">
+                  <input type="radio" name="receiving" value="courier" checked>
+                  <span class="checkout-method__box">
+                    <span class="checkout-method__label">Курьером</span>
+                    <span class="checkout-method__hint">Доставка по адресу</span>
+                  </span>
+                </label>
+                <label class="checkout-method">
+                  <input type="radio" name="receiving" value="pickup">
+                  <span class="checkout-method__box">
+                    <span class="checkout-method__label">Самовывоз</span>
+                    <span class="checkout-method__hint">Забрать из пункта</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Оплата -->
+            <div class="checkout-block">
+              <h2 class="checkout-block__title">Оплата</h2>
+              <div class="checkout-methods checkout-methods--payment" id="checkoutPayment">
+                <label class="checkout-method">
+                  <input type="radio" name="payment" value="ozon" checked>
+                  <span class="checkout-method__box">
+                    <span class="checkout-method__label">Ozon Карта</span>
+                    <span class="checkout-method__hint">Оплата через Ozon</span>
+                  </span>
+                </label>
+                <label class="checkout-method">
+                  <input type="radio" name="payment" value="regular">
+                  <span class="checkout-method__box">
+                    <span class="checkout-method__label">Обычная карта</span>
+                    <span class="checkout-method__hint">Visa / MasterCard / МИР</span>
+                  </span>
+                </label>
+                <label class="checkout-method" id="checkoutPostpayMethod" style="display:none">
+                  <input type="radio" name="payment" value="postpay">
+                  <span class="checkout-method__box">
+                    <span class="checkout-method__label">Постоплата</span>
+                    <span class="checkout-method__hint">Оплата при получении</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Контактные данные -->
+            <div class="checkout-block">
+              <h2 class="checkout-block__title">Контактные данные</h2>
+              <div class="checkout-fields">
+                <label class="field">
+                  <span>Имя</span>
+                  <input type="text" name="name" placeholder="Иван Иванов" autocomplete="name">
+                </label>
+                <label class="field">
+                  <span>Телефон <span class="checkout-required" id="checkoutPhoneRequired">*</span></span>
+                  <input type="tel" name="phone" placeholder="+7 (900) 000-00-00" autocomplete="tel">
+                </label>
+                <label class="field">
+                  <span>Email <span class="checkout-optional" id="checkoutEmailRequired"></span></span>
+                  <input type="email" name="email" placeholder="example@lsystem.ru" autocomplete="email">
+                </label>
+              </div>
+            </div>
+
+            <!-- Доставка -->
+            <div class="checkout-block">
+              <h2 class="checkout-block__title">Доставка</h2>
+
+              <div class="checkout-delivery">
+                <div class="checkout-delivery__row">
+                  <span class="checkout-delivery__label">Адрес</span>
+                  <button type="button" class="checkout-delivery__change" id="checkoutChangeAddress">
+                    Изменить
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  class="checkout-delivery__address"
+                  name="address"
+                  id="checkoutAddress"
+                  placeholder="Город, улица, дом, квартира"
+                  autocomplete="street-address"
+                >
+                <div class="checkout-delivery__storage">
+                  <span data-icon="clock"></span>
+                  <span>Срок хранения: <b id="checkoutStorageDays">0 дней</b></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Сам заказ -->
+            <div class="checkout-block">
+              <h2 class="checkout-block__title">Сам заказ</h2>
+              <div class="checkout-order" id="checkoutOrderList"></div>
+            </div>
+
+          </form>
+        </section>
+
+        <!-- ПРАВАЯ КОЛОНКА — ИТОГ + ПРОМОКОД -->
+        <aside class="checkout-page__aside">
+
+          <div class="checkout-aside">
+
+            <button class="checkout-aside__submit" type="button" id="checkoutSubmitBtn">
+              Оформить заказ
+            </button>
+
+            <p class="checkout-aside__agreement">
+              Нажимая на кнопку, вы соглашаетесь с
+              <a href="#" class="checkout-aside__agreement-link">Условиями обработки персональных данных</a>,
+              а также с
+              <a href="#" class="checkout-aside__agreement-link">Условиями продажи</a>
+            </p>
+
+            <div class="checkout-aside__block">
+              <h3 class="checkout-aside__block-title">Ваш заказ</h3>
+              <div class="checkout-aside__order-meta">
+                <span id="checkoutItemsCount">0 товаров</span>
+                <span class="checkout-aside__dot">·</span>
+                <span id="checkoutItemsWeight">0 кг</span>
+              </div>
+            </div>
+
+            <div class="checkout-aside__block">
+              <div class="checkout-aside__items" id="checkoutItems"></div>
+            </div>
+
+            <div class="checkout-aside__summary">
+              <div class="checkout-aside__summary-row" id="checkoutDiscountRow" style="display:none">
+                <span>Скидка</span>
+                <span class="checkout-aside__discount" id="checkoutDiscount">-0 ₽</span>
+              </div>
+              <div class="checkout-aside__summary-row">
+                <span>Доставка</span>
+                <span id="checkoutDelivery">0 ₽</span>
+              </div>
+              <div class="checkout-aside__summary-row checkout-aside__summary-row--total">
+                <span>Итого</span>
+                <span class="checkout-aside__total" id="checkoutTotal">0 ₽</span>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="checkout-page__promo">
+            <h3 class="checkout-aside__block-title">Промокод</h3>
+            <form class="checkout-aside__promo-form" id="checkoutPromoForm" novalidate>
+              <input
+                type="text"
+                class="checkout-aside__promo-input"
+                name="promo"
+                placeholder="Введите код"
+                autocomplete="off"
+              >
+              <button type="submit" class="checkout-aside__promo-btn">Применить</button>
+            </form>
+          </div>
+
+        </aside>
+
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-placeholder"></div>
+
+  <script type="module" src="/js/components.js"></script>
+  <script type="module" src="/js/checkout-page.js"></script>
+
+</body>
+</html>

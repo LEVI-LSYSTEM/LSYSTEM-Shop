@@ -89,6 +89,13 @@ function updateAuthUI() {
   if (accountLogout) accountLogout.style.display = user ? 'inline-flex' : 'none';
 }
 
+function updateThemeButton() {
+  const btn = document.querySelector('[data-action="theme-toggle"] [data-icon]');
+  if (!btn) return;
+  const theme = document.documentElement.dataset.theme || 'dark';
+  btn.innerHTML = getIcon(theme === 'dark' ? 'moon' : 'sun');
+}
+
 // ============================================
 // ФУТЕР: ПАРТНЁРЫ
 // ============================================
@@ -148,298 +155,10 @@ export function openBuyModal(productId) {
 }
 
 // ============================================
-// КОРЗИНА
+// ИЗБРАННОЕ
 // ============================================
 
 function formatPrice(n) { return Data.formatPrice(n); }
-function resolveImage(path) { return Data.resolveImage(path); }
-
-async function renderCartList() {
-  const list = document.getElementById('cartList');
-  const empty = document.getElementById('cartEmpty');
-  const footer = document.getElementById('cartFooter');
-  const countEl = document.getElementById('cartCount');
-  const itemsCount = document.getElementById('cartItemsCount');
-  const subtotalEl = document.getElementById('cartSubtotal');
-  const totalEl = document.getElementById('cartTotal');
-  const discountRow = document.getElementById('cartDiscountRow');
-  const discountEl = document.getElementById('cartDiscount');
-
-  if (!list || !empty || !footer) return;
-
-  const cart = await Cart.getCart();
-  const totalItems = cart.reduce((s, it) => s + it.qty, 0);
-
-  if (countEl) {
-    countEl.textContent = totalItems === 1 ? '1 товар' : `${totalItems} товаров`;
-  }
-
-  if (!cart.length) {
-    empty.style.display = '';
-    list.style.display = 'none';
-    footer.style.display = 'none';
-    list.innerHTML = '';
-    return;
-  }
-
-  empty.style.display = 'none';
-  list.style.display = 'flex';
-  footer.style.display = '';
-
-  list.innerHTML = cart.map((it) => {
-    const img = resolveImage(it.product.image);
-    const imageHtml = imageWithFallback(img, it.product.title, 'cassette');
-    return `
-      <div class="cart__item" data-id="${it.id}">
-        <div class="cart__item-photo">${imageHtml}</div>
-        <div class="cart__item-info">
-          <div class="cart__item-title">${escapeHtml(it.product.title)}</div>
-          <div class="cart__item-price">${formatPrice(it.product.price)}</div>
-        </div>
-        <div class="cart__item-actions">
-          <div class="cart__qty">
-            <button class="cart__qty-btn" type="button" data-qty="dec" data-id="${it.id}" aria-label="Уменьшить">
-              ${getIcon('minus')}
-            </button>
-            <span class="cart__qty-value">${it.qty}</span>
-            <button class="cart__qty-btn" type="button" data-qty="inc" data-id="${it.id}" aria-label="Увеличить">
-              ${getIcon('plus')}
-            </button>
-          </div>
-          <button class="cart__item-remove" type="button" data-remove="${it.id}" aria-label="Удалить">
-            ${getIcon('trash')}
-          </button>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  hydrateImageFallbacks(list);
-
-  list.querySelectorAll('[data-qty]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const id = btn.dataset.id;
-      if (btn.dataset.qty === 'inc') await Cart.increment(id);
-      else await Cart.decrement(id);
-    });
-  });
-
-  list.querySelectorAll('[data-remove]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      await Cart.removeFromCart(btn.dataset.remove);
-      toast('Товар удалён из корзины', 'info', 2000);
-    });
-  });
-
-  const subtotal = Cart.getCartSubtotal();
-  const oldTotal = Cart.getCartOldTotal();
-  const discount = oldTotal - subtotal;
-
-  if (itemsCount) itemsCount.textContent = totalItems;
-  if (subtotalEl) subtotalEl.textContent = formatPrice(subtotal);
-  if (totalEl) totalEl.textContent = formatPrice(subtotal);
-
-  if (discountRow && discountEl) {
-    if (discount > 0) {
-      discountRow.style.display = '';
-      discountEl.textContent = `-${formatPrice(discount)}`;
-    } else {
-      discountRow.style.display = 'none';
-    }
-  }
-}
-
-function bindCartHandlers() {
-  const clearBtn = document.getElementById('cartClearBtn');
-  const checkoutBtn = document.getElementById('cartCheckoutBtn');
-  const emptyBtn = document.getElementById('cartEmptyBtn');
-
-  if (clearBtn) {
-    clearBtn.addEventListener('click', async () => {
-      if (!Cart.getCartCount()) return;
-      if (!confirm('Очистить корзину?')) return;
-      await Cart.clearCart();
-      toast('Корзина очищена', 'info', 2000);
-    });
-  }
-
-  if (checkoutBtn) {
-    checkoutBtn.addEventListener('click', () => {
-      const cart = Cart.getCartItems();
-      if (!cart.length) {
-        toast('Корзина пуста', 'error');
-        return;
-      }
-      closeModal('cartModal');
-      openCheckoutModal();
-    });
-  }
-
-  if (emptyBtn) {
-    emptyBtn.addEventListener('click', () => {
-      closeModal('cartModal');
-      const catalog = document.getElementById('catalog');
-      if (catalog) catalog.scrollIntoView({ behavior: 'smooth' });
-      else window.location.href = '/#catalog';
-    });
-  }
-}
-
-// ============================================
-// ОФОРМЛЕНИЕ ЗАКАЗА
-// ============================================
-
-function openCheckoutModal() {
-  // Автозаполнение для залогиненного
-  const user = Auth.getUser();
-  const form = document.getElementById('checkoutForm');
-  if (form && user) {
-    const emailInput = form.querySelector('[name="email"]');
-    if (emailInput && !emailInput.value) emailInput.value = user.email;
-    const nameInput = form.querySelector('[name="name"]');
-    if (nameInput && !nameInput.value && user.name) nameInput.value = user.name;
-  }
-
-  updateCheckoutTotal();
-  updateCheckoutAddressVisibility();
-  openModal('checkoutModal');
-}
-
-function updateCheckoutTotal() {
-  const el = document.getElementById('checkoutTotal');
-  if (el) el.textContent = formatPrice(Cart.getCartSubtotal());
-}
-
-function updateCheckoutAddressVisibility() {
-  const form = document.getElementById('checkoutForm');
-  if (!form) return;
-  const method = form.querySelector('input[name="delivery"]:checked')?.value || 'ozon';
-
-  form.querySelectorAll('.checkout-fields[data-for]').forEach((block) => {
-    const methods = (block.dataset.for || '').split(/\s+/);
-    block.style.display = methods.includes(method) ? '' : 'none';
-  });
-}
-
-function bindCheckoutHandlers() {
-  const form = document.getElementById('checkoutForm');
-  if (!form) return;
-
-  form.addEventListener('change', (e) => {
-    if (e.target.name === 'delivery') updateCheckoutAddressVisibility();
-  });
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    await submitCheckout(form);
-  });
-}
-
-async function submitCheckout(form) {
-  const btn = document.getElementById('checkoutSubmitBtn');
-  if (btn) { btn.disabled = true; btn.textContent = 'Отправляем...'; }
-
-  const fd = new FormData(form);
-
-  const name  = String(fd.get('name') || '').trim();
-  const phone = String(fd.get('phone') || '').trim();
-  const email = String(fd.get('email') || '').trim().toLowerCase();
-  const comment = String(fd.get('comment') || '').trim();
-  const method = String(fd.get('delivery') || '').trim();
-
-  if (!name || !phone || !email) {
-    toast('Заполните имя, телефон и email', 'error');
-    resetCheckoutBtn(btn);
-    return;
-  }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    toast('Введите корректный email', 'error');
-    resetCheckoutBtn(btn);
-    return;
-  }
-
-  const delivery = { method };
-  if (method === 'ozon') {
-    delivery.city = String(fd.get('city') || '').trim();
-    delivery.pvz  = String(fd.get('pvz') || '').trim();
-    if (!delivery.city || !delivery.pvz) {
-      toast('Укажите город и адрес ПВЗ Ozon', 'error');
-      resetCheckoutBtn(btn); return;
-    }
-  } else if (method === 'yandex') {
-    delivery.city = String(fd.get('city') || '').trim();
-    const addr = String(fd.get('yandexAddress') || '').trim();
-    if (!delivery.city || !addr) {
-      toast('Укажите город и адрес или ПВЗ', 'error');
-      resetCheckoutBtn(btn); return;
-    }
-    delivery.address = addr;
-  } else if (method === 'post') {
-    delivery.postalCode = String(fd.get('postalCode') || '').trim();
-    delivery.city       = String(fd.get('postCity') || '').trim();
-    delivery.address    = String(fd.get('postAddress') || '').trim();
-    if (!delivery.postalCode || !delivery.city || !delivery.address) {
-      toast('Заполните индекс, город и адрес', 'error');
-      resetCheckoutBtn(btn); return;
-    }
-  } else if (method === 'pickup') {
-    // нет полей
-  }
-
-  const items = Cart.getCartItems();
-  if (!items.length) {
-    toast('Корзина пуста', 'error');
-    resetCheckoutBtn(btn); return;
-  }
-
-  try {
-    const data = await apiFetch('/api/orders.php?action=create', {
-      method: 'POST',
-      body: {
-        customer: { name, phone, email },
-        delivery,
-        items,
-        comment,
-      },
-    });
-
-    // Успех: очищаем локальную корзину (на сервере cart тоже очищен, если был залогинен)
-    if (!Auth.isLoggedIn()) {
-      localStorage.removeItem('lsystem_cart');
-      window.dispatchEvent(new CustomEvent('lsystem:cart-changed'));
-    }
-    await Cart.refreshAfterAuthChange();
-
-    closeModal('checkoutModal');
-    toast(`Заказ ${data.order.id} принят! Проверьте почту.`, 'success', 5000);
-
-    document.dispatchEvent(new CustomEvent('lsystem:order-created', { detail: data.order }));
-
-    form.reset();
-  } catch (e) {
-    if (e.code === 'too_many_requests') {
-      toast('Слишком много заказов. Попробуйте через час.', 'error');
-    } else if (e.code === 'invalid_phone') {
-      toast('Введите корректный телефон', 'error');
-    } else if (e.code === 'invalid_email') {
-      toast('Введите корректный email', 'error');
-    } else {
-      toast('Не удалось оформить заказ: ' + (e.code || 'ошибка'), 'error', 4000);
-    }
-  } finally {
-    resetCheckoutBtn(btn);
-  }
-}
-
-function resetCheckoutBtn(btn) {
-  if (!btn) return;
-  btn.disabled = false;
-  btn.textContent = 'Оформить заказ';
-}
-
-// ============================================
-// ИЗБРАННОЕ
-// ============================================
 
 async function renderFavoritesList() {
   const list = document.getElementById('favoritesList');
@@ -466,7 +185,7 @@ async function renderFavoritesList() {
   list.style.display = 'flex';
 
   list.innerHTML = items.map((p) => {
-    const img = resolveImage(p.image);
+    const img = Data.resolveImage(p.image);
     const imageHtml = imageWithFallback(img, p.title, 'cassette');
 
     return `
@@ -654,12 +373,6 @@ function bindDataActions() {
         toast('Вы вышли из аккаунта', 'info');
         break;
 
-      case 'open-cart':
-        e.preventDefault();
-        await renderCartList();
-        openModal('cartModal');
-        break;
-
       case 'open-favorites':
         e.preventDefault();
         await renderFavoritesList();
@@ -679,6 +392,7 @@ function bindDataActions() {
       case 'theme-toggle':
         e.preventDefault();
         Theme.toggleTheme();
+        updateThemeButton();
         break;
     }
   });
@@ -702,6 +416,7 @@ function bindThemeToggle() {
   logoImage.addEventListener('click', (e) => {
     e.preventDefault();
     Theme.toggleTheme();
+    updateThemeButton();
   });
 }
 
@@ -712,10 +427,6 @@ function bindThemeToggle() {
 function bindStateListeners() {
   Cart.onCartChange(() => {
     updateCartBadge();
-    const cartModal = document.getElementById('cartModal');
-    if (cartModal?.classList.contains('active')) {
-      renderCartList();
-    }
   });
 
   Fav.onFavoritesChange(() => {
@@ -742,11 +453,9 @@ async function handleWelcomeParam() {
   const params = new URLSearchParams(window.location.search);
 
   if (params.get('welcome') === '1') {
-    // Сливаем localStorage в серверные данные
     await Auth.mergeGuestData();
     toast('Добро пожаловать!', 'success', 3000);
 
-    // Чистим URL
     const url = new URL(window.location.href);
     url.searchParams.delete('welcome');
     window.history.replaceState({}, '', url.pathname + url.search);
@@ -780,7 +489,7 @@ async function init() {
 
   hydrateIcons();
 
-  ['callModal', 'buyModal', 'requisitesModal', 'authModal', 'cartModal', 'favoritesModal', 'checkoutModal']
+  ['callModal', 'buyModal', 'requisitesModal', 'authModal', 'favoritesModal']
     .forEach(bindModal);
 
   renderFooterPartners();
@@ -792,24 +501,19 @@ async function init() {
   bindAuthForm();
   bindCallHandlers();
   bindRequisitesHandlers();
-  bindCartHandlers();
-  bindCheckoutHandlers();
 
   bindStateListeners();
 
-  // После инициализации обновляем UI (auth уже загружен в auth.js)
   updateAuthUI();
   updateCartBadge();
   updateFavBadge();
+  updateThemeButton();
 
-  // Подтягиваем корзину и избранное с сервера, если залогинен
   await Cart.refreshAfterAuthChange();
   await Fav.refreshAfterAuthChange();
 
-  // Обрабатываем welcome=1 и auth_error
   await handleWelcomeParam();
 
-  // Ещё раз обновляем бейджи после merge
   updateCartBadge();
   updateFavBadge();
 
@@ -826,7 +530,6 @@ export {
   updateCartBadge,
   updateFavBadge,
   updateAuthUI,
-  renderCartList,
   renderFavoritesList,
   hydrateIcons
 };

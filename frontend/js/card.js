@@ -175,12 +175,13 @@ function renderProduct(product) {
           <div class="product-price-block">
             <div class="product-price-discount">
               <span class="product-price-current">${price}</span>
-              ${oldPrice ? `<span class="product-price-old">${oldPrice}</span>` : ''}
-              ${discount ? `<span class="product-price-badge">-${discount}%</span>` : ''}
+              ${(oldPrice || discount)
+                ? `<div class="product-price-subline">
+                     ${oldPrice ? `<span class="product-price-old">${oldPrice}</span>` : ''}
+                     ${discount ? `<span class="product-price-badge">${discount}%</span>` : ''}
+                   </div>`
+                : ''}
             </div>
-            ${oldPrice
-              ? `<div class="product-price-note">Выгода: ${Data.formatPrice(product.oldPrice - product.price)}</div>`
-              : ''}
           </div>
 
           <div class="product-description">

@@ -8,7 +8,8 @@
   <link rel="stylesheet" href="/styles/base.css">
   <link rel="stylesheet" href="/styles/layout.css">
   <link rel="stylesheet" href="/styles/components.css">
-  <link rel="stylesheet" href="/styles/pages.css">
+  <link rel="stylesheet" href="/styles/pages/common.css">
+  <link rel="stylesheet" href="/styles/pages/account.css">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,6 +30,13 @@
           <div class="dashboard__email" id="userEmail"></div>
         </div>
         <div class="dashboard__actions">
+          <button class="dashboard__theme-btn" type="button" data-action="theme-toggle" aria-label="Переключить тему">
+            <span data-icon="moon"></span>
+          </button>
+          <button class="dashboard__fav-btn" type="button" data-action="open-favorites" aria-label="Избранное">
+            <span data-icon="heart"></span>
+            <span class="header__badge is-empty" data-fav-count>0</span>
+          </button>
           <button class="account-login" type="button" data-action="login">
             <span data-icon="login"></span>
             <span>Войти</span>

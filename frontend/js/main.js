@@ -4,30 +4,15 @@
 
 import * as Data from './data.js';
 import * as Cart from './cart.js';
-import * as Fav from './favorites.js';
 import { getIcon, toast, escapeHtml, imageWithFallback, hydrateImageFallbacks } from './ui.js';
-
-// ============================================
-// СОСТОЯНИЕ
-// ============================================
+import { mountCatalog } from './catalog.js';
 
 const state = {
-  categoryId: 'all',
-  subcategoryId: null,
-  maxPrice: 500000,
-  isNew: false,
-  inStock: true,
-  search: '',
-  visibleCount: 6,
   heroProducts: [],
   heroIndex: 0,
   heroTimer: null,
   initialized: false
 };
-
-// ============================================
-// ИКОНКИ
-// ============================================
 
 function hydrateIcons(root = document) {
   root.querySelectorAll('[data-icon]').forEach((el) => {
@@ -64,7 +49,7 @@ function renderHeroCards() {
       ${p.oldPrice && p.oldPrice > p.price
         ? `<span class="price-old">${Data.formatPrice(p.oldPrice)}</span>`
         : ''}
-      ${discount ? `<span class="price-badge">-${discount}%</span>` : ''}
+      ${discount ? `<span class="price-badge">${discount}%</span>` : ''}
     `;
 
     return `
@@ -228,239 +213,6 @@ function initCharFlicker() {
       });
     }
   }, 8000);
-}
-
-// ============================================
-// КАТАЛОГ
-// ============================================
-
-function renderCategories() {
-  const container = document.getElementById('categoriesContainer');
-  if (!container) return;
-
-  const cats = Data.getCategories();
-  container.innerHTML = cats.map((c) => `
-    <button
-      class="catalog__category${c.id === state.categoryId ? ' catalog__category--active' : ''}"
-      type="button"
-      data-category="${c.id}"
-    >
-      ${getIcon(c.iconKey || 'speaker')}
-      <span>${escapeHtml(c.name)}</span>
-    </button>
-  `).join('');
-
-  container.querySelectorAll('[data-category]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.categoryId = btn.dataset.category;
-      state.subcategoryId = null;
-      state.visibleCount = 6;
-      renderCategories();
-      renderSubcategories();
-      renderCatalog();
-    });
-  });
-}
-
-function renderSubcategories() {
-  const container = document.getElementById('subcategoriesContainer');
-  if (!container) return;
-
-  const subs = Data.getSubcategoriesFor(state.categoryId);
-
-  if (!subs.length) {
-    container.style.display = 'none';
-    container.innerHTML = '';
-    return;
-  }
-
-  container.style.display = 'flex';
-  container.innerHTML = `
-    <button class="catalog__subcategory${state.subcategoryId === null ? ' catalog__subcategory--active' : ''}"
-            type="button" data-sub="all">Все</button>
-    ${subs.map((s) => `
-      <button
-        class="catalog__subcategory${state.subcategoryId === s.id ? ' catalog__subcategory--active' : ''}"
-        type="button"
-        data-sub="${s.id}"
-      >${escapeHtml(s.name)}</button>
-    `).join('')}
-  `;
-
-  container.querySelectorAll('[data-sub]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.subcategoryId = btn.dataset.sub === 'all' ? null : btn.dataset.sub;
-      state.visibleCount = 6;
-      renderSubcategories();
-      renderCatalog();
-    });
-  });
-}
-
-function renderCatalog() {
-  const grid = document.getElementById('catalogGrid');
-  const loadMore = document.getElementById('loadMore');
-  if (!grid) return;
-
-  const filtered = Data.filterProducts({
-    categoryId: state.categoryId,
-    subcategoryId: state.subcategoryId,
-    maxPrice: state.maxPrice,
-    isNew: state.isNew,
-    inStock: state.inStock,
-    search: state.search
-  });
-
-  if (!filtered.length) {
-    grid.innerHTML = `
-      <div class="catalog__empty">
-        <div class="catalog__empty-icon">${getIcon('search')}</div>
-        <h3>Товаров не найдено</h3>
-        <p>Попробуйте изменить параметры поиска или фильтры</p>
-      </div>
-    `;
-    if (loadMore) loadMore.classList.add('hidden');
-    return;
-  }
-
-  const toShow = filtered.slice(0, state.visibleCount);
-
-  grid.innerHTML = toShow.map((p) => {
-    const img = Data.resolveImage(p.image);
-    const discount = Data.getDiscountPercent(p.price, p.oldPrice);
-    const isFav = Fav.isFavorite(p.id);
-    const photoHtml = imageWithFallback(img, p.title, 'cassette');
-
-    const priceHtml = `
-      <span class="price-main">
-        ${p.oldPrice && p.oldPrice > p.price
-          ? `<span class="price-old">${Data.formatPrice(p.oldPrice)}</span>`
-          : ''}
-        <span class="price-current">${Data.formatPrice(p.price)}</span>
-      </span>
-      ${discount ? `<span class="price-badge">-${discount}%</span>` : ''}
-    `;
-
-    const ratingHtml = p.rating
-      ? `<div class="catalog__item-rating">
-           <span class="stars">${getIcon('starFilled')}</span>
-           <span>${p.rating.toFixed(1)}</span>
-           ${p.reviewsCount ? `<span class="count">(${p.reviewsCount})</span>` : ''}
-         </div>`
-      : '<div class="catalog__item-rating catalog__item-rating--empty" aria-hidden="true"></div>';
-
-    return `
-      <div class="catalog__item" data-id="${p.id}">
-        <div class="catalog__item-photo">
-          ${photoHtml}
-          ${p.isNew ? '<span class="catalog__item-badge">NEW</span>' : ''}
-          <button class="catalog__item-fav${isFav ? ' is-active' : ''}"
-                  type="button"
-                  data-fav="${p.id}"
-                  aria-label="В избранное">
-            ${getIcon(isFav ? 'heartFilled' : 'heart')}
-          </button>
-        </div>
-        <div class="catalog__item-title">${escapeHtml(p.title)}</div>
-        <div class="catalog__item-desc">${escapeHtml(p.description || '')}</div>
-        <div class="catalog__item-price-wrapper">${priceHtml}</div>
-        ${ratingHtml}
-        <button class="catalog__item-buy" type="button" data-id="${p.id}">Купить</button>
-      </div>
-    `;
-  }).join('');
-
-  hydrateImageFallbacks(grid);
-
-  grid.querySelectorAll('.catalog__item').forEach((item) => {
-    item.addEventListener('click', (e) => {
-      if (e.target.closest('.catalog__item-buy')) return;
-      if (e.target.closest('.catalog__item-fav')) return;
-      window.location.href = `/pages/card.html?id=${item.dataset.id}`;
-    });
-  });
-
-  grid.querySelectorAll('.catalog__item-buy').forEach((btn) => {
-    btn.addEventListener('click', async (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      await Cart.addToCart(btn.dataset.id);
-      toast('Товар добавлен в корзину', 'success', 2000);
-    });
-  });
-
-  grid.querySelectorAll('.catalog__item-fav').forEach((btn) => {
-    btn.addEventListener('click', async (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const id = btn.dataset.fav;
-      const added = await Fav.toggleFavorite(id);
-      btn.classList.toggle('is-active', added);
-      btn.innerHTML = getIcon(added ? 'heartFilled' : 'heart');
-      toast(added ? 'Добавлено в избранное' : 'Убрано из избранного', 'info', 1800);
-    });
-  });
-
-  if (loadMore) {
-    if (filtered.length > state.visibleCount) {
-      loadMore.classList.remove('hidden');
-      loadMore.textContent = `Показать ещё (${filtered.length - state.visibleCount})`;
-    } else {
-      loadMore.classList.add('hidden');
-    }
-  }
-}
-
-function bindCatalogFilters() {
-  const search = document.getElementById('searchInput');
-  const searchClear = document.getElementById('searchClear');
-
-  search?.addEventListener('input', () => {
-    state.search = search.value;
-    state.visibleCount = 6;
-    if (searchClear) searchClear.style.display = search.value ? 'block' : 'none';
-    renderCatalog();
-  });
-
-  searchClear?.addEventListener('click', () => {
-    if (search) search.value = '';
-    state.search = '';
-    state.visibleCount = 6;
-    if (searchClear) searchClear.style.display = 'none';
-    renderCatalog();
-  });
-
-  const slider = document.getElementById('priceSlider');
-  const priceValue = document.getElementById('priceValue');
-
-  slider?.addEventListener('input', () => {
-    state.maxPrice = parseInt(slider.value, 10);
-    if (priceValue) priceValue.textContent = Data.formatPrice(state.maxPrice);
-    state.visibleCount = 6;
-    renderCatalog();
-  });
-
-  if (priceValue) priceValue.textContent = Data.formatPrice(state.maxPrice);
-
-  const newOnly = document.getElementById('newOnly');
-  newOnly?.addEventListener('change', () => {
-    state.isNew = newOnly.checked;
-    state.visibleCount = 6;
-    renderCatalog();
-  });
-
-  const inStockOnly = document.getElementById('inStockOnly');
-  inStockOnly?.addEventListener('change', () => {
-    state.inStock = inStockOnly.checked;
-    state.visibleCount = 6;
-    renderCatalog();
-  });
-
-  const loadMore = document.getElementById('loadMore');
-  loadMore?.addEventListener('click', () => {
-    state.visibleCount += 6;
-    renderCatalog();
-  });
 }
 
 // ============================================
@@ -640,21 +392,6 @@ function renderSocialProof() {
 }
 
 // ============================================
-// СОБЫТИЯ
-// ============================================
-
-function bindFavoritesUI() {
-  document.addEventListener('lsystem:favorites-changed-ui', () => {
-    document.querySelectorAll('.catalog__item-fav').forEach((btn) => {
-      const id = btn.dataset.fav;
-      const isFav = Fav.isFavorite(id);
-      btn.classList.toggle('is-active', isFav);
-      btn.innerHTML = getIcon(isFav ? 'heartFilled' : 'heart');
-    });
-  });
-}
-
-// ============================================
 // ЗАПУСК
 // ============================================
 
@@ -671,14 +408,9 @@ async function init() {
   bindHeroControls();
   initCharFlicker();
 
-  renderCategories();
-  renderSubcategories();
-  renderCatalog();
-  bindCatalogFilters();
+  await mountCatalog('catalogMount');
 
   renderSocialProof();
-
-  bindFavoritesUI();
 
   state.initialized = true;
 }
