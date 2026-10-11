@@ -2,15 +2,39 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Оформление заказа — LSYSTEM</title>
 
+  <!-- Anti-FOUC -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('lsystem_theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/styles/logo.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/styles/logo.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/styles/logo.png">
+  <link rel="shortcut icon" href="/styles/logo.png">
+
+  <!-- Meta -->
+  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f3ece2" media="(prefers-color-scheme: light)">
+  <meta name="description" content="Оформление заказа LSYSTEM — быстрая доставка, удобная оплата.">
+  <meta name="robots" content="noindex, nofollow">
+
+  <!-- Styles -->
   <link rel="stylesheet" href="/styles/base.css">
   <link rel="stylesheet" href="/styles/layout.css">
   <link rel="stylesheet" href="/styles/components.css">
   <link rel="stylesheet" href="/styles/pages/common.css">
   <link rel="stylesheet" href="/styles/pages/checkout.css">
 
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
@@ -23,6 +47,9 @@
   <main class="checkout-page">
     <div class="checkout-page__container">
 
+      <!-- ============================================
+           ЗАГОЛОВОК
+           ============================================ -->
       <div class="checkout-page__header">
         <h1 class="checkout-page__title">Оформление заказа</h1>
         <a href="/pages/cart.html" class="checkout-page__back">← Вернуться в корзину</a>
@@ -30,12 +57,14 @@
 
       <div class="checkout-page__layout">
 
-        <!-- ЛЕВАЯ КОЛОНКА — ФОРМА -->
+        <!-- ============================================
+             ЛЕВАЯ КОЛОНКА — ФОРМА
+             ============================================ -->
         <section class="checkout-page__main">
 
           <form class="checkout-form" id="checkoutForm" novalidate>
 
-            <!-- Способ получения -->
+            <!-- ---------- Способ получения ---------- -->
             <div class="checkout-block">
               <h2 class="checkout-block__title">Способ получения</h2>
               <div class="checkout-methods" id="checkoutMethods">
@@ -56,7 +85,7 @@
               </div>
             </div>
 
-            <!-- Оплата -->
+            <!-- ---------- Оплата ---------- -->
             <div class="checkout-block">
               <h2 class="checkout-block__title">Оплата</h2>
               <div class="checkout-methods checkout-methods--payment" id="checkoutPayment">
@@ -84,7 +113,7 @@
               </div>
             </div>
 
-            <!-- Контактные данные -->
+            <!-- ---------- Контактные данные ---------- -->
             <div class="checkout-block">
               <h2 class="checkout-block__title">Контактные данные</h2>
               <div class="checkout-fields">
@@ -103,7 +132,7 @@
               </div>
             </div>
 
-            <!-- Доставка -->
+            <!-- ---------- Доставка ---------- -->
             <div class="checkout-block">
               <h2 class="checkout-block__title">Доставка</h2>
 
@@ -114,14 +143,24 @@
                     Изменить
                   </button>
                 </div>
-                <input
-                  type="text"
-                  class="checkout-delivery__address"
-                  name="address"
-                  id="checkoutAddress"
-                  placeholder="Город, улица, дом, квартира"
-                  autocomplete="street-address"
-                >
+
+                <!-- Блок адреса для курьера (data-for-receiving="courier") -->
+                <div data-for-receiving="courier">
+                  <input
+                    type="text"
+                    class="checkout-delivery__address"
+                    name="address"
+                    id="checkoutAddress"
+                    placeholder="Город, улица, дом, квартира"
+                    autocomplete="street-address"
+                  >
+                </div>
+
+                <!-- Блок адреса для самовывоза (data-for-receiving="pickup") -->
+                <div data-for-receiving="pickup" style="display:none">
+                  <p class="checkout-note">Мы сообщим адрес и время, когда заказ будет готов к выдаче.</p>
+                </div>
+
                 <div class="checkout-delivery__storage">
                   <span data-icon="clock"></span>
                   <span>Срок хранения: <b id="checkoutStorageDays">0 дней</b></span>
@@ -129,7 +168,7 @@
               </div>
             </div>
 
-            <!-- Сам заказ -->
+            <!-- ---------- Сам заказ ---------- -->
             <div class="checkout-block">
               <h2 class="checkout-block__title">Сам заказ</h2>
               <div class="checkout-order" id="checkoutOrderList"></div>
@@ -138,7 +177,9 @@
           </form>
         </section>
 
-        <!-- ПРАВАЯ КОЛОНКА — ИТОГ + ПРОМОКОД -->
+        <!-- ============================================
+             ПРАВАЯ КОЛОНКА — ИТОГ + ПРОМОКОД
+             ============================================ -->
         <aside class="checkout-page__aside">
 
           <div class="checkout-aside">

@@ -1,6 +1,32 @@
 // ============================================
 // components.js — Сборка общих компонентов LSYSTEM
 // ============================================
+//
+// ОГЛАВЛЕНИЕ
+//   1. ИМПОРТЫ
+//   2. КОНСТАНТЫ
+//   3. ЗАГРУЗКА HTML-ФРАГМЕНТОВ
+//   4. ИКОНКИ
+//   5. БЕЙДЖИ (cart / favorites)
+//   6. АВТОРИЗАЦИЯ UI
+//   7. ТЕМА UI
+//   8. ФУТЕР: ПАРТНЁРЫ
+//   9. МОДАЛКА ПОКУПКИ
+//  10. ИЗБРАННОЕ (модалка)
+//  11. РЕКВИЗИТЫ
+//  12. ЗВОНОК
+//  13. АВТОРИЗАЦИЯ (форма magic link)
+//  14. ГЛОБАЛЬНЫЕ ОБРАБОТЧИКИ (data-action)
+//  15. КОПИРОВАНИЕ EMAIL
+//  16. ПОДПИСКИ НА СОСТОЯНИЕ
+//  17. HANDLE ?welcome=1 / ?auth_error
+//  18. ИНИЦИАЛИЗАЦИЯ
+//  19. ЭКСПОРТ
+// ============================================
+
+// ============================================
+// 1. ИМПОРТЫ
+// ============================================
 
 import * as Data from './data.js';
 import * as Cart from './cart.js';
@@ -8,15 +34,25 @@ import * as Fav from './favorites.js';
 import * as Auth from './auth.js';
 import * as Theme from './theme.js';
 import {
-  getIcon, toast, copyText, apiFetch,
-  openModal, closeModal, bindModal,
-  escapeHtml, imageWithFallback, hydrateImageFallbacks
+  getIcon,
+  toast,
+  copyText,
+  openModal,
+  closeModal,
+  bindModal,
+  escapeHtml,
+  imageWithFallback,
+  hydrateImageFallbacks,
 } from './ui.js';
+
+// ============================================
+// 2. КОНСТАНТЫ
+// ============================================
 
 const COMPONENTS_BASE = '/components/';
 
 // ============================================
-// ЗАГРУЗКА HTML-ФРАГМЕНТОВ
+// 3. ЗАГРУЗКА HTML-ФРАГМЕНТОВ
 // ============================================
 
 async function fetchComponent(name) {
@@ -33,13 +69,13 @@ async function injectInto(placeholderId, name) {
     host.innerHTML = await fetchComponent(name);
     return true;
   } catch (e) {
-    console.error(`[components.js] ${name}:`, e);
+    console.error(`[components.injectInto] ${name}:`, e?.message);
     return false;
   }
 }
 
 // ============================================
-// ИКОНКИ
+// 4. ИКОНКИ
 // ============================================
 
 function hydrateIcons(root = document) {
@@ -50,7 +86,7 @@ function hydrateIcons(root = document) {
 }
 
 // ============================================
-// БЕЙДЖИ
+// 5. БЕЙДЖИ
 // ============================================
 
 function updateCartBadge() {
@@ -70,7 +106,7 @@ function updateFavBadge() {
 }
 
 // ============================================
-// АВТОРИЗАЦИЯ UI
+// 6. АВТОРИЗАЦИЯ UI
 // ============================================
 
 function updateAuthUI() {
@@ -89,15 +125,24 @@ function updateAuthUI() {
   if (accountLogout) accountLogout.style.display = user ? 'inline-flex' : 'none';
 }
 
+// ============================================
+// 7. ТЕМА UI
+// ============================================
+
+/**
+ * Обновляет иконку на всех элементах [data-theme-icon].
+ * Иконка = СЛЕДУЮЩАЯ тема (на что переключимся по клику).
+ */
 function updateThemeButton() {
-  const btn = document.querySelector('[data-action="theme-toggle"] [data-icon]');
-  if (!btn) return;
   const theme = document.documentElement.dataset.theme || 'dark';
-  btn.innerHTML = getIcon(theme === 'dark' ? 'moon' : 'sun');
+  const nextIcon = theme === 'dark' ? 'sun' : 'moon';
+  document.querySelectorAll('[data-theme-icon]').forEach((el) => {
+    el.innerHTML = getIcon(nextIcon);
+  });
 }
 
 // ============================================
-// ФУТЕР: ПАРТНЁРЫ
+// 8. ФУТЕР: ПАРТНЁРЫ
 // ============================================
 
 function renderFooterPartners() {
@@ -105,7 +150,12 @@ function renderFooterPartners() {
   if (!container) return;
 
   const partners = Data.getPartners();
-  if (!partners.length) return;
+
+  // Если партнёров мало — оставляем CTA-плейсхолдер
+  if (partners.length < 3) {
+    container.innerHTML = `<span class="footer__partner">Вы можете стать одним из них!</span>`;
+    return;
+  }
 
   container.innerHTML = partners
     .slice(0, 8)
@@ -114,7 +164,7 @@ function renderFooterPartners() {
 }
 
 // ============================================
-// МОДАЛКА ПОКУПКИ
+// 9. МОДАЛКА ПОКУПКИ
 // ============================================
 
 function renderBuyPartners() {
@@ -129,7 +179,7 @@ function renderBuyPartners() {
 
   container.innerHTML = partners
     .map((p) => `
-      <a class="modal__partner" href="${p.url || '#'}" target="_blank" rel="noopener" data-partner-id="${p.id}">
+      <a class="modal__partner" href="${escapeHtml(p.url || '#')}" target="_blank" rel="noopener" data-partner-id="${escapeHtml(p.id)}">
         <span class="modal__partner-icon">${getIcon(p.iconKey || 'cart')}</span>
         <span class="modal__partner-name">${escapeHtml(p.name)}</span>
       </a>
@@ -155,10 +205,8 @@ export function openBuyModal(productId) {
 }
 
 // ============================================
-// ИЗБРАННОЕ
+// 10. ИЗБРАННОЕ (МОДАЛКА)
 // ============================================
-
-function formatPrice(n) { return Data.formatPrice(n); }
 
 async function renderFavoritesList() {
   const list = document.getElementById('favoritesList');
@@ -189,18 +237,18 @@ async function renderFavoritesList() {
     const imageHtml = imageWithFallback(img, p.title, 'cassette');
 
     return `
-      <div class="cart__item" data-id="${p.id}">
+      <div class="cart__item" data-id="${escapeHtml(p.id)}">
         <div class="cart__item-photo">${imageHtml}</div>
         <div class="cart__item-info">
           <div class="cart__item-title">${escapeHtml(p.title)}</div>
-          <div class="cart__item-price">${formatPrice(p.price)}</div>
+          <div class="cart__item-price">${Data.formatPrice(p.price)}</div>
         </div>
         <div class="cart__item-actions">
-          <button class="cart__btn cart__btn--checkout" type="button" data-add-to-cart="${p.id}" style="padding:6px 14px;font-size:12px;">
+          <button class="cart__btn cart__btn--checkout" type="button" data-add-to-cart="${escapeHtml(p.id)}" style="padding:6px 14px;font-size:12px;">
             ${getIcon('cart')}
             <span>В корзину</span>
           </button>
-          <button class="cart__item-remove" type="button" data-remove-fav="${p.id}" aria-label="Убрать из избранного">
+          <button class="cart__item-remove" type="button" data-remove-fav="${escapeHtml(p.id)}" aria-label="Убрать из избранного">
             ${getIcon('trash')}
           </button>
         </div>
@@ -212,8 +260,9 @@ async function renderFavoritesList() {
 
   list.querySelectorAll('[data-add-to-cart]').forEach((btn) => {
     btn.addEventListener('click', async () => {
-      await Cart.addToCart(btn.dataset.addToCart);
-      toast('Товар добавлен в корзину', 'success', 2000);
+      const ok = await Cart.addToCart(btn.dataset.addToCart);
+      toast(ok ? 'Товар добавлен в корзину' : 'Не удалось добавить товар',
+        ok ? 'success' : 'error', 2000);
     });
   });
 
@@ -226,7 +275,7 @@ async function renderFavoritesList() {
 }
 
 // ============================================
-// РЕКВИЗИТЫ
+// 11. РЕКВИЗИТЫ
 // ============================================
 
 function bindRequisitesHandlers() {
@@ -269,7 +318,7 @@ function bindRequisitesHandlers() {
 }
 
 // ============================================
-// ЗВОНОК
+// 12. ЗВОНОК
 // ============================================
 
 function bindCallHandlers() {
@@ -284,19 +333,19 @@ function bindCallHandlers() {
 }
 
 // ============================================
-// АВТОРИЗАЦИЯ (ФОРМА MAGIC LINK)
+// 13. АВТОРИЗАЦИЯ (ФОРМА MAGIC LINK)
 // ============================================
 
 function bindAuthForm() {
   const form = document.getElementById('authForm');
   if (!form) return;
 
-  const stepEmail = document.getElementById('authStepEmail');
-  const stepSent  = document.getElementById('authStepSent');
+  const stepEmail  = document.getElementById('authStepEmail');
+  const stepSent   = document.getElementById('authStepSent');
   const emailShown = document.getElementById('authEmailShown');
-  const changeBtn = document.getElementById('authChangeEmailBtn');
-  const resendBtn = document.getElementById('authResendBtn');
-  const submitBtn = document.getElementById('authSubmitBtn');
+  const changeBtn  = document.getElementById('authChangeEmailBtn');
+  const resendBtn  = document.getElementById('authResendBtn');
+  const submitBtn  = document.getElementById('authSubmitBtn');
 
   let _lastEmail = '';
 
@@ -311,9 +360,15 @@ function bindAuthForm() {
   };
 
   const sendLink = async (email) => {
-    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Отправляем...'; }
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Отправляем...';
+    }
     const res = await Auth.requestLogin(email);
-    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Получить ссылку'; }
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Получить ссылку';
+    }
 
     if (res.ok) {
       _lastEmail = email;
@@ -350,7 +405,7 @@ function bindAuthForm() {
 }
 
 // ============================================
-// ГЛОБАЛЬНЫЕ ОБРАБОТЧИКИ
+// 14. ГЛОБАЛЬНЫЕ ОБРАБОТЧИКИ
 // ============================================
 
 function bindDataActions() {
@@ -394,15 +449,23 @@ function bindDataActions() {
         Theme.toggleTheme();
         updateThemeButton();
         break;
+
+      default:
+        break;
     }
   });
 }
+
+// ============================================
+// 15. КОПИРОВАНИЕ EMAIL
+// ============================================
 
 function bindCopyEmail() {
   document.querySelectorAll('[data-copy-email]').forEach((el) => {
     el.addEventListener('click', (e) => {
       e.preventDefault();
-      const email = el.dataset.copyEmail || el.textContent.trim();
+      const email = el.dataset.copyEmail
+        || (el.textContent || '').trim().split(/\s+/)[0]; // на всякий случай
       copyText(email,
         () => toast(`Email скопирован: ${email}`, 'success', 2000),
         () => toast('Не удалось скопировать', 'error'));
@@ -410,18 +473,8 @@ function bindCopyEmail() {
   });
 }
 
-function bindThemeToggle() {
-  const logoImage = document.querySelector('[data-theme-toggle]');
-  if (!logoImage) return;
-  logoImage.addEventListener('click', (e) => {
-    e.preventDefault();
-    Theme.toggleTheme();
-    updateThemeButton();
-  });
-}
-
 // ============================================
-// ПОДПИСКИ
+// 16. ПОДПИСКИ НА СОСТОЯНИЕ
 // ============================================
 
 function bindStateListeners() {
@@ -446,15 +499,25 @@ function bindStateListeners() {
 }
 
 // ============================================
-// ОБРАБОТКА ?welcome=1 (ПОСЛЕ MAGIC LINK)
+// 17. HANDLE ?welcome=1 / ?auth_error
 // ============================================
 
 async function handleWelcomeParam() {
   const params = new URLSearchParams(window.location.search);
 
   if (params.get('welcome') === '1') {
-    await Auth.mergeGuestData();
-    toast('Добро пожаловать!', 'success', 3000);
+    // Убеждаемся, что пользователь загружен
+    await Auth.refresh();
+    // Сливаем гостевые данные
+    const merged = await Auth.mergeGuestData();
+    // Пересинхронизация после merge
+    await Cart.refreshAfterAuthChange();
+    await Fav.refreshAfterAuthChange();
+    updateCartBadge();
+    updateFavBadge();
+    updateAuthUI();
+
+    if (merged) toast('Добро пожаловать!', 'success', 3000);
 
     const url = new URL(window.location.href);
     url.searchParams.delete('welcome');
@@ -471,52 +534,66 @@ async function handleWelcomeParam() {
 }
 
 // ============================================
-// ИНИЦИАЛИЗАЦИЯ
+// 18. ИНИЦИАЛИЗАЦИЯ
 // ============================================
 
 async function init() {
+  // 1. Тема — до всего остального (anti-FOUC уже отработал inline-скриптом)
+  Theme.initTheme();
+
+  // 2. Ждём готовности auth (устраняет race)
+  try { await Auth.ready(); } catch (e) { /* ready никогда не reject */ }
+
+  // 3. Данные
   try {
     await Data.load();
   } catch (e) {
-    console.error('[components.js] Не удалось загрузить данные:', e);
+    console.error('[components.init] Data.load failed:', e?.message);
   }
 
+  // 4. Инжект HTML-фрагментов
   await Promise.all([
     injectInto('header-placeholder', 'header'),
     injectInto('modals-placeholder', 'modals'),
-    injectInto('footer-placeholder', 'footer')
+    injectInto('footer-placeholder', 'footer'),
   ]);
 
   hydrateIcons();
 
-  ['callModal', 'buyModal', 'requisitesModal', 'authModal', 'favoritesModal']
+  // 5. Модалки
+  ['callModal', 'buyModal', 'requisitesModal', 'authModal', 'favoritesModal', 'checkoutModal']
     .forEach(bindModal);
 
+  // 6. Данные в компонентах
   renderFooterPartners();
   renderBuyPartners();
 
+  // 7. Обработчики
   bindDataActions();
   bindCopyEmail();
-  bindThemeToggle();
   bindAuthForm();
   bindCallHandlers();
   bindRequisitesHandlers();
 
+  // 8. Подписки
   bindStateListeners();
 
+  // 9. Первичный UI
   updateAuthUI();
-  updateCartBadge();
-  updateFavBadge();
   updateThemeButton();
 
+  // 10. Синхронизация Cart/Fav с сервером
   await Cart.refreshAfterAuthChange();
   await Fav.refreshAfterAuthChange();
 
+  // 11. Обработка ?welcome / ?auth_error — ПОСЛЕ sync, чтобы merge не затирался
   await handleWelcomeParam();
 
+  // 12. Финальные бейджи
   updateCartBadge();
   updateFavBadge();
 
+  // 13. Сигнал страницам
   document.dispatchEvent(new CustomEvent('lsystem:components-ready'));
 }
 
@@ -526,10 +603,15 @@ if (document.readyState === 'loading') {
   init();
 }
 
+// ============================================
+// 19. ЭКСПОРТ
+// ============================================
+
 export {
   updateCartBadge,
   updateFavBadge,
   updateAuthUI,
+  updateThemeButton,
   renderFavoritesList,
-  hydrateIcons
+  hydrateIcons,
 };

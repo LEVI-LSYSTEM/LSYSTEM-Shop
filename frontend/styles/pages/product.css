@@ -1,9 +1,22 @@
 /* ============================================
    product.css — Страница товара LSYSTEM
+   ============================================
+   ОГЛАВЛЕНИЕ
+     1. СТРАНИЦА / LAYOUT
+     2. ГАЛЕРЕЯ (фото всегда 1:1, плавный размер)
+     3. ИНФО-БЛОК
+     4. ЦЕНА
+     5. ДЕЙСТВИЯ (Купить / Избранное)
+     6. СПЕЦИФИКАЦИИ / ОСОБЕННОСТИ
+     7. НЕ НАЙДЕНО
+     8. АДАПТИВ (плавные переходы, фото всегда квадрат)
    ============================================ */
 
+/* ============================================
+   1. СТРАНИЦА / LAYOUT
+   ============================================ */
 .product-page {
-  padding: 100px 20px 60px;
+  padding: clamp(70px, 9vw, 100px) clamp(12px, 2vw, 20px) clamp(30px, 5vw, 60px);
   min-height: 100vh;
   background: var(--bg);
   transition: background 0.3s;
@@ -12,31 +25,60 @@
 .product-wrapper {
   max-width: 1300px;
   margin: 0 auto;
+  min-width: 0;
 }
+
+.product-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(12px, 1vw, 14px);
+  color: var(--text-ghost);
+  margin-bottom: clamp(16px, 2vw, 24px);
+  flex-wrap: wrap;
+  word-break: break-word;
+}
+.product-breadcrumb a {
+  color: var(--text-muted);
+  transition: color 0.2s;
+}
+.product-breadcrumb a:hover { color: var(--accent); }
+.product-breadcrumb-current { color: var(--accent); }
 
 .product-layout {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 50px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 3.5vw, 50px);
 }
 
+/* ============================================
+   2. ГАЛЕРЕЯ — фото всегда 1:1, плавный размер
+   ============================================ */
 .product-gallery {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: clamp(10px, 1.2vw, 16px);
+  width: 100%;
+  max-width: min(560px, 100%);
+  margin: 0 auto;
+  min-width: 0;
 }
 
+/* Обёртка главного фото.
+   display: block + aspect-ratio → держит квадрат
+   при любой ширине. <img> и .img-fallback лежат
+   absolute внутри и не влияют на размер. */
 .product-gallery-main {
-  aspect-ratio: 1/1;
-  background: linear-gradient(145deg, #1a1a1a, #0f0f0f);
-  border-radius: 24px;
-  border: 1px solid var(--border-soft);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.3s ease;
-  overflow: hidden;
   position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  background: linear-gradient(145deg, #1a1a1a, #0f0f0f);
+  border-radius: clamp(16px, 2vw, 24px);
+  border: 1px solid var(--border-soft);
+  overflow: hidden;
+  transition: transform 0.3s ease;
+  display: block;
 }
 
 [data-theme="light"] .product-gallery-main {
@@ -44,9 +86,21 @@
 }
 
 .product-gallery-main img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
+  display: block;
+}
+
+.product-gallery-main .img-fallback,
+.product-gallery-main > span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .product-gallery-main svg {
@@ -58,21 +112,22 @@
 .product-gallery-thumbs {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
+  gap: clamp(6px, 1vw, 12px);
+  width: 100%;
+  max-width: 100%;
 }
 
 .product-gallery-item {
-  aspect-ratio: 1/1;
-  background: linear-gradient(145deg, #161616, #0e0e0e);
-  border-radius: 16px;
-  border: 2px solid transparent;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.25s;
   position: relative;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  background: linear-gradient(145deg, #161616, #0e0e0e);
+  border-radius: clamp(10px, 1.2vw, 16px);
+  border: 2px solid transparent;
   overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.25s, background 0.25s, transform 0.25s;
+  display: block;
 }
 
 [data-theme="light"] .product-gallery-item {
@@ -80,9 +135,21 @@
 }
 
 .product-gallery-item img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
+}
+
+.product-gallery-item .img-fallback,
+.product-gallery-item > span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .product-gallery-item svg {
@@ -91,17 +158,24 @@
   opacity: 0.25;
 }
 
-.product-gallery-item:hover { border-color: var(--accent-line); }
+.product-gallery-item:hover {
+  border-color: var(--accent-line);
+  transform: translateY(-1px);
+}
 
 .product-gallery-item.active {
   border-color: var(--accent);
   background: var(--accent-dim);
 }
 
+/* ============================================
+   3. ИНФО-БЛОК
+   ============================================ */
 .product-info {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: clamp(14px, 1.6vw, 20px);
+  min-width: 0;
 }
 
 .product-header {
@@ -111,11 +185,13 @@
 }
 
 .product-title {
-  font-size: 36px;
+  font-size: clamp(20px, 3vw, 36px);
   font-weight: 700;
   color: var(--text);
   letter-spacing: 0.5px;
-  line-height: 1.1;
+  line-height: 1.15;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .product-meta {
@@ -128,7 +204,7 @@
 .product-badge {
   padding: 2px 14px;
   border-radius: 30px;
-  font-size: 11px;
+  font-size: clamp(10px, 0.9vw, 11px);
   font-weight: 600;
   letter-spacing: 0.5px;
   text-transform: uppercase;
@@ -141,29 +217,28 @@
 }
 
 .product-stock {
-  font-size: 13px;
+  font-size: clamp(12px, 1vw, 13px);
   font-weight: 500;
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
-
-.product-stock svg {
-  width: 14px;
-  height: 14px;
-}
-
+.product-stock svg { width: 14px; height: 14px; }
 .product-stock--in  { color: var(--success); }
 .product-stock--out { color: var(--error); }
 
 .product-brand {
-  font-size: 14px;
+  font-size: clamp(13px, 1vw, 14px);
   color: var(--text-ghost);
   letter-spacing: 0.5px;
+  word-break: break-word;
 }
 
+/* ============================================
+   4. ЦЕНА
+   ============================================ */
 .product-price-block {
-  padding: 16px 0;
+  padding: clamp(12px, 1.4vw, 16px) 0;
   border-top: 1px solid var(--border-soft);
   border-bottom: 1px solid var(--border-soft);
 }
@@ -178,32 +253,34 @@
 .product-price-subline {
   display: flex;
   align-items: center;
-  gap: 14px;
-  height: 28px;
+  gap: clamp(10px, 1.2vw, 14px);
+  min-height: 24px;
+  flex-wrap: wrap;
 }
 
 .product-price-current {
-  font-size: 42px;
+  font-size: clamp(26px, 4vw, 42px);
   font-weight: 800;
   color: var(--accent);
   letter-spacing: 1px;
-  padding: 4px 0;
+  padding: 2px 0;
   line-height: 1;
+  word-break: break-word;
 }
 
 .product-price-old {
-  font-size: 20px;
-  line-height: 28px;
+  font-size: clamp(14px, 1.4vw, 20px);
+  line-height: 1.4;
   color: var(--text-ghost);
   text-decoration: line-through;
   font-weight: 400;
+  white-space: nowrap;
 }
 
 .product-price-badge {
-  font-size: 13px;
+  font-size: clamp(11px, 0.9vw, 13px);
   font-weight: 800;
-  line-height: 28px;
-  padding: 0 16px;
+  padding: 0 clamp(11px, 1.2vw, 16px);
   border-radius: 30px;
   background: var(--p-red-08);
   color: var(--accent-red);
@@ -212,40 +289,47 @@
   text-transform: uppercase;
   display: inline-flex;
   align-items: center;
-  height: 28px;
+  height: clamp(22px, 2vw, 28px);
+  white-space: nowrap;
 }
 
 .product-description {
-  font-size: 16px;
-  line-height: 1.8;
+  font-size: clamp(13px, 1.1vw, 16px);
+  line-height: 1.75;
   color: var(--text-dim);
+  word-break: break-word;
 }
 
+/* ============================================
+   5. ДЕЙСТВИЯ
+   ============================================ */
 .product-actions {
   display: flex;
-  gap: 12px;
+  gap: clamp(8px, 1vw, 12px);
   margin: 4px 0;
+  flex-wrap: wrap;
 }
 
 .product-buy-btn {
   position: relative;
   overflow: hidden;
-  flex: 1;
+  flex: 1 1 220px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 16px 32px;
+  padding: clamp(12px, 1.4vw, 16px) clamp(18px, 2.2vw, 32px);
   border-radius: 60px;
   border: none;
   background: var(--accent-red);
   color: #fff;
-  font-size: 18px;
+  font-size: clamp(14px, 1.4vw, 18px);
   font-weight: 600;
   font-family: 'Inter', sans-serif;
   transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
   cursor: pointer;
   box-shadow: 0 4px 24px var(--p-red-12);
+  min-width: 0;
 }
 
 .product-buy-btn::before {
@@ -258,7 +342,6 @@
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
   transition: left 0.5s ease;
 }
-
 .product-buy-btn:hover::before { left: 100%; }
 
 .product-buy-btn:hover {
@@ -267,21 +350,34 @@
   transform: translateY(-2px) scale(1.02);
   box-shadow: 0 8px 40px var(--p-accent-15);
 }
-
 .product-buy-btn:active { transform: scale(0.94); }
+.product-buy-btn:disabled,
+.product-buy-btn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: var(--bg-card);
+  color: var(--text-muted);
+  box-shadow: none;
+}
+.product-buy-btn:disabled::before { display: none; }
+.product-buy-btn:disabled:hover {
+  transform: none;
+  background: var(--bg-card);
+  color: var(--text-muted);
+  box-shadow: none;
+}
 
 .product-buy-btn svg {
   flex-shrink: 0;
-  width: 20px;
-  height: 20px;
+  width: clamp(16px, 1.5vw, 20px);
+  height: clamp(16px, 1.5vw, 20px);
   transition: transform 0.3s ease;
 }
-
-.product-buy-btn:hover svg { transform: rotate(-5deg) scale(1.1); }
+.product-buy-btn:hover:not(:disabled) svg { transform: rotate(-5deg) scale(1.1); }
 
 .product-fav-btn {
-  width: 56px;
-  height: 56px;
+  width: clamp(44px, 4.5vw, 56px);
+  height: clamp(44px, 4.5vw, 56px);
   border-radius: 50%;
   border: 1px solid var(--accent-line);
   background: var(--p-surface-soft);
@@ -289,19 +385,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: color 0.25s ease,
-              background 0.25s ease,
-              border-color 0.25s ease,
-              transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
   cursor: pointer;
   flex-shrink: 0;
 }
 
 .product-fav-btn svg {
-  width: 22px;
-  height: 22px;
-  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
-              filter 0.3s ease;
+  width: clamp(18px, 1.8vw, 22px);
+  height: clamp(18px, 1.8vw, 22px);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
 }
 
 .product-fav-btn:hover {
@@ -310,11 +402,8 @@
   border-color: var(--p-red-25);
   transform: scale(1.04);
 }
-
 .product-fav-btn:hover svg { transform: scale(1.15); }
-
 .product-fav-btn:active { transform: scale(0.9); }
-
 .product-fav-btn.active { color: var(--accent-red); }
 
 .product-fav-btn.active svg {
@@ -330,7 +419,6 @@
   border-color: var(--p-red-30);
   transform: scale(1.04);
 }
-
 .product-fav-btn.active:hover svg {
   transform: scale(1.2);
   filter: drop-shadow(0 0 8px rgba(255, 47, 28, 0.774))
@@ -349,82 +437,80 @@
   background: rgba(255, 255, 255, 0.6);
   border-color: var(--p-accent-30);
 }
-
-[data-theme="light"] .product-fav-btn:hover {
-  background: var(--p-red-08);
-}
-
+[data-theme="light"] .product-fav-btn:hover { background: var(--p-red-08); }
 [data-theme="light"] .product-fav-btn.active svg {
   filter: drop-shadow(0 0 6px rgba(255, 46, 28, 0.6))
           drop-shadow(0 0 16px rgba(255, 46, 28, 0.3));
 }
 
+/* ============================================
+   6. СПЕЦИФИКАЦИИ / ОСОБЕННОСТИ
+   ============================================ */
 .product-specs {
   background: var(--p-surface-soft);
-  border-radius: 16px;
-  padding: 20px 24px;
+  border-radius: clamp(12px, 1.4vw, 16px);
+  padding: clamp(14px, 1.6vw, 20px) clamp(16px, 1.8vw, 24px);
   border: 1px solid var(--border-faint);
+  min-width: 0;
 }
-
 .product-specs-title {
-  font-size: 16px;
+  font-size: clamp(14px, 1.2vw, 16px);
   font-weight: 600;
   color: var(--accent);
-  margin-bottom: 14px;
+  margin-bottom: clamp(10px, 1.2vw, 14px);
   letter-spacing: 0.5px;
 }
-
 .product-spec-item {
   display: flex;
   justify-content: space-between;
-  padding: 8px 0;
+  padding: clamp(6px, 0.8vw, 8px) 0;
   border-bottom: 1px solid var(--border-faint);
+  gap: 16px;
+  word-break: break-word;
 }
-
 .product-spec-item:last-child { border-bottom: none; }
-
 .product-spec-label {
-  font-size: 14px;
+  font-size: clamp(12px, 1vw, 14px);
   color: var(--text-muted);
+  min-width: 0;
 }
-
 .product-spec-value {
-  font-size: 14px;
+  font-size: clamp(12px, 1vw, 14px);
   color: var(--text-dim);
   font-weight: 500;
+  text-align: right;
+  min-width: 0;
 }
 
 .product-features {
   background: var(--p-surface-soft);
-  border-radius: 16px;
-  padding: 20px 24px;
+  border-radius: clamp(12px, 1.4vw, 16px);
+  padding: clamp(14px, 1.6vw, 20px) clamp(16px, 1.8vw, 24px);
   border: 1px solid var(--border-faint);
+  min-width: 0;
 }
-
 .product-features-title {
-  font-size: 16px;
+  font-size: clamp(14px, 1.2vw, 16px);
   font-weight: 600;
   color: var(--accent);
-  margin-bottom: 12px;
+  margin-bottom: clamp(10px, 1vw, 12px);
   letter-spacing: 0.5px;
 }
-
 .product-features-list {
   list-style: none;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: clamp(6px, 0.8vw, 8px);
 }
-
 .product-features-list li {
   padding-left: 24px;
   position: relative;
-  font-size: 14px;
+  font-size: clamp(12px, 1vw, 14px);
   color: var(--text-muted);
   line-height: 1.5;
+  word-break: break-word;
 }
-
 .product-features-list li::before {
   content: '';
   position: absolute;
@@ -437,25 +523,25 @@
   opacity: 0.7;
 }
 
+/* ============================================
+   7. НЕ НАЙДЕНО
+   ============================================ */
 .product-not-found {
   text-align: center;
-  padding: 80px 20px;
+  padding: clamp(40px, 8vw, 80px) 20px;
   max-width: 500px;
   margin: 0 auto;
 }
-
 .product-not-found h2 {
-  font-size: 32px;
+  font-size: clamp(22px, 3vw, 32px);
   color: var(--accent);
   margin-bottom: 12px;
 }
-
 .product-not-found p {
-  font-size: 18px;
+  font-size: clamp(14px, 1.4vw, 18px);
   color: var(--text-muted);
   margin-bottom: 24px;
 }
-
 .product-back-link {
   display: inline-block;
   padding: 12px 32px;
@@ -466,48 +552,70 @@
   transition: all 0.3s;
   text-decoration: none;
 }
-
 .product-back-link:hover {
   background: var(--accent);
   color: #0a0a0a;
 }
 
 /* ============================================
-   АДАПТИВ
+   8. АДАПТИВ
+   Фото — всегда 1:1. Плавное уменьшение размера
+   через max-width + clamp(). Никаких скачков.
    ============================================ */
+
+/* Планшет: одна колонка, фото чуть меньше */
 @media (max-width: 1024px) {
-  .product-layout { grid-template-columns: 1fr; gap: 30px; }
-  .product-gallery-main { aspect-ratio: 4/3; }
+  .product-layout {
+    grid-template-columns: 1fr;
+    gap: clamp(20px, 3vw, 30px);
+  }
+  .product-gallery {
+    max-width: min(500px, 100%);
+  }
 }
 
-@media (max-width: 768px) {
-  .product-page { padding: 80px 16px 40px; }
-  .product-title { font-size: 28px; }
-  .product-price-current { font-size: 34px; }
-  .product-price-old { font-size: 16px; }
-  .product-price-badge { font-size: 12px; padding: 0 13px; }
-  .product-price-subline { height: 24px; gap: 10px; }
-  .product-price-old,
-  .product-price-badge { line-height: 24px; }
-  .product-price-badge { height: 24px; }
-  .product-actions { flex-wrap: wrap; }
-  .product-buy-btn { font-size: 16px; padding: 14px 24px; }
-  .product-fav-btn { width: 52px; height: 52px; }
-  .product-gallery-thumbs { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+/* Узкий планшет / крупный телефон */
+@media (max-width: 860px) {
+  .product-gallery {
+    max-width: min(440px, 100%);
+  }
+  .product-actions { flex-wrap: nowrap; }
 }
 
-@media (max-width: 480px) {
-  .product-page { padding: 70px 12px 30px; }
-  .product-title { font-size: 22px; }
-  .product-price-current { font-size: 28px; }
-  .product-price-old { font-size: 15px; }
-  .product-price-badge { font-size: 10px; padding: 0 10px; }
-  .product-price-subline { height: 22px; gap: 8px; }
-  .product-price-old,
-  .product-price-badge { line-height: 22px; }
-  .product-price-badge { height: 22px; }
-  .product-buy-btn { font-size: 14px; padding: 12px 20px; }
-  .product-fav-btn { width: 48px; height: 48px; }
-  .product-specs, .product-features { padding: 16px; }
-  .product-gallery-thumbs { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+/* Телефон */
+@media (max-width: 640px) {
+  .product-gallery {
+    max-width: min(360px, 100%);
+  }
+  .product-spec-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .product-spec-value {
+    text-align: left;
+  }
+}
+
+/* Малый телефон */
+@media (max-width: 420px) {
+  .product-gallery {
+    max-width: min(280px, 100%);
+  }
+}
+
+/* Узкий телефон */
+@media (max-width: 360px) {
+  .product-gallery {
+    max-width: min(240px, 100%);
+  }
+}
+
+/* Очень узкие экраны */
+@media (max-width: 320px) {
+  .product-gallery {
+    max-width: min(220px, 100%);
+  }
+  .product-gallery-thumbs { gap: 4px; }
+  .product-buy-btn { font-size: 13px; }
 }

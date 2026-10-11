@@ -1,24 +1,46 @@
 // ============================================
 // card.js — Страница товара LSYSTEM
 // ============================================
+//
+// ОГЛАВЛЕНИЕ
+//   1. ИМПОРТЫ
+//   2. СОСТОЯНИЕ
+//   3. УТИЛИТЫ
+//   4. РЕНДЕР
+//   5. ГАЛЕРЕЯ
+//   6. КУПИТЬ
+//   7. ИЗБРАННОЕ
+//   8. ЗАПУСК
+// ============================================
+
+// ============================================
+// 1. ИМПОРТЫ
+// ============================================
 
 import * as Data from './data.js';
 import * as Cart from './cart.js';
 import * as Fav from './favorites.js';
-import { getIcon, toast, escapeHtml, imageWithFallback, hydrateImageFallbacks } from './ui.js';
+import {
+  getIcon,
+  toast,
+  escapeHtml,
+  imageWithFallback,
+  hydrateImageFallbacks,
+} from './ui.js';
 
 // ============================================
-// СОСТОЯНИЕ
+// 2. СОСТОЯНИЕ
 // ============================================
 
 const state = {
   product: null,
   galleryIndex: 0,
-  initialized: false
+  initialized: false,
+  aborters: [],   // AbortController[] для глобальных подписок
 };
 
 // ============================================
-// УТИЛИТЫ
+// 3. УТИЛИТЫ
 // ============================================
 
 function getProductIdFromUrl() {
@@ -37,8 +59,21 @@ function imageOrFallback(src, alt, iconKey) {
   return imageWithFallback(src, alt, iconKey || 'cassette');
 }
 
+function makeAborter() {
+  const ac = new AbortController();
+  state.aborters.push(ac);
+  return ac.signal;
+}
+
+function abortAll() {
+  state.aborters.forEach((ac) => {
+    try { ac.abort(); } catch (e) {}
+  });
+  state.aborters = [];
+}
+
 // ============================================
-// РЕНДЕР
+// 4. РЕНДЕР
 // ============================================
 
 function renderNotFound() {
@@ -67,13 +102,11 @@ function renderProduct(product) {
 
   const title = product.title || 'Без названия';
   const desc = product.fullDescription || product.description || '';
-
   const price = Data.formatPrice(product.price);
   const oldPrice = product.oldPrice && product.oldPrice > product.price
     ? Data.formatPrice(product.oldPrice)
     : null;
   const discount = Data.getDiscountPercent(product.price, product.oldPrice);
-
   const isNew = !!product.isNew;
   const inStock = product.inStock !== false;
   const brand = product.brand || 'LSYSTEM';
@@ -82,15 +115,10 @@ function renderProduct(product) {
   const galleryRaw = Array.isArray(product.gallery) && product.gallery.length
     ? product.gallery
     : [product.image];
-  const gallery = galleryRaw
-    .map((g) => Data.resolveImage(g))
-    .filter(Boolean);
-
-  const hasGallery = gallery.length > 0;
-  if (!hasGallery) gallery.push(null);
+  const gallery = galleryRaw.map((g) => Data.resolveImage(g)).filter(Boolean);
+  if (!gallery.length) gallery.push(null);
 
   const iconKey = 'cassette';
-
   const galleryMainHtml = imageOrFallback(gallery[0], title, iconKey);
 
   const thumbsHtml = gallery.map((img, i) => `
@@ -138,6 +166,9 @@ function renderProduct(product) {
     : `<span class="product-stock product-stock--out">${getIcon('xCircle')}<span>Нет в наличии</span></span>`;
 
   const isFav = Fav.isFavorite(product.id);
+
+  const buyDisabled = inStock ? '' : ' disabled aria-disabled="true"';
+  const buyLabel = inStock ? 'Купить' : 'Нет в наличии';
 
   container.innerHTML = `
     <div class="product-wrapper">
@@ -189,11 +220,11 @@ function renderProduct(product) {
           </div>
 
           <div class="product-actions">
-            <button class="product-buy-btn" type="button" id="buyBtn" data-id="${product.id}">
+            <button class="product-buy-btn" type="button" id="buyBtn" data-id="${escapeHtml(product.id)}"${buyDisabled}>
               ${getIcon('cart')}
-              <span>Купить</span>
+              <span>${buyLabel}</span>
             </button>
-            <button class="product-fav-btn${isFav ? ' active' : ''}" type="button" id="favBtn" data-id="${product.id}" aria-label="В избранное">
+            <button class="product-fav-btn${isFav ? ' active' : ''}" type="button" id="favBtn" data-id="${escapeHtml(product.id)}" aria-label="В избранное">
               ${getIcon(isFav ? 'heartFilled' : 'heart')}
             </button>
           </div>
@@ -215,7 +246,7 @@ function renderProduct(product) {
 }
 
 // ============================================
-// ГАЛЕРЕЯ
+// 5. ГАЛЕРЕЯ
 // ============================================
 
 function bindGallery() {
@@ -224,12 +255,14 @@ function bindGallery() {
   if (!thumbs.length || !main) return;
 
   const product = state.product;
+  if (!product) return;
+
   const galleryRaw = Array.isArray(product.gallery) && product.gallery.length
     ? product.gallery
     : [product.image];
   const gallery = galleryRaw.map((g) => Data.resolveImage(g)).filter(Boolean);
-  const hasGallery = gallery.length > 0;
-  if (!hasGallery) gallery.push(null);
+  if (!gallery.length) gallery.push(null);
+
   const iconKey = 'cassette';
 
   thumbs.forEach((thumb) => {
@@ -238,6 +271,7 @@ function bindGallery() {
       this.classList.add('active');
 
       const idx = parseInt(this.dataset.index, 10);
+      if (!Number.isFinite(idx)) return;
       state.galleryIndex = idx;
 
       const src = gallery[idx];
@@ -252,12 +286,13 @@ function bindGallery() {
 }
 
 // ============================================
-// КУПИТЬ
+// 6. КУПИТЬ
 // ============================================
 
 function bindBuyButton() {
   const btn = document.getElementById('buyBtn');
   if (!btn) return;
+  if (btn.disabled) return;
 
   btn.addEventListener('click', async (e) => {
     e.preventDefault();
@@ -266,13 +301,17 @@ function bindBuyButton() {
     btn.style.transform = 'scale(0.92)';
     setTimeout(() => { btn.style.transform = ''; }, 150);
 
-    await Cart.addToCart(id);
-    toast('Товар добавлен в корзину', 'success', 2000);
+    const ok = await Cart.addToCart(id);
+    toast(
+      ok ? 'Товар добавлен в корзину' : 'Не удалось добавить товар',
+      ok ? 'success' : 'error',
+      2000
+    );
   });
 }
 
 // ============================================
-// ИЗБРАННОЕ
+// 7. ИЗБРАННОЕ
 // ============================================
 
 function bindFavButton() {
@@ -293,23 +332,27 @@ function bindFavButton() {
     toast(added ? 'Добавлено в избранное' : 'Убрано из избранного', 'info', 1800);
   });
 
+  // Подписка с AbortController — не плодим при повторных рендерах
+  const signal = makeAborter();
   document.addEventListener('lsystem:favorites-changed-ui', () => {
     const id = btn.dataset.id;
     const isFav = Fav.isFavorite(id);
     btn.classList.toggle('active', isFav);
     btn.innerHTML = getIcon(isFav ? 'heartFilled' : 'heart');
-  });
+  }, { signal });
 }
 
 // ============================================
-// ЗАПУСК
+// 8. ЗАПУСК
 // ============================================
 
 async function init() {
+  if (state.initialized) return;
+
   try {
     await Data.load();
   } catch (e) {
-    console.error('[card.js] Не удалось загрузить данные:', e);
+    console.error('[card.init] Data.load failed:', e?.message);
   }
 
   hydrateIcons();
@@ -346,3 +389,6 @@ if (document.readyState === 'loading') {
 } else {
   bootstrap();
 }
+
+// Очистка при выгрузке (для SPA-совместимости)
+window.addEventListener('pagehide', abortAll, { once: true });

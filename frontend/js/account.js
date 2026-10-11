@@ -1,155 +1,287 @@
 // ============================================
 // account.js — Личный кабинет LSYSTEM
 // ============================================
+//
+// ОГЛАВЛЕНИЕ
+//   1. ИМПОРТЫ
+//   2. КОНСТАНТЫ И STATE
+//   3. УТИЛИТЫ ЗАКАЗОВ
+//   4. СТАТУС-ЦЕПОЧКА
+//   5. РЕНДЕР ЗАКАЗОВ
+//   6. МОДАЛКА ПОДРОБНОСТЕЙ
+//   7. РЕКОМЕНДАЦИИ
+//   8. ЗАПУСК
+// ============================================
+
+// ============================================
+// 1. ИМПОРТЫ
+// ============================================
 
 import * as Auth from './auth.js';
 import * as Data from './data.js';
-import { getIcon, escapeHtml, apiFetch, imageWithFallback, hydrateImageFallbacks } from './ui.js';
+import {
+  getIcon,
+  escapeHtml,
+  apiFetch,
+  imageWithFallback,
+  hydrateImageFallbacks,
+} from './ui.js';
 
-const statusSteps = [
+// ============================================
+// 2. КОНСТАНТЫ И STATE
+// ============================================
+
+const STATUS_STEPS = [
   { key: 'Сборка',         label: 'Сборка',         icon: 'package' },
   { key: 'В пути',         label: 'В пути',         icon: 'truck' },
   { key: 'Можно получать', label: 'Можно получать', icon: 'checkCircle' },
-  { key: 'Получен',        label: 'Получен',        icon: 'checkCircle' }
+  { key: 'Получен',        label: 'Получен',        icon: 'checkCircle' },
 ];
 
-let orders = [];
-let activeTab = 'active';
+const COMPLETED_STATUSES = new Set([
+  'получен', 'доставлен', 'завершён', 'завершен', 'отменён', 'отменен',
+]);
+
+// Нормализация статуса с бэкенда — убираем регистр/ё/пробелы
+const STATUS_ALIASES = {
+  'сборка': 'Сборка',
+  'собирается': 'Сборка',
+  'в пути': 'В пути',
+  'в дороге': 'В пути',
+  'доставка': 'В пути',
+  'можно получать': 'Можно получать',
+  'готов к выдаче': 'Можно получать',
+  'готов': 'Можно получать',
+  'получен': 'Получен',
+  'доставлен': 'Получен',
+  'завершён': 'Получен',
+  'завершен': 'Получен',
+  'отменён': 'Отменён',
+  'отменен': 'Отменён',
+};
+
+const state = {
+  orders: [],
+  activeTab: 'active',
+  aborters: [],
+};
+
+function makeAborter() {
+  const ac = new AbortController();
+  state.aborters.push(ac);
+  return ac.signal;
+}
+
+function abortAll() {
+  state.aborters.forEach((ac) => {
+    try { ac.abort(); } catch (e) {}
+  });
+  state.aborters = [];
+}
 
 // ============================================
-// УТИЛИТЫ
+// 3. УТИЛИТЫ ЗАКАЗОВ
 // ============================================
 
 function productFor(item) {
-  return Data.getProductById(item.id ?? item.productId);
+  // Единый контракт: item.productId. Fallback на item.id для обратной совместимости.
+  const id = item?.productId ?? item?.id;
+  if (!id) return null;
+  return Data.getProductById(id);
+}
+
+function normalizeStatus(raw) {
+  const s = String(raw || '').trim().toLowerCase();
+  return STATUS_ALIASES[s] || (raw ? String(raw) : 'Сборка');
 }
 
 function statusOf(order) {
-  return String(order.status || 'Сборка');
+  return normalizeStatus(order?.status);
 }
 
 function completed(order) {
-  return ['Получен', 'Доставлен', 'Завершён', 'Завершен', 'Отменён', 'Отменен'].includes(statusOf(order));
+  return COMPLETED_STATUSES.has(statusOf(order).toLowerCase());
 }
 
 function statusIndex(status) {
-  const index = statusSteps.findIndex((step) => step.key === status);
-  if (index >= 0) return index;
-  return 0;
+  const idx = STATUS_STEPS.findIndex((step) => step.key === status);
+  return idx >= 0 ? idx : 0;
 }
 
-function statusChain(status) {
-  const current = statusIndex(status);
-  const cancelled = /отмен/i.test(status);
-  return `<div class="order-status-chain" aria-label="Статус: ${escapeHtml(status)}">${
-    statusSteps.map((step, index) => `
-      <div class="chain-step ${cancelled ? 'cancelled' : index < current ? 'done' : index === current ? 'active' : ''}">
-        <span class="step-icon">${getIcon(cancelled && index === current ? 'xCircle' : step.icon)}</span>
-        <span class="step-label">${step.label}</span>
-      </div>
-      ${index < statusSteps.length - 1 ? `<span class="chain-arrow">${getIcon('arrowRight')}</span>` : ''}
-    `).join('')
-  }</div>`;
+function isCancelled(status) {
+  return /отмен/i.test(String(status || ''));
 }
 
 // ============================================
-// РЕНДЕР ЗАКАЗОВ
+// 4. СТАТУС-ЦЕПОЧКА
+// ============================================
+
+function statusChain(rawStatus) {
+  const status = normalizeStatus(rawStatus);
+  const current = statusIndex(status);
+  const cancelled = isCancelled(status);
+
+  const html = STATUS_STEPS.map((step, index) => {
+    const cls = cancelled
+      ? 'cancelled'
+      : index < current
+        ? 'done'
+        : index === current
+          ? 'active'
+          : '';
+
+    const iconKey = cancelled && index === current ? 'xCircle' : step.icon;
+
+    const arrow = index < STATUS_STEPS.length - 1
+      ? `<span class="chain-arrow">${getIcon('arrowRight')}</span>`
+      : '';
+
+    return `
+      <div class="chain-step ${cls}">
+        <span class="step-icon">${getIcon(iconKey)}</span>
+        <span class="step-label">${escapeHtml(step.label)}</span>
+      </div>
+      ${arrow}
+    `;
+  }).join('');
+
+  return `<div class="order-status-chain" aria-label="Статус: ${escapeHtml(status)}">${html}</div>`;
+}
+
+// ============================================
+// 5. РЕНДЕР ЗАКАЗОВ
 // ============================================
 
 function renderOrderCards() {
   const list = document.getElementById('ordersList');
   if (!list) return;
 
-  const filtered = orders.filter((order) =>
-    activeTab === 'completed' ? completed(order) : !completed(order)
+  const filtered = state.orders.filter((order) =>
+    state.activeTab === 'completed' ? completed(order) : !completed(order)
   );
 
-  const cards = filtered.flatMap((order) =>
-    (order.items?.length ? order.items : [{}]).map((item) => {
+  const cards = filtered.flatMap((order) => {
+    const items = Array.isArray(order.items) && order.items.length ? order.items : [{}];
+    return items.map((item) => {
       const product = productFor(item);
       const title = product?.title || item.title || `Заказ ${order.id}`;
       const image = Data.resolveImage(product?.image || item.image);
       const imageHtml = imageWithFallback(image, title, 'cassette');
+      const productId = product?.id ?? item?.productId ?? item?.id;
+      const href = productId
+        ? `/pages/card.html?id=${encodeURIComponent(productId)}`
+        : '#';
 
       return `<article class="order-card order-product-card" data-order-id="${escapeHtml(order.id)}">
-        <a class="order-product-card__photo" href="${product ? `/pages/card.html?id=${encodeURIComponent(product.id)}` : '#'}" aria-label="Открыть ${escapeHtml(title)}">${imageHtml}</a>
+        <a class="order-product-card__photo" href="${href}" aria-label="Открыть ${escapeHtml(title)}">${imageHtml}</a>
         <div class="order-card__info">
           <div class="order-card__name">${escapeHtml(title)}</div>
-          <div class="order-card__meta">Заказ №${escapeHtml(order.id)} · ${item.qty || 1} шт.</div>
+          <div class="order-card__meta">Заказ №${escapeHtml(order.id)} · ${Number(item.qty) || 1} шт.</div>
         </div>
         ${statusChain(order.status)}
         <button type="button" class="order-details-btn" data-order-details="${escapeHtml(order.id)}">Подробности</button>
       </article>`;
-    })
-  );
+    });
+  });
 
-  list.innerHTML = cards.join('') || `<div class="empty-state"><span class="icon">${getIcon('package')}</span>${
-    activeTab === 'completed' ? 'Завершённых заказов пока нет' : 'У вас пока нет заказов'
-  }</div>`;
+  const emptyMsg = state.activeTab === 'completed'
+    ? 'Завершённых заказов пока нет'
+    : 'У вас пока нет заказов';
+
+  list.innerHTML = cards.join('') || `
+    <div class="empty-state">
+      <span class="icon">${getIcon('package')}</span>
+      ${escapeHtml(emptyMsg)}
+    </div>
+  `;
 
   hydrateImageFallbacks(list);
 
-  list.querySelectorAll('[data-order-details], .order-product-card').forEach((el) =>
-    el.addEventListener('click', (event) => {
-      if (event.target.closest('a')) return;
-      openOrderDetails(el.dataset.orderDetails || el.dataset.orderId);
-    })
-  );
+  // Один делегированный обработчик — без двойного срабатывания
+  list.addEventListener('click', onOrderListClick);
+}
+
+function onOrderListClick(e) {
+  if (e.target.closest('a')) return;
+  const card = e.target.closest('.order-product-card');
+  if (!card) return;
+  const id = card.dataset.orderId;
+  if (id) openOrderDetails(id);
 }
 
 async function renderOrders() {
-  // Загружаем с сервера, если залогинен
   if (!Auth.isLoggedIn()) {
-    orders = [];
+    state.orders = [];
   } else {
     try {
       const data = await apiFetch('/api/orders.php?action=list');
-      orders = data.orders || [];
+      state.orders = Array.isArray(data.orders) ? data.orders : [];
     } catch (e) {
-      console.warn('[account.js] renderOrders:', e.message);
-      orders = [];
+      console.warn('[account.renderOrders] failed:', e?.code || e?.message);
+      state.orders = [];
     }
   }
 
-  const active = orders.filter((order) => !completed(order)).length;
-  const done = orders.filter(completed).length;
+  const active = state.orders.filter((order) => !completed(order)).length;
+  const done = state.orders.filter(completed).length;
 
-  document.getElementById('ordersCount').textContent = String(orders.length);
-  document.getElementById('activeCount').textContent = active ? `(${active})` : '';
-  document.getElementById('completedCount').textContent = done ? `(${done})` : '';
+  const ordersCountEl = document.getElementById('ordersCount');
+  const activeCountEl = document.getElementById('activeCount');
+  const completedCountEl = document.getElementById('completedCount');
+
+  if (ordersCountEl) ordersCountEl.textContent = String(state.orders.length);
+  if (activeCountEl) activeCountEl.textContent = active ? `(${active})` : '';
+  if (completedCountEl) completedCountEl.textContent = done ? `(${done})` : '';
 
   renderOrderCards();
 }
 
+// ============================================
+// 6. МОДАЛКА ПОДРОБНОСТЕЙ
+// ============================================
+
 function openOrderDetails(orderId) {
-  const order = orders.find((entry) => String(entry.id) === String(orderId));
+  const order = state.orders.find((entry) => String(entry.id) === String(orderId));
   if (!order) return;
 
   const date = new Date(order.createdAt);
-
-  document.getElementById('trackOrderId').textContent = order.id || '—';
-  document.getElementById('trackDate').textContent = Number.isNaN(date.getTime())
-    ? '—'
-    : date.toLocaleDateString('ru-RU');
-  document.getElementById('trackStatus').textContent = statusOf(order);
-  document.getElementById('trackTotal').textContent = Data.formatPrice(Number(order.total) || 0);
-  document.getElementById('trackItems').textContent = `${order.items?.length || 0}`;
-
-  document.getElementById('trackOrderItems').innerHTML = (order.items || []).map((item) => {
-    const product = productFor(item);
-    return `<div class="track-modal__item"><span>${escapeHtml(product?.title || item.title || 'Товар')}</span><b>${item.qty || 1} шт.</b></div>`;
-  }).join('');
-
-  document.getElementById('trackCode').textContent = String(order.id || 'XXXX')
+  const trackCode = String(order.id || 'XXXX')
     .replace(/^ord_/, '')
     .slice(-12)
     .toUpperCase();
 
-  document.getElementById('trackModalOverlay').classList.add('open');
+  const setText = (id, value) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
+  };
+
+  setText('trackOrderId', order.id || '—');
+  setText('trackDate', Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString('ru-RU'));
+  setText('trackStatus', statusOf(order));
+  setText('trackTotal', Data.formatPrice(Number(order.total) || 0));
+  setText('trackItems', String(order.items?.length || 0));
+  setText('trackCode', trackCode);
+
+  const itemsEl = document.getElementById('trackOrderItems');
+  if (itemsEl) {
+    itemsEl.innerHTML = (order.items || []).map((item) => {
+      const product = productFor(item);
+      const title = product?.title || item.title || 'Товар';
+      return `<div class="track-modal__item"><span>${escapeHtml(title)}</span><b>${Number(item.qty) || 1} шт.</b></div>`;
+    }).join('');
+  }
+
+  const overlay = document.getElementById('trackModalOverlay');
+  if (overlay) overlay.classList.add('open');
+}
+
+function closeOrderDetails() {
+  const overlay = document.getElementById('trackModalOverlay');
+  if (overlay) overlay.classList.remove('open');
 }
 
 // ============================================
-// РЕКОМЕНДАЦИИ
+// 7. РЕКОМЕНДАЦИИ
 // ============================================
 
 function renderProducts() {
@@ -172,6 +304,8 @@ function bindProductCarousel() {
   if (!track || track.children.length < 2) return;
 
   let paused = false;
+  let timer = null;
+
   const pause = () => { paused = true; };
   const resume = () => { paused = false; };
 
@@ -180,56 +314,75 @@ function bindProductCarousel() {
   track.addEventListener('focusin', pause);
   track.addEventListener('focusout', resume);
 
-  window.setInterval(() => {
+  timer = window.setInterval(() => {
     if (paused) return;
     const maxScroll = track.scrollWidth - track.clientWidth;
     if (maxScroll <= 0) return;
     track.scrollTo({
       left: track.scrollLeft >= maxScroll - 8 ? 0 : track.scrollLeft + 204,
-      behavior: 'smooth'
+      behavior: 'smooth',
     });
   }, 3500);
+
+  // Очистка при выгрузке
+  window.addEventListener('pagehide', () => {
+    if (timer) clearInterval(timer);
+  }, { once: true });
 }
 
 // ============================================
-// ЗАПУСК
+// 8. ЗАПУСК
 // ============================================
 
 async function init() {
   try {
     await Data.load();
   } catch (e) {
-    console.error('[account.js] Не удалось загрузить данные:', e);
+    console.error('[account.init] Data.load failed:', e?.message);
   }
 
   renderProducts();
   bindProductCarousel();
 
-  document.querySelectorAll('.orders-tab').forEach((tab) => tab.addEventListener('click', () => {
-    activeTab = tab.dataset.tab;
-    document.querySelectorAll('.orders-tab').forEach((item) => item.classList.toggle('active', item === tab));
-    renderOrderCards();
-  }));
+  // Табы
+  document.querySelectorAll('.orders-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      state.activeTab = tab.dataset.tab || 'active';
+      document.querySelectorAll('.orders-tab').forEach((item) => {
+        item.classList.toggle('active', item === tab);
+      });
+      renderOrderCards();
+    });
+  });
 
-  document.getElementById('trackModalOverlay')?.addEventListener('click', (event) => {
+  // Закрытие модалки
+  const overlay = document.getElementById('trackModalOverlay');
+  overlay?.addEventListener('click', (event) => {
     if (event.target.id === 'trackModalOverlay' || event.target.closest('[data-modal-close]')) {
-      event.currentTarget.classList.remove('open');
+      closeOrderDetails();
     }
   });
 
+  // Escape для модалки
+  const signal = makeAborter();
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const ov = document.getElementById('trackModalOverlay');
+    if (ov?.classList.contains('open')) closeOrderDetails();
+  }, { signal });
+
+  // Карусель рекомендаций
   const track = document.getElementById('accountProductsTrack');
   document.getElementById('productsPrev')?.addEventListener('click', () => track?.scrollBy({ left: -280, behavior: 'smooth' }));
   document.getElementById('productsNext')?.addEventListener('click', () => track?.scrollBy({ left: 280, behavior: 'smooth' }));
 
-  // Обновляем список заказов при изменении авторизации
+  // Обновление при изменении авторизации
   Auth.onAuthChange(renderOrders);
-  window.addEventListener('lsystem:orders-changed', renderOrders);
 
   // Первый рендер
   await renderOrders();
 }
 
-// Ждём готовности компонентов (header/modals/footer)
 function bootstrap() {
   if (document.getElementById('header-placeholder')?.children.length) {
     init();
@@ -244,3 +397,5 @@ if (document.readyState === 'loading') {
 } else {
   bootstrap();
 }
+
+window.addEventListener('pagehide', abortAll, { once: true });

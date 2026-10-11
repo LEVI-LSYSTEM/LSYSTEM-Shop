@@ -2,33 +2,70 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Товар — LSYSTEM</title>
 
+  <!-- Anti-FOUC -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('lsystem_theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/styles/logo.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/styles/logo.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/styles/logo.png">
+  <link rel="shortcut icon" href="/styles/logo.png">
+
+  <!-- Meta -->
+  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f3ece2" media="(prefers-color-scheme: light)">
+  <meta name="description" content="Товар LSYSTEM — акустика и оборудование для звука.">
+
+  <!-- ============================================
+       STYLES
+       ИСПРАВЛЕНО: было /styles/pages.css (несуществующий),
+       product.css не был подключён.
+       ============================================ -->
   <link rel="stylesheet" href="/styles/base.css">
   <link rel="stylesheet" href="/styles/layout.css">
   <link rel="stylesheet" href="/styles/components.css">
-  <link rel="stylesheet" href="/styles/pages.css">
+  <link rel="stylesheet" href="/styles/pages/common.css">
+  <link rel="stylesheet" href="/styles/pages/product.css">
 
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body>
 
-  <!-- ===== ОБЩИЕ КОМПОНЕНТЫ ===== -->
+  <!-- ============================================
+       ОБЩИЕ КОМПОНЕНТЫ
+       ============================================ -->
   <div id="header-placeholder"></div>
   <div id="modals-placeholder"></div>
 
-  <!-- ===== СТРАНИЦА ТОВАРА ===== -->
+  <!-- ============================================
+       СТРАНИЦА ТОВАРА
+       Заполняется из js/card.js
+       ============================================ -->
   <main class="product-page" id="productPage">
     <!-- Заполняется из js/card.js -->
   </main>
 
-  <!-- ===== ПОДВАЛ ===== -->
+  <!-- ============================================
+       ПОДВАЛ
+       ============================================ -->
   <div id="footer-placeholder"></div>
 
-  <!-- ===== СКРИПТЫ ===== -->
+  <!-- ============================================
+       СКРИПТЫ
+       ============================================ -->
   <script type="module" src="/js/components.js"></script>
   <script type="module" src="/js/card.js"></script>
 

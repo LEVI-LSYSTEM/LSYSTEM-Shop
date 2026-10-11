@@ -1,17 +1,49 @@
 // ============================================
 // checkout-page.js — Страница оформления заказа LSYSTEM
 // ============================================
+//
+// ОГЛАВЛЕНИЕ
+//   1. ИМПОРТЫ
+//   2. КОНСТАНТЫ И STATE
+//   3. УТИЛИТЫ
+//   4. ПОДСЧЁТ ИТОГОВ
+//   5. РЕНДЕР ASIDE (правая колонка)
+//   6. РЕНДЕР СПИСКА ЗАКАЗА
+//   7. СПОСОБ ПОЛУЧЕНИЯ / ОПЛАТА
+//   8. PREFILL USER
+//   9. ФОРМА
+//  10. ПРОМОКОД
+//  11. SUBMIT (реальный POST)
+//  12. ЗАПУСК
+// ============================================
+
+// ============================================
+// 1. ИМПОРТЫ
+// ============================================
 
 import * as Data from './data.js';
 import * as Cart from './cart.js';
 import * as Auth from './auth.js';
-import { getIcon, toast, escapeHtml, imageWithFallback, hydrateImageFallbacks } from './ui.js';
+import {
+  getIcon,
+  toast,
+  escapeHtml,
+  apiFetch,
+  imageWithFallback,
+  hydrateImageFallbacks,
+  plural,
+} from './ui.js';
+
+// ============================================
+// 2. КОНСТАНТЫ И STATE
+// ============================================
 
 const POSTPAY_THRESHOLD = 5000;
 const DELIVERY_BASE = 300;
 
 const state = {
-  initialized: false
+  initialized: false,
+  submitting: false,
 };
 
 function hydrateIcons(root = document) {
@@ -21,20 +53,21 @@ function hydrateIcons(root = document) {
   });
 }
 
-function pluralItems(n) {
-  const mod10 = n % 10;
-  const mod100 = n % 100;
-  if (mod10 === 1 && mod100 !== 11) return 'товар';
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'товара';
-  return 'товаров';
-}
+// ============================================
+// 3. УТИЛИТЫ
+// ============================================
 
 function formatWeight(grams) {
-  if (!grams || grams <= 0) return '0 кг';
-  if (grams < 1000) return `${grams} г`;
-  const kg = grams / 1000;
+  const g = Number(grams) || 0;
+  if (g <= 0) return '0 кг';
+  if (g < 1000) return `${g} г`;
+  const kg = g / 1000;
   return `${kg.toFixed(kg < 10 ? 1 : 0)} кг`;
 }
+
+// ============================================
+// 4. ПОДСЧЁТ ИТОГОВ
+// ============================================
 
 async function getTotals() {
   const cart = await Cart.getCart();
@@ -46,23 +79,20 @@ async function getTotals() {
 
   cart.forEach((it) => {
     itemsCount += it.qty;
-    weight += (it.product.weight || 0) * it.qty;
-    subtotal += (it.product.price || 0) * it.qty;
-    oldTotal += (it.product.oldPrice || it.product.price || 0) * it.qty;
+    weight += (Number(it.product.weight) || 0) * it.qty;
+    subtotal += (Number(it.product.price) || 0) * it.qty;
+    oldTotal += (Number(it.product.oldPrice) || Number(it.product.price) || 0) * it.qty;
   });
 
   const discount = oldTotal - subtotal;
   const total = subtotal + DELIVERY_BASE;
 
-  return {
-    cart,
-    itemsCount,
-    weight,
-    subtotal,
-    discount,
-    total
-  };
+  return { cart, itemsCount, weight, subtotal, discount, total };
 }
+
+// ============================================
+// 5. РЕНДЕР ASIDE
+// ============================================
 
 async function renderAside() {
   const itemsCountEl = document.getElementById('checkoutItemsCount');
@@ -76,11 +106,9 @@ async function renderAside() {
   const { cart, itemsCount, weight, discount, total } = await getTotals();
 
   if (itemsCountEl) {
-    itemsCountEl.textContent = `${itemsCount} ${pluralItems(itemsCount)}`;
+    itemsCountEl.textContent = `${itemsCount} ${plural(itemsCount, 'товар', 'товара', 'товаров')}`;
   }
-  if (weightEl) {
-    weightEl.textContent = formatWeight(weight);
-  }
+  if (weightEl) weightEl.textContent = formatWeight(weight);
 
   if (itemsEl) {
     itemsEl.innerHTML = cart.map((it) => `
@@ -106,6 +134,10 @@ async function renderAside() {
 
   updatePostpayVisibility(total);
 }
+
+// ============================================
+// 6. РЕНДЕР СПИСКА ЗАКАЗА
+// ============================================
 
 async function renderOrderList() {
   const list = document.getElementById('checkoutOrderList');
@@ -144,12 +176,15 @@ async function renderOrderList() {
   hydrateImageFallbacks(list);
 }
 
+// ============================================
+// 7. СПОСОБ ПОЛУЧЕНИЯ / ОПЛАТА
+// ============================================
+
 function updatePostpayVisibility(total) {
   const block = document.getElementById('checkoutPostpayMethod');
   if (!block) return;
 
   const input = block.querySelector('input[name="payment"]');
-  const payment = document.querySelector('input[name="payment"]:checked')?.value;
 
   if (total < POSTPAY_THRESHOLD) {
     block.style.display = '';
@@ -179,6 +214,22 @@ function updateRequiredFields() {
   }
 }
 
+/**
+ * Показать/скрыть блоки адреса по способу получения (courier / pickup).
+ * Разметка должна содержать [data-for-receiving="courier"] и [data-for-receiving="pickup"].
+ */
+function updateReceivingBlocks() {
+  const receiving = document.querySelector('input[name="receiving"]:checked')?.value || 'courier';
+  document.querySelectorAll('[data-for-receiving]').forEach((el) => {
+    const targets = String(el.dataset.forReceiving || '').split(/\s+/);
+    el.style.display = targets.includes(receiving) ? '' : 'none';
+  });
+}
+
+// ============================================
+// 8. PREFILL USER
+// ============================================
+
 function prefillUser() {
   const user = Auth.getUser();
   if (!user) return;
@@ -193,12 +244,17 @@ function prefillUser() {
   if (emailInput && !emailInput.value && user.email) emailInput.value = user.email;
 }
 
+// ============================================
+// 9. ФОРМА
+// ============================================
+
 function bindForm() {
   const form = document.getElementById('checkoutForm');
   if (!form) return;
 
   form.addEventListener('change', (e) => {
     if (e.target.name === 'payment') updateRequiredFields();
+    if (e.target.name === 'receiving') updateReceivingBlocks();
   });
 }
 
@@ -207,9 +263,14 @@ function bindChangeAddress() {
   if (!btn) return;
 
   btn.addEventListener('click', () => {
-    toast('Изменение адреса скоро появится', 'info', 2000);
+    const addressInput = document.getElementById('checkoutAddress');
+    if (addressInput) addressInput.focus();
   });
 }
+
+// ============================================
+// 10. ПРОМОКОД
+// ============================================
 
 function bindPromo() {
   const form = document.getElementById('checkoutPromoForm');
@@ -221,45 +282,110 @@ function bindPromo() {
   });
 }
 
+// ============================================
+// 11. SUBMIT
+// ============================================
+
+function setSubmitting(flag) {
+  state.submitting = flag;
+  const btn = document.getElementById('checkoutSubmitBtn');
+  if (!btn) return;
+  btn.disabled = flag;
+  btn.textContent = flag ? 'Отправляем...' : 'Оформить заказ';
+}
+
+async function submitOrder() {
+  if (state.submitting) return;
+
+  const cart = await Cart.getCart();
+  if (!cart.length) {
+    toast('Корзина пуста', 'error');
+    return;
+  }
+
+  const form = document.getElementById('checkoutForm');
+  if (!form) return;
+
+  const fd = new FormData(form);
+
+  const receiving = String(fd.get('receiving') || 'courier');
+  const payment = String(fd.get('payment') || '');
+  const name = String(fd.get('name') || '').trim();
+  const phone = String(fd.get('phone') || '').trim();
+  const email = String(fd.get('email') || '').trim();
+  const address = String(fd.get('address') || '').trim();
+  const comment = String(fd.get('comment') || '').trim();
+
+  // Валидация
+  if (!name) { toast('Введите имя', 'error'); return; }
+  if (!phone) { toast('Введите телефон', 'error'); return; }
+  if (payment !== 'ozon' && !email) { toast('Введите email', 'error'); return; }
+  if (receiving === 'courier' && !address) { toast('Введите адрес доставки', 'error'); return; }
+
+  setSubmitting(true);
+
+  try {
+    const res = await apiFetch('/api/orders.php?action=create', {
+      method: 'POST',
+      body: {
+        receiving,
+        payment,
+        name,
+        phone,
+        email,
+        address,
+        comment,
+        items: Cart.getCartItems(),
+      },
+    });
+
+    toast('Заказ успешно оформлен!', 'success', 3000);
+
+    // Очищаем корзину после успешного заказа
+    await Cart.clearCart();
+
+    // Редирект в ЛК (или на страницу успеха)
+    const orderId = res?.orderId ? `?order=${encodeURIComponent(res.orderId)}` : '';
+    setTimeout(() => {
+      window.location.href = `/pages/account.html${orderId}`;
+    }, 800);
+  } catch (e) {
+    console.warn('[checkout.submitOrder] failed:', e?.code || e?.message);
+    if (e.code === 'out_of_stock') {
+      toast('Некоторые товары закончились', 'error', 3000);
+    } else if (e.code === 'unauthorized') {
+      toast('Войдите в аккаунт для оформления заказа', 'error', 3000);
+    } else if (e.code === 'validation_error') {
+      toast('Проверьте правильность заполнения полей', 'error', 3000);
+    } else {
+      toast('Не удалось оформить заказ. Попробуйте позже.', 'error', 3000);
+    }
+  } finally {
+    setSubmitting(false);
+  }
+}
+
 function bindSubmit() {
   const btn = document.getElementById('checkoutSubmitBtn');
   if (!btn) return;
-
-  btn.addEventListener('click', async () => {
-    const cart = await Cart.getCart();
-    if (!cart.length) {
-      toast('Корзина пуста', 'error');
-      return;
-    }
-
-    const form = document.getElementById('checkoutForm');
-    const fd = new FormData(form);
-
-    const payment = String(fd.get('payment') || '');
-    const phone = String(fd.get('phone') || '').trim();
-    const address = String(fd.get('address') || '').trim();
-
-    if (payment !== 'ozon') {
-      if (!phone) {
-        toast('Введите телефон', 'error');
-        return;
-      }
-    }
-
-    if (!address) {
-      toast('Введите адрес доставки', 'error');
-      return;
-    }
-
-    toast('Заказ оформлен (заглушка)', 'success', 3000);
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    submitOrder();
   });
 }
 
+// ============================================
+// 12. ЗАПУСК
+// ============================================
+
 async function init() {
+  if (state.initialized) return;
+  state.initialized = true;
+
   try {
     await Data.load();
   } catch (e) {
-    console.error('[checkout-page.js] Не удалось загрузить данные:', e);
+    console.error('[checkout.init] Data.load failed:', e?.message);
   }
 
   await Cart.refreshAfterAuthChange();
@@ -275,17 +401,17 @@ async function init() {
   await renderOrderList();
 
   updateRequiredFields();
+  updateReceivingBlocks();
   bindForm();
   bindChangeAddress();
   bindPromo();
   bindSubmit();
+  prefillUser();
 
   Cart.onCartChange(async () => {
     await renderAside();
     await renderOrderList();
   });
-
-  state.initialized = true;
 }
 
 function bootstrap() {

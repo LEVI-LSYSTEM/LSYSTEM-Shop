@@ -2,15 +2,38 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Помощь — LSYSTEM</title>
 
+  <!-- Anti-FOUC -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('lsystem_theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/styles/logo.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/styles/logo.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/styles/logo.png">
+  <link rel="shortcut icon" href="/styles/logo.png">
+
+  <!-- Meta -->
+  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f3ece2" media="(prefers-color-scheme: light)">
+  <meta name="description" content="Ответы на частые вопросы о продукции LSYSTEM.">
+
+  <!-- Styles -->
   <link rel="stylesheet" href="/styles/base.css">
   <link rel="stylesheet" href="/styles/layout.css">
   <link rel="stylesheet" href="/styles/components.css">
   <link rel="stylesheet" href="/styles/pages/common.css">
   <link rel="stylesheet" href="/styles/pages/helper.css">
 
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
@@ -23,6 +46,9 @@
   <main class="helper-page">
     <div class="helper-container">
 
+      <!-- ============================================
+           ЗАГОЛОВОК
+           ============================================ -->
       <div class="helper-header">
         <h1 class="helper-title">Ответы на ваши вопросы</h1>
         <p class="helper-subtitle">Выберите тему, чтобы найти ответ</p>
@@ -30,7 +56,7 @@
 
       <div class="helper-layout">
 
-        <!-- Сайдбар -->
+        <!-- ---------- Сайдбар ---------- -->
         <aside class="helper-sidebar">
           <div class="helper-search-wrapper">
             <input type="text" class="helper-search" id="helpSearch" placeholder="Поиск по вопросам..." autocomplete="off">
@@ -50,7 +76,7 @@
           </div>
         </aside>
 
-        <!-- Ответы -->
+        <!-- ---------- Ответы ---------- -->
         <section class="helper-answers">
           <div class="helper-answers-content">
             <h2 class="helper-answers-title" id="answerTitle">Выберите тему</h2>

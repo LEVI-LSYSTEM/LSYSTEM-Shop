@@ -2,15 +2,39 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Личный кабинет — LSYSTEM</title>
 
+  <!-- Anti-FOUC -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('lsystem_theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/styles/logo.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/styles/logo.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/styles/logo.png">
+  <link rel="shortcut icon" href="/styles/logo.png">
+
+  <!-- Meta -->
+  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f3ece2" media="(prefers-color-scheme: light)">
+  <meta name="description" content="Личный кабинет LSYSTEM — заказы, избранное, персональные рекомендации.">
+  <meta name="robots" content="noindex, nofollow">
+
+  <!-- Styles -->
   <link rel="stylesheet" href="/styles/base.css">
   <link rel="stylesheet" href="/styles/layout.css">
   <link rel="stylesheet" href="/styles/components.css">
   <link rel="stylesheet" href="/styles/pages/common.css">
   <link rel="stylesheet" href="/styles/pages/account.css">
 
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
@@ -20,6 +44,9 @@
   <div id="header-placeholder"></div>
   <div id="modals-placeholder"></div>
 
+  <!-- ============================================
+       ЛИЧНЫЙ КАБИНЕТ
+       ============================================ -->
   <div class="profile-wrapper" id="profileWrapper">
     <div class="dashboard" id="dashboard">
 
@@ -31,7 +58,7 @@
         </div>
         <div class="dashboard__actions">
           <button class="dashboard__theme-btn" type="button" data-action="theme-toggle" aria-label="Переключить тему">
-            <span data-icon="moon"></span>
+            <span data-theme-icon data-icon="moon"></span>
           </button>
           <button class="dashboard__fav-btn" type="button" data-action="open-favorites" aria-label="Избранное">
             <span data-icon="heart"></span>
@@ -48,7 +75,7 @@
         </div>
       </div>
 
-      <!-- Заказы доступны до входа; история появится после авторизации -->
+      <!-- Заказы -->
       <div class="dashboard__orders account-card" id="ordersBlock">
         <div class="dashboard__orders-title">
           <span data-icon="package"></span>
@@ -73,12 +100,17 @@
         </div>
       </div>
 
+      <!-- Рекомендации -->
       <section class="account-products account-card" aria-labelledby="accountProductsTitle">
         <div class="account-products__header">
           <h2 id="accountProductsTitle">Возможно, вам понравится</h2>
           <div class="account-products__controls">
-            <button type="button" class="account-products__nav" id="productsPrev" aria-label="Предыдущие товары">‹</button>
-            <button type="button" class="account-products__nav" id="productsNext" aria-label="Следующие товары">›</button>
+            <button type="button" class="account-products__nav" id="productsPrev" aria-label="Предыдущие товары">
+              <span data-icon="chevronLeft"></span>
+            </button>
+            <button type="button" class="account-products__nav" id="productsNext" aria-label="Следующие товары">
+              <span data-icon="chevronRight"></span>
+            </button>
           </div>
         </div>
         <div class="account-products__viewport">
@@ -89,10 +121,12 @@
     </div>
   </div>
 
-  <!-- Подробности заказа -->
+  <!-- ============================================
+       ПОДРОБНОСТИ ЗАКАЗА
+       ============================================ -->
   <div class="track-modal-overlay" id="trackModalOverlay">
     <div class="track-modal">
-      <button class="track-modal__close" type="button" data-modal-close>
+      <button class="track-modal__close" type="button" data-modal-close aria-label="Закрыть">
         <span data-icon="close"></span>
       </button>
       <div class="track-modal__header">

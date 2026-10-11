@@ -1,16 +1,43 @@
 // ============================================
 // cart-page.js — Страница корзины LSYSTEM
 // ============================================
+//
+// ОГЛАВЛЕНИЕ
+//   1. ИМПОРТЫ
+//   2. КОНСТАНТЫ И STATE
+//   3. УТИЛИТЫ
+//   4. РЕНДЕР СПИСКА
+//   5. ОФОРМЛЕНИЕ
+//   6. ОБНОВЛЕНИЕ
+//   7. ЗАПУСК
+// ============================================
+
+// ============================================
+// 1. ИМПОРТЫ
+// ============================================
 
 import * as Data from './data.js';
 import * as Cart from './cart.js';
-import { getIcon, escapeHtml, toast, imageWithFallback, hydrateImageFallbacks } from './ui.js';
+import {
+  getIcon,
+  escapeHtml,
+  toast,
+  imageWithFallback,
+  hydrateImageFallbacks,
+  plural,
+  clamp,
+} from './ui.js';
 import { mountCatalog } from './catalog.js';
 
+// ============================================
+// 2. КОНСТАНТЫ И STATE
+// ============================================
+
 const DELIVERY_BASE = 300;
+const QTY_MAX = 99;
 
 const state = {
-  initialized: false
+  initialized: false,
 };
 
 function hydrateIcons(root = document) {
@@ -20,13 +47,9 @@ function hydrateIcons(root = document) {
   });
 }
 
-function pluralItems(n) {
-  const mod10 = n % 10;
-  const mod100 = n % 100;
-  if (mod10 === 1 && mod100 !== 11) return 'товар';
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'товара';
-  return 'товаров';
-}
+// ============================================
+// 3. УТИЛИТЫ
+// ============================================
 
 function displayPrice(product) {
   if (product.oldPrice && product.oldPrice > product.price) {
@@ -34,6 +57,10 @@ function displayPrice(product) {
   }
   return Data.formatPrice(product.price);
 }
+
+// ============================================
+// 4. РЕНДЕР СПИСКА
+// ============================================
 
 function renderCartList(items) {
   const list = document.getElementById('cartList');
@@ -66,7 +93,7 @@ function renderCartList(items) {
       : null;
 
     return `
-      <div class="cart-row" data-id="${it.id}">
+      <div class="cart-row" data-id="${escapeHtml(it.id)}">
         <a class="cart-row__photo" href="/pages/card.html?id=${encodeURIComponent(it.id)}" aria-label="Открыть товар">
           ${photo}
         </a>
@@ -79,16 +106,16 @@ function renderCartList(items) {
         </div>
         <div class="cart-row__actions">
           <div class="cart-row__qty">
-            <button class="cart-row__qty-btn" type="button" data-qty="dec" data-id="${it.id}" aria-label="Уменьшить">
+            <button class="cart-row__qty-btn" type="button" data-qty="dec" data-id="${escapeHtml(it.id)}" aria-label="Уменьшить">
               ${getIcon('minus')}
             </button>
-            <input class="cart-row__qty-input" type="text" inputmode="numeric" value="${it.qty}" data-qty-input data-id="${it.id}" aria-label="Количество">
-            <button class="cart-row__qty-btn" type="button" data-qty="inc" data-id="${it.id}" aria-label="Увеличить">
+            <input class="cart-row__qty-input" type="text" inputmode="numeric" value="${it.qty}" data-qty-input data-id="${escapeHtml(it.id)}" aria-label="Количество">
+            <button class="cart-row__qty-btn" type="button" data-qty="inc" data-id="${escapeHtml(it.id)}" aria-label="Увеличить">
               ${getIcon('plus')}
             </button>
           </div>
           <div class="cart-row__sum">${Data.formatPrice(it.sum)}</div>
-          <button class="cart-row__remove" type="button" data-remove="${it.id}" aria-label="Удалить">
+          <button class="cart-row__remove" type="button" data-remove="${escapeHtml(it.id)}" aria-label="Удалить">
             ${getIcon('trash')}
           </button>
         </div>
@@ -98,6 +125,7 @@ function renderCartList(items) {
 
   hydrateImageFallbacks(list);
 
+  // Делегирование событий — без множественных addEventListener на каждой кнопке
   list.querySelectorAll('[data-qty]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const id = btn.dataset.id;
@@ -110,19 +138,15 @@ function renderCartList(items) {
   list.querySelectorAll('[data-qty-input]').forEach((input) => {
     input.addEventListener('change', async () => {
       const id = input.dataset.id;
-      let val = parseInt(input.value.replace(/\D/g, ''), 10);
-      if (isNaN(val) || val < 1) val = 1;
-      if (val > 99) val = 99;
-      input.value = val;
+      const val = clamp(parseInt(input.value.replace(/\D/g, ''), 10) || 1, 1, QTY_MAX);
+      input.value = String(val);
       await Cart.setQty(id, val);
       await refresh();
     });
 
     input.addEventListener('blur', () => {
-      let val = parseInt(input.value.replace(/\D/g, ''), 10);
-      if (isNaN(val) || val < 1) val = 1;
-      if (val > 99) val = 99;
-      input.value = val;
+      const val = clamp(parseInt(input.value.replace(/\D/g, ''), 10) || 1, 1, QTY_MAX);
+      input.value = String(val);
     });
   });
 
@@ -163,6 +187,10 @@ function renderCartList(items) {
   }
 }
 
+// ============================================
+// 5. ОФОРМЛЕНИЕ
+// ============================================
+
 function bindCheckout() {
   const btn = document.getElementById('cartCheckoutBtn');
   if (!btn) return;
@@ -180,16 +208,27 @@ function bindCheckout() {
   });
 }
 
+// ============================================
+// 6. ОБНОВЛЕНИЕ
+// ============================================
+
 async function refresh() {
   const items = await Cart.getCart();
   renderCartList(items);
 }
 
+// ============================================
+// 7. ЗАПУСК
+// ============================================
+
 async function init() {
+  if (state.initialized) return;
+  state.initialized = true;
+
   try {
     await Data.load();
   } catch (e) {
-    console.error('[cart-page.js] Не удалось загрузить данные:', e);
+    console.error('[cart-page.init] Data.load failed:', e?.message);
   }
 
   hydrateIcons();
@@ -200,8 +239,6 @@ async function init() {
   Cart.onCartChange(refresh);
 
   await mountCatalog('catalogMount');
-
-  state.initialized = true;
 }
 
 function bootstrap() {

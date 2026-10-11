@@ -2,15 +2,39 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Корзина — LSYSTEM</title>
 
+  <!-- Anti-FOUC -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('lsystem_theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/styles/logo.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/styles/logo.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/styles/logo.png">
+  <link rel="shortcut icon" href="/styles/logo.png">
+
+  <!-- Meta -->
+  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f3ece2" media="(prefers-color-scheme: light)">
+  <meta name="description" content="Корзина LSYSTEM — оформите заказ и получите заказ в удобном пункте выдачи.">
+  <meta name="robots" content="noindex, nofollow">
+
+  <!-- Styles -->
   <link rel="stylesheet" href="/styles/base.css">
   <link rel="stylesheet" href="/styles/layout.css">
   <link rel="stylesheet" href="/styles/components.css">
   <link rel="stylesheet" href="/styles/pages/common.css">
   <link rel="stylesheet" href="/styles/pages/cart.css">
 
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
@@ -23,13 +47,20 @@
   <main class="cart-page">
     <div class="cart-page__container">
 
+      <!-- ============================================
+           ЗАГОЛОВОК
+           ============================================ -->
       <div class="cart-page__header">
         <h1 class="cart-page__title">Корзина</h1>
-        <a href="/index.html#catalogGrid" class="cart-page__back">← Продолжить покупки</a>
+        <a href="/index.html#catalog" class="cart-page__back">← Продолжить покупки</a>
       </div>
 
+      <!-- ============================================
+           ЛЭЙАУТ: СПИСОК + ASIDE
+           ============================================ -->
       <div class="cart-page__layout" id="cartLayout">
 
+        <!-- Список товаров -->
         <section class="cart-page__main">
           <div class="cart-page__empty" id="cartEmpty" style="display:none">
             <div class="cart-page__empty-icon">
@@ -37,12 +68,13 @@
             </div>
             <h2>Корзина пуста</h2>
             <p>Добавьте товары, чтобы оформить заказ</p>
-            <a href="/index.html#catalogGrid" class="cart-page__empty-btn">Начать покупки</a>
+            <a href="/index.html#catalog" class="cart-page__empty-btn">Начать покупки</a>
           </div>
 
           <div class="cart-page__list" id="cartList"></div>
         </section>
 
+        <!-- Правая колонка -->
         <aside class="cart-page__aside" id="cartAside">
           <div class="cart-page__summary-block">
             <button class="cart-page__checkout" type="button" id="cartCheckoutBtn">
@@ -59,7 +91,7 @@
                 <span>Скидка</span>
                 <span class="cart-page__discount-value" id="cartDiscount">-0 ₽</span>
               </div>
-            <div class="cart-page__summary-row">
+              <div class="cart-page__summary-row">
                 <span>Доставка</span>
                 <span>от 300 ₽</span>
               </div>
@@ -81,6 +113,9 @@
 
       </div>
 
+      <!-- ============================================
+           КАТАЛОГ (рекомендации)
+           ============================================ -->
       <section class="catalog cart-page__catalog" id="catalog">
         <div class="catalog__container" id="catalogMount"></div>
       </section>

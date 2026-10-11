@@ -1,22 +1,38 @@
 // ============================================
 // catalog.js — Переиспользуемый модуль каталога LSYSTEM
 // ============================================
+//
+// ОГЛАВЛЕНИЕ
+//   1. ИМПОРТЫ
+//   2. ВНУТРЕННИЕ УТИЛИТЫ
+//   3. СОЗДАНИЕ STATE
+//   4. ЛЭЙАУТ
+//   5. КАТЕГОРИИ / ПОДКАТЕГОРИИ
+//   6. РЕНДЕР СЕТКИ
+//   7. ФИЛЬТРЫ
+//   8. ПОДПИСКА НА ИЗБРАННОЕ
+//   9. ПУБЛИЧНОЕ API (mountCatalog)
+// ============================================
+
+// ============================================
+// 1. ИМПОРТЫ
+// ============================================
 
 import * as Data from './data.js';
 import * as Cart from './cart.js';
 import * as Fav from './favorites.js';
-import { getIcon, toast, escapeHtml, imageWithFallback, hydrateImageFallbacks } from './ui.js';
+import {
+  getIcon,
+  toast,
+  escapeHtml,
+  imageWithFallback,
+  hydrateImageFallbacks,
+  clamp,
+} from './ui.js';
 
-const state = {
-  categoryId: 'all',
-  subcategoryId: null,
-  maxPrice: 500000,
-  isNew: false,
-  inStock: true,
-  search: '',
-  visibleCount: 6,
-  mounted: false
-};
+// ============================================
+// 2. ВНУТРЕННИЕ УТИЛИТЫ
+// ============================================
 
 function hydrateIcons(root = document) {
   root.querySelectorAll('[data-icon]').forEach((el) => {
@@ -24,6 +40,31 @@ function hydrateIcons(root = document) {
     el.innerHTML = getIcon(el.getAttribute('data-icon'));
   });
 }
+
+// ============================================
+// 3. СОЗДАНИЕ STATE
+// ============================================
+
+/**
+ * Создать изолированное состояние каталога.
+ * Позволяет монтировать несколько каталогов независимо.
+ */
+function createState() {
+  return {
+    categoryId: 'all',
+    subcategoryId: null,
+    maxPrice: 500000,
+    maxPriceLimit: 500000,
+    isNew: false,
+    inStock: true,
+    search: '',
+    visibleCount: 6,
+  };
+}
+
+// ============================================
+// 4. ЛЭЙАУТ
+// ============================================
 
 function renderLayout(container) {
   container.innerHTML = `
@@ -36,14 +77,14 @@ function renderLayout(container) {
       <div class="catalog__search-wrapper">
         <input type="text" class="catalog__search" id="searchInput" placeholder="Поиск товаров..." autocomplete="off">
         <span class="catalog__search-icon" data-icon="search"></span>
-        <button class="catalog__search-clear" id="searchClear" aria-label="Очистить поиск">
+        <button class="catalog__search-clear" id="searchClear" aria-label="Очистить поиск" type="button">
           <span data-icon="close"></span>
         </button>
       </div>
 
       <div class="catalog__filters">
         <div class="catalog__filter-group">
-          <label class="catalog__filter-label">Цена</label>
+          <label class="catalog__filter-label" for="priceSlider">Цена</label>
           <div class="catalog__price-slider">
             <input type="range" min="0" max="500000" value="500000" class="catalog__slider" id="priceSlider">
             <span class="catalog__price-value" id="priceValue">500 000 ₽</span>
@@ -51,7 +92,7 @@ function renderLayout(container) {
         </div>
 
         <div class="catalog__filter-group">
-          <label class="catalog__filter-label">Новинки</label>
+          <label class="catalog__filter-label" for="newOnly">Новинки</label>
           <label class="catalog__toggle">
             <input type="checkbox" id="newOnly">
             <span class="catalog__toggle-slider"></span>
@@ -59,7 +100,7 @@ function renderLayout(container) {
         </div>
 
         <div class="catalog__filter-group">
-          <label class="catalog__filter-label">В наличии</label>
+          <label class="catalog__filter-label" for="inStockOnly">В наличии</label>
           <label class="catalog__toggle">
             <input type="checkbox" id="inStockOnly" checked>
             <span class="catalog__toggle-slider"></span>
@@ -69,11 +110,15 @@ function renderLayout(container) {
     </div>
 
     <div class="catalog__grid" id="catalogGrid"></div>
-    <button class="catalog__load-more" id="loadMore">Показать больше</button>
+    <button class="catalog__load-more hidden" id="loadMore" type="button">Показать больше</button>
   `;
 }
 
-function renderCategories() {
+// ============================================
+// 5. КАТЕГОРИИ / ПОДКАТЕГОРИИ
+// ============================================
+
+function renderCategories(state) {
   const container = document.getElementById('categoriesContainer');
   if (!container) return;
 
@@ -94,7 +139,7 @@ function renderCategories() {
     <button
       class="catalog__category${c.id === state.categoryId ? ' catalog__category--active' : ''}"
       type="button"
-      data-category="${c.id}"
+      data-category="${escapeHtml(c.id)}"
     >
       ${getIcon(c.iconKey || 'speaker')}
       <span>${escapeHtml(c.name)}</span>
@@ -108,14 +153,14 @@ function renderCategories() {
       state.categoryId = btn.dataset.category;
       state.subcategoryId = null;
       state.visibleCount = 6;
-      renderCategories();
-      renderSubcategories();
-      renderCatalog();
+      renderCategories(state);
+      renderSubcategories(state);
+      renderCatalog(state);
     });
   });
 }
 
-function renderSubcategories() {
+function renderSubcategories(state) {
   const container = document.getElementById('subcategoriesContainer');
   if (!container) return;
 
@@ -138,7 +183,7 @@ function renderSubcategories() {
     <button
       class="catalog__subcategory${state.subcategoryId === s.id ? ' catalog__subcategory--active' : ''}"
       type="button"
-      data-sub="${s.id}"
+      data-sub="${escapeHtml(s.id)}"
     >${escapeHtml(s.name)}</button>
   `).join('');
 
@@ -148,13 +193,17 @@ function renderSubcategories() {
     btn.addEventListener('click', () => {
       state.subcategoryId = btn.dataset.sub === 'all' ? null : btn.dataset.sub;
       state.visibleCount = 6;
-      renderSubcategories();
-      renderCatalog();
+      renderSubcategories(state);
+      renderCatalog(state);
     });
   });
 }
 
-function renderCatalog() {
+// ============================================
+// 6. РЕНДЕР СЕТКИ
+// ============================================
+
+function renderCatalog(state) {
   const grid = document.getElementById('catalogGrid');
   const loadMore = document.getElementById('loadMore');
   if (!grid) return;
@@ -165,7 +214,7 @@ function renderCatalog() {
     maxPrice: state.maxPrice,
     isNew: state.isNew,
     inStock: state.inStock,
-    search: state.search
+    search: state.search,
   });
 
   if (!filtered.length) {
@@ -187,7 +236,6 @@ function renderCatalog() {
     const discount = Data.getDiscountPercent(p.price, p.oldPrice);
     const isFav = Fav.isFavorite(p.id);
     const photoHtml = imageWithFallback(img, p.title, 'cassette');
-
     const hasOld = p.oldPrice && p.oldPrice > p.price;
 
     const priceHtml = `
@@ -203,8 +251,8 @@ function renderCatalog() {
     const ratingHtml = p.rating
       ? `<div class="catalog__item-rating">
            <span class="stars">${getIcon('starFilled')}</span>
-           <span>${p.rating.toFixed(1)}</span>
-           ${p.reviewsCount ? `<span class="count">(${p.reviewsCount})</span>` : ''}
+           <span>${Number(p.rating).toFixed(1)}</span>
+           ${p.reviewsCount ? `<span class="count">(${Number(p.reviewsCount)})</span>` : ''}
          </div>`
       : '<div class="catalog__item-rating catalog__item-rating--empty" aria-hidden="true"></div>';
 
@@ -212,13 +260,13 @@ function renderCatalog() {
     const favIcon = getIcon(isFav ? 'heartFilled' : 'heart');
 
     return `
-      <div class="catalog__item" data-id="${p.id}">
+      <div class="catalog__item" data-id="${escapeHtml(p.id)}">
         <div class="catalog__item-photo">
           ${photoHtml}
           ${newBadgeHtml}
           <button class="catalog__item-fav${isFav ? ' is-active' : ''}"
                   type="button"
-                  data-fav="${p.id}"
+                  data-fav="${escapeHtml(p.id)}"
                   aria-label="В избранное">
             ${favIcon}
           </button>
@@ -227,7 +275,7 @@ function renderCatalog() {
         <div class="catalog__item-desc">${escapeHtml(p.description || '')}</div>
         <div class="catalog__item-price-wrapper">${priceHtml}</div>
         ${ratingHtml}
-        <button class="catalog__item-buy" type="button" data-id="${p.id}">Купить</button>
+        <button class="catalog__item-buy" type="button" data-id="${escapeHtml(p.id)}">Купить</button>
       </div>
     `;
   }).join('');
@@ -238,7 +286,7 @@ function renderCatalog() {
     item.addEventListener('click', (e) => {
       if (e.target.closest('.catalog__item-buy')) return;
       if (e.target.closest('.catalog__item-fav')) return;
-      window.location.href = `/pages/card.html?id=${item.dataset.id}`;
+      window.location.href = `/pages/card.html?id=${encodeURIComponent(item.dataset.id)}`;
     });
   });
 
@@ -246,8 +294,12 @@ function renderCatalog() {
     btn.addEventListener('click', async (e) => {
       e.preventDefault();
       e.stopPropagation();
-      await Cart.addToCart(btn.dataset.id);
-      toast('Товар добавлен в корзину', 'success', 2000);
+      const ok = await Cart.addToCart(btn.dataset.id);
+      toast(
+        ok ? 'Товар добавлен в корзину' : 'Не удалось добавить товар',
+        ok ? 'success' : 'error',
+        2000
+      );
     });
   });
 
@@ -273,7 +325,11 @@ function renderCatalog() {
   }
 }
 
-function bindFilters() {
+// ============================================
+// 7. ФИЛЬТРЫ
+// ============================================
+
+function bindFilters(state) {
   const search = document.getElementById('searchInput');
   const searchClear = document.getElementById('searchClear');
 
@@ -281,7 +337,7 @@ function bindFilters() {
     state.search = search.value;
     state.visibleCount = 6;
     if (searchClear) searchClear.style.display = search.value ? 'block' : 'none';
-    renderCatalog();
+    renderCatalog(state);
   });
 
   searchClear?.addEventListener('click', () => {
@@ -289,17 +345,23 @@ function bindFilters() {
     state.search = '';
     state.visibleCount = 6;
     if (searchClear) searchClear.style.display = 'none';
-    renderCatalog();
+    renderCatalog(state);
   });
 
   const slider = document.getElementById('priceSlider');
   const priceValue = document.getElementById('priceValue');
 
+  if (slider) {
+    // Реальный максимум — из данных
+    slider.max = String(state.maxPriceLimit);
+    slider.value = String(state.maxPrice);
+  }
+
   slider?.addEventListener('input', () => {
-    state.maxPrice = parseInt(slider.value, 10);
+    state.maxPrice = clamp(parseInt(slider.value, 10), 0, state.maxPriceLimit);
     if (priceValue) priceValue.textContent = Data.formatPrice(state.maxPrice);
     state.visibleCount = 6;
-    renderCatalog();
+    renderCatalog(state);
   });
 
   if (priceValue) priceValue.textContent = Data.formatPrice(state.maxPrice);
@@ -308,24 +370,33 @@ function bindFilters() {
   newOnly?.addEventListener('change', () => {
     state.isNew = newOnly.checked;
     state.visibleCount = 6;
-    renderCatalog();
+    renderCatalog(state);
   });
 
   const inStockOnly = document.getElementById('inStockOnly');
   inStockOnly?.addEventListener('change', () => {
     state.inStock = inStockOnly.checked;
     state.visibleCount = 6;
-    renderCatalog();
+    renderCatalog(state);
   });
 
   const loadMore = document.getElementById('loadMore');
   loadMore?.addEventListener('click', () => {
     state.visibleCount += 6;
-    renderCatalog();
+    renderCatalog(state);
   });
 }
 
+// ============================================
+// 8. ПОДПИСКА НА ИЗБРАННОЕ
+// ============================================
+
+let _favListenerBound = false;
+
 function bindFavoritesUI() {
+  if (_favListenerBound) return;
+  _favListenerBound = true;
+
   document.addEventListener('lsystem:favorites-changed-ui', () => {
     document.querySelectorAll('.catalog__item-fav').forEach((btn) => {
       const id = btn.dataset.fav;
@@ -336,27 +407,41 @@ function bindFavoritesUI() {
   });
 }
 
+// ============================================
+// 9. ПУБЛИЧНОЕ API
+// ============================================
+
+/**
+ * Смонтировать каталог в контейнер.
+ * @param {string} containerId
+ * @returns {Promise<void>}
+ */
 export async function mountCatalog(containerId) {
   const container = document.getElementById(containerId);
-  if (!container) return;
+  if (!container) {
+    console.warn('[catalog.mountCatalog] container not found:', containerId);
+    return;
+  }
 
   try {
     await Data.load();
   } catch (e) {
-    console.error('[catalog.js] Не удалось загрузить данные:', e);
+    console.error('[catalog.mountCatalog] Data.load failed:', e?.message);
     return;
   }
+
+  // Изолированное состояние на каждый вызов mount
+  const state = createState();
+  state.maxPriceLimit = Data.getMaxPrice();
+  state.maxPrice = state.maxPriceLimit;
 
   renderLayout(container);
   hydrateIcons(container);
 
-  renderCategories();
-  renderSubcategories();
-  renderCatalog();
-  bindFilters();
+  renderCategories(state);
+  renderSubcategories(state);
+  renderCatalog(state);
+  bindFilters(state);
 
-  if (!state.mounted) {
-    bindFavoritesUI();
-    state.mounted = true;
-  }
+  bindFavoritesUI();
 }

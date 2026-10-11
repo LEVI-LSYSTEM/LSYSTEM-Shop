@@ -1,19 +1,37 @@
 // ============================================
 // cart.js — Корзина LSYSTEM
-// Двойной режим:
-//   - гость: localStorage (lsystem_cart)
-//   - залогиненный: сервер (/api/cart.php)
+// Двойной режим: гость (localStorage) / залогиненный (сервер)
+// ============================================
+//
+// ОГЛАВЛЕНИЕ
+//   1. КОНСТАНТЫ И СОСТОЯНИЕ
+//   2. LOCALSTORAGE
+//   3. ВНУТРЕННИЕ УТИЛИТЫ
+//   4. ПУБЛИЧНОЕ API — ЧТЕНИЕ
+//   5. ПУБЛИЧНОЕ API — МУТАЦИИ
+//   6. ПОДПИСКА
+//   7. СИНХРОНИЗАЦИЯ ПОСЛЕ AUTH
 // ============================================
 
 import { getProductById } from './data.js';
-import { apiFetch } from './ui.js';
+import { apiFetch, clamp } from './ui.js';
 import * as Auth from './auth.js';
+
+// ============================================
+// 1. КОНСТАНТЫ И СОСТОЯНИЕ
+// ============================================
 
 const STORAGE_KEY = 'lsystem_cart';
 const EVENT_NAME  = 'lsystem:cart-changed';
+const QTY_MIN = 1;
+const QTY_MAX = 99;
+
+let _serverCache = [];      // [{id, qty}]
+let _serverSubtotal = 0;
+let _serverSynced = false;  // true после первого syncServer()
 
 // ============================================
-// LOCALSTORAGE (ГОСТЬ)
+// 2. LOCALSTORAGE
 // ============================================
 
 function readLocal() {
@@ -22,8 +40,11 @@ function readLocal() {
     if (!raw) return [];
     const arr = JSON.parse(raw);
     if (!Array.isArray(arr)) return [];
-    return arr.filter((it) => it && it.id != null && it.qty > 0);
+    return arr
+      .filter((it) => it && it.id != null && Number(it.qty) > 0)
+      .map((it) => ({ id: String(it.id), qty: clamp(it.qty, QTY_MIN, QTY_MAX) }));
   } catch (e) {
+    console.warn('[cart.readLocal] parse failed:', e?.message);
     return [];
   }
 }
@@ -31,92 +52,99 @@ function readLocal() {
 function writeLocal(items) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  } catch (e) {}
+  } catch (e) {
+    console.warn('[cart.writeLocal] failed:', e?.message);
+  }
   emitChange();
 }
 
 // ============================================
-// ВНУТРЕННЕЕ СОСТОЯНИЕ
+// 3. ВНУТРЕННИЕ УТИЛИТЫ
 // ============================================
-
-let _serverCache = [];   // [{id, qty}] — последнее с сервера
-let _serverSubtotal = 0;
 
 function emitChange() {
   window.dispatchEvent(new CustomEvent(EVENT_NAME));
 }
 
-// ============================================
-// ПУБЛИЧНОЕ API (асинхронное)
-// ============================================
-
 /**
- * Корзина с товарами.
- * @returns {Promise<Array<{ id, qty, product, sum }>>}
+ * Построить "богатые" строки корзины из [{id, qty}].
+ * @param {Array<{id:string, qty:number}>} raw
+ * @returns {Array<{id,qty,product,sum}>}
  */
-export async function getCart() {
-  if (Auth.isLoggedIn()) {
-    await syncServer();
-    return _serverCache
-      .map((it) => {
-        const product = getProductById(it.id);
-        if (!product) return null;
-        return {
-          id: it.id,
-          qty: it.qty,
-          product,
-          sum: (product.price ?? 0) * it.qty,
-        };
-      })
-      .filter(Boolean);
-  }
-
-  // гость
-  return readLocal()
+function buildRows(raw) {
+  return raw
     .map((it) => {
       const product = getProductById(it.id);
       if (!product) return null;
+      const qty = clamp(it.qty, QTY_MIN, QTY_MAX);
       return {
-        id: it.id,
-        qty: it.qty,
+        id: String(it.id),
+        qty,
         product,
-        sum: (product.price ?? 0) * it.qty,
+        sum: (Number(product.price) || 0) * qty,
       };
     })
     .filter(Boolean);
 }
 
+function subtotalOf(rows) {
+  return rows.reduce((s, it) => s + it.sum, 0);
+}
+
+function oldTotalOf(rows) {
+  return rows.reduce((s, it) => {
+    const old = it.product.oldPrice ?? it.product.price ?? 0;
+    return s + old * it.qty;
+  }, 0);
+}
+
+function isServerMode() {
+  return Auth.isLoggedIn() && _serverSynced;
+}
+
+// ============================================
+// 4. ПУБЛИЧНОЕ API — ЧТЕНИЕ
+// ============================================
+
 /**
- * Синхронизирует серверный кеш.
+ * Корзина с товарами.
+ * @returns {Promise<Array<{id,qty,product,sum}>>}
  */
-async function syncServer() {
-  try {
-    const data = await apiFetch('/api/cart.php?action=list');
-    _serverCache = data.items || [];
-    _serverSubtotal = data.subtotal || 0;
-  } catch (e) {
-    console.warn('[cart.js] syncServer:', e.message);
-    _serverCache = [];
-    _serverSubtotal = 0;
+export async function getCart() {
+  if (Auth.isLoggedIn()) {
+    await syncServer();
+    return buildRows(_serverCache);
   }
+  return buildRows(readLocal());
 }
 
 /**
- * Кол-во единиц. Синхронно из кеша — используйте после refresh().
+ * Синхронная версия — использует последний кеш.
+ * @returns {Array<{id,qty,product,sum}>}
+ */
+export function getCartSync() {
+  if (isServerMode()) return buildRows(_serverCache);
+  return buildRows(readLocal());
+}
+
+/**
+ * Кол-во единиц. До первой синхронизации залогиненного — считаем по localStorage.
+ * @returns {number}
  */
 export function getCartCount() {
-  if (Auth.isLoggedIn()) {
-    return _serverCache.reduce((s, it) => s + (it.qty || 0), 0);
+  if (isServerMode()) {
+    return _serverCache.reduce((s, it) => s + (Number(it.qty) || 0), 0);
   }
-  return readLocal().reduce((s, it) => s + (it.qty || 0), 0);
+  return readLocal().reduce((s, it) => s + (Number(it.qty) || 0), 0);
 }
 
 /**
- * Сумма. Для залогиненного — с сервера (subtotal), для гостя — считаем сами.
+ * Подытог.
+ * @returns {number}
  */
 export function getCartSubtotal() {
-  if (Auth.isLoggedIn()) return _serverSubtotal;
-  return getCartSync().reduce((s, it) => s + (it.product.price ?? 0) * it.qty, 0);
+  if (isServerMode()) return _serverSubtotal;
+  return subtotalOf(buildRows(readLocal()));
 }
 
 export function getCartTotal() {
@@ -124,139 +152,132 @@ export function getCartTotal() {
 }
 
 export function getCartOldTotal() {
-  return getCartSync().reduce((s, it) => {
-    const old = it.product.oldPrice ?? it.product.price ?? 0;
-    return s + old * it.qty;
-  }, 0);
+  return oldTotalOf(buildRows(isServerMode() ? _serverCache : readLocal()));
 }
 
 /**
- * Синхронная версия (только для гостя или кеша).
+ * Состав без данных товара — для отправки на бэкенд.
+ * @returns {Array<{id:string, qty:number}>}
  */
-export function getCartSync() {
-  if (Auth.isLoggedIn()) {
-    return _serverCache
-      .map((it) => {
-        const product = getProductById(it.id);
-        if (!product) return null;
-        return {
-          id: it.id,
-          qty: it.qty,
-          product,
-          sum: (product.price ?? 0) * it.qty,
-        };
-      })
-      .filter(Boolean);
+export function getCartItems() {
+  const source = isServerMode() ? _serverCache : readLocal();
+  return source.map((it) => ({
+    id: String(it.id),
+    qty: clamp(it.qty, QTY_MIN, QTY_MAX),
+  }));
+}
+
+// ============================================
+// 5. ПУБЛИЧНОЕ API — МУТАЦИИ
+// ============================================
+
+/**
+ * Синхронизировать серверный кеш.
+ * @returns {Promise<void>}
+ */
+async function syncServer() {
+  try {
+    const data = await apiFetch('/api/cart.php?action=list');
+    _serverCache = Array.isArray(data.items) ? data.items : [];
+    _serverSubtotal = Number(data.subtotal) || 0;
+    _serverSynced = true;
+  } catch (e) {
+    console.warn('[cart.syncServer] failed:', e?.code || e?.message);
+    _serverCache = [];
+    _serverSubtotal = 0;
+    _serverSynced = false;
   }
-  return readLocal()
-    .map((it) => {
-      const product = getProductById(it.id);
-      if (!product) return null;
-      return {
-        id: it.id,
-        qty: it.qty,
-        product,
-        sum: (product.price ?? 0) * it.qty,
-      };
-    })
-    .filter(Boolean);
 }
 
 /**
- * Добавить товар. Асинхронная.
+ * Добавить товар.
+ * @param {string|number} id
+ * @param {number} [qty=1]
+ * @returns {Promise<boolean>} успех
  */
 export async function addToCart(id, qty = 1) {
   id = String(id);
+  const addQty = clamp(qty, QTY_MIN, QTY_MAX);
 
   if (Auth.isLoggedIn()) {
     try {
       const data = await apiFetch('/api/cart.php?action=add', {
         method: 'POST',
-        body: { id, qty },
+        body: { id, qty: addQty },
       });
-      _serverCache = data.items || [];
-      _serverSubtotal = data.subtotal || 0;
+      _serverCache = Array.isArray(data.items) ? data.items : [];
+      _serverSubtotal = Number(data.subtotal) || 0;
+      _serverSynced = true;
       emitChange();
       return true;
     } catch (e) {
-      console.warn('[cart.js] addToCart server:', e.message);
+      console.warn('[cart.addToCart] server failed:', e?.code || e?.message);
       return false;
     }
   }
 
-  // гость
   const items = readLocal();
   const found = items.find((it) => String(it.id) === id);
-  if (found) found.qty += qty;
-  else items.push({ id, qty });
+  if (found) found.qty = clamp(found.qty + addQty, QTY_MIN, QTY_MAX);
+  else items.push({ id, qty: addQty });
   writeLocal(items);
   return true;
 }
 
 /**
- * Установить точное количество. Асинхронная.
+ * Установить точное количество. qty <= 0 → удаление.
+ * @param {string|number} id
+ * @param {number} qty
+ * @returns {Promise<boolean>}
  */
 export async function setQty(id, qty) {
   id = String(id);
+  const n = clamp(qty, 0, QTY_MAX);
 
   if (Auth.isLoggedIn()) {
     try {
       const data = await apiFetch('/api/cart.php?action=setQty', {
         method: 'POST',
-        body: { id, qty },
+        body: { id, qty: n },
       });
-      _serverCache = data.items || [];
-      _serverSubtotal = data.subtotal || 0;
+      _serverCache = Array.isArray(data.items) ? data.items : [];
+      _serverSubtotal = Number(data.subtotal) || 0;
+      _serverSynced = true;
       emitChange();
+      return true;
     } catch (e) {
-      console.warn('[cart.js] setQty:', e.message);
+      console.warn('[cart.setQty] server failed:', e?.code || e?.message);
+      return false;
     }
-    return;
   }
 
   const items = readLocal();
   const found = items.find((it) => String(it.id) === id);
-  if (!found) return;
-  if (qty <= 0) {
-    const filtered = items.filter((it) => String(it.id) !== id);
-    writeLocal(filtered);
-    return;
+  if (!found) return false;
+
+  if (n <= 0) {
+    writeLocal(items.filter((it) => String(it.id) !== id));
+    return true;
   }
-  found.qty = qty;
+  found.qty = n;
   writeLocal(items);
+  return true;
 }
 
 export async function increment(id) {
   id = String(id);
-  if (Auth.isLoggedIn()) {
-    const cur = _serverCache.find((it) => String(it.id) === id);
-    const next = (cur?.qty || 0) + 1;
-    return setQty(id, next);
-  }
-  const items = readLocal();
-  const found = items.find((it) => String(it.id) === id);
-  if (found) {
-    found.qty += 1;
-    writeLocal(items);
-  }
+  const source = isServerMode() ? _serverCache : readLocal();
+  const cur = source.find((it) => String(it.id) === id);
+  const next = clamp((Number(cur?.qty) || 0) + 1, QTY_MIN, QTY_MAX);
+  return setQty(id, next);
 }
 
 export async function decrement(id) {
   id = String(id);
-  if (Auth.isLoggedIn()) {
-    const cur = _serverCache.find((it) => String(it.id) === id);
-    const next = (cur?.qty || 0) - 1;
-    return setQty(id, next); // setQty обработает qty<=0 как remove
-  }
-  const items = readLocal();
-  const found = items.find((it) => String(it.id) === id);
-  if (!found) return;
-  found.qty -= 1;
-  if (found.qty <= 0) {
-    writeLocal(items.filter((it) => String(it.id) !== id));
-    return;
-  }
-  writeLocal(items);
+  const source = isServerMode() ? _serverCache : readLocal();
+  const cur = source.find((it) => String(it.id) === id);
+  const next = (Number(cur?.qty) || 0) - 1;
+  return setQty(id, next);
 }
 
 export async function removeFromCart(id) {
@@ -268,41 +289,54 @@ export async function removeFromCart(id) {
         method: 'POST',
         body: { id },
       });
-      _serverCache = data.items || [];
-      _serverSubtotal = data.subtotal || 0;
+      _serverCache = Array.isArray(data.items) ? data.items : [];
+      _serverSubtotal = Number(data.subtotal) || 0;
+      _serverSynced = true;
       emitChange();
+      return true;
     } catch (e) {
-      console.warn('[cart.js] removeFromCart:', e.message);
+      console.warn('[cart.removeFromCart] server failed:', e?.code || e?.message);
+      return false;
     }
-    return;
   }
 
   writeLocal(readLocal().filter((it) => String(it.id) !== id));
+  return true;
 }
 
 export async function clearCart() {
   if (Auth.isLoggedIn()) {
     try {
       const data = await apiFetch('/api/cart.php?action=clear', { method: 'POST' });
-      _serverCache = data.items || [];
+      _serverCache = Array.isArray(data.items) ? data.items : [];
       _serverSubtotal = 0;
+      _serverSynced = true;
       emitChange();
+      return true;
     } catch (e) {
-      console.warn('[cart.js] clearCart:', e.message);
+      console.warn('[cart.clearCart] server failed:', e?.code || e?.message);
+      return false;
     }
-    return;
   }
   writeLocal([]);
+  return true;
 }
 
 export function isInCart(id) {
   id = String(id);
-  if (Auth.isLoggedIn()) {
-    return _serverCache.some((it) => String(it.id) === id);
-  }
-  return readLocal().some((it) => String(it.id) === id);
+  const source = isServerMode() ? _serverCache : readLocal();
+  return source.some((it) => String(it.id) === id);
 }
 
+// ============================================
+// 6. ПОДПИСКА
+// ============================================
+
+/**
+ * Подписка на изменения корзины.
+ * @param {(rows: Array) => void} cb
+ * @returns {() => void} unsubscribe
+ */
 export function onCartChange(cb) {
   const handler = () => cb(getCartSync());
   window.addEventListener(EVENT_NAME, handler);
@@ -310,22 +344,21 @@ export function onCartChange(cb) {
   return () => window.removeEventListener(EVENT_NAME, handler);
 }
 
-/**
- * Для отправки заказа — состав без данных товара.
- */
-export function getCartItems() {
-  if (Auth.isLoggedIn()) {
-    return _serverCache.map((it) => ({ id: String(it.id), qty: Number(it.qty) }));
-  }
-  return readLocal().map((it) => ({ id: String(it.id), qty: Number(it.qty) }));
-}
+// ============================================
+// 7. СИНХРОНИЗАЦИЯ ПОСЛЕ AUTH
+// ============================================
 
 /**
- * Синхронизация после входа/выхода.
+ * Синхронизировать состояние после входа/выхода.
+ * @returns {Promise<void>}
  */
 export async function refreshAfterAuthChange() {
   if (Auth.isLoggedIn()) {
     await syncServer();
+  } else {
+    _serverCache = [];
+    _serverSubtotal = 0;
+    _serverSynced = false;
   }
   emitChange();
 }

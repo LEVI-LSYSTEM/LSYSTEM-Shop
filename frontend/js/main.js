@@ -1,17 +1,42 @@
 // ============================================
 // main.js — Главная страница LSYSTEM
 // ============================================
+//
+// ОГЛАВЛЕНИЕ
+//   1. ИМПОРТЫ
+//   2. STATE
+//   3. HERO-КАРУСЕЛЬ
+//   4. НЕОН
+//   5. SOCIAL PROOF
+//   6. ЗАПУСК
+// ============================================
+
+// ============================================
+// 1. ИМПОРТЫ
+// ============================================
 
 import * as Data from './data.js';
 import * as Cart from './cart.js';
-import { getIcon, toast, escapeHtml, imageWithFallback, hydrateImageFallbacks } from './ui.js';
+import {
+  getIcon,
+  toast,
+  escapeHtml,
+  imageWithFallback,
+  hydrateImageFallbacks,
+} from './ui.js';
 import { mountCatalog } from './catalog.js';
+
+// ============================================
+// 2. STATE
+// ============================================
 
 const state = {
   heroProducts: [],
   heroIndex: 0,
   heroTimer: null,
-  initialized: false
+  charFlickerTimer: null,
+  socialTimers: [],
+  initialized: false,
 };
 
 function hydrateIcons(root = document) {
@@ -21,8 +46,15 @@ function hydrateIcons(root = document) {
   });
 }
 
+function clearAllTimers() {
+  if (state.heroTimer) { clearInterval(state.heroTimer); state.heroTimer = null; }
+  if (state.charFlickerTimer) { clearInterval(state.charFlickerTimer); state.charFlickerTimer = null; }
+  state.socialTimers.forEach((t) => { try { clearInterval(t); } catch (e) {} });
+  state.socialTimers = [];
+}
+
 // ============================================
-// HERO-КАРУСЕЛЬ
+// 3. HERO-КАРУСЕЛЬ
 // ============================================
 
 function renderHeroCards() {
@@ -41,24 +73,15 @@ function renderHeroCards() {
 
   slider.innerHTML = products.map((p) => {
     const img = Data.resolveImage(p.image);
-    const discount = Data.getDiscountPercent(p.price, p.oldPrice);
     const photoHtml = imageWithFallback(img, p.title, 'cassette');
 
-    const priceHtml = `
-      <span class="price-current">${Data.formatPrice(p.price)}</span>
-      ${p.oldPrice && p.oldPrice > p.price
-        ? `<span class="price-old">${Data.formatPrice(p.oldPrice)}</span>`
-        : ''}
-      ${discount ? `<span class="price-badge">${discount}%</span>` : ''}
-    `;
-
     return `
-      <div class="hero__card" data-id="${p.id}">
-        <div class="hero__card-photo">${photoHtml}</div>
-        <div class="hero__card-title">${escapeHtml(p.title)}</div>
-        <div class="hero__card-desc">${escapeHtml(p.description || '')}</div>
-        <div class="hero__card-price">${priceHtml}</div>
-        <button class="hero__card-buy" type="button" data-id="${p.id}">
+      <div class="hero__card" data-id="${escapeHtml(p.id)}">
+        <div class="hero__card-photo">
+          ${photoHtml}
+          <div class="hero__card-title">${escapeHtml(p.title)}</div>
+        </div>
+        <button class="hero__card-buy" type="button" data-id="${escapeHtml(p.id)}">
           Купить
         </button>
       </div>
@@ -74,7 +97,7 @@ function renderHeroCards() {
   slider.querySelectorAll('.hero__card').forEach((card) => {
     card.addEventListener('click', (e) => {
       if (e.target.closest('.hero__card-buy')) return;
-      window.location.href = `/pages/card.html?id=${card.dataset.id}`;
+      window.location.href = `/pages/card.html?id=${encodeURIComponent(card.dataset.id)}`;
     });
   });
 
@@ -82,15 +105,16 @@ function renderHeroCards() {
     btn.addEventListener('click', async (e) => {
       e.preventDefault();
       e.stopPropagation();
-      await Cart.addToCart(btn.dataset.id);
-      toast('Товар добавлен в корзину', 'success', 2000);
+      const ok = await Cart.addToCart(btn.dataset.id);
+      toast(ok ? 'Товар добавлен в корзину' : 'Не удалось добавить товар',
+        ok ? 'success' : 'error', 2000);
     });
   });
 
   dots.querySelectorAll('.hero__dot').forEach((dot) => {
     dot.addEventListener('click', () => {
       stopHeroAuto();
-      goToHeroSlide(parseInt(dot.dataset.index, 10));
+      goToHeroSlide(parseInt(dot.dataset.index, 10) || 0);
       startHeroAuto();
     });
   });
@@ -177,7 +201,7 @@ function bindHeroControls() {
 }
 
 // ============================================
-// НЕОН
+// 4. НЕОН
 // ============================================
 
 function initCharFlicker() {
@@ -203,7 +227,7 @@ function initCharFlicker() {
 
   chars.forEach((c, i) => setTimeout(() => schedule(c, i), 400 + i * 250));
 
-  setInterval(() => {
+  state.charFlickerTimer = setInterval(() => {
     if (Math.random() < 0.12) {
       chars.forEach((c) => {
         if (Math.random() < 0.25) {
@@ -216,7 +240,7 @@ function initCharFlicker() {
 }
 
 // ============================================
-// SOCIAL PROOF
+// 5. SOCIAL PROOF
 // ============================================
 
 function renderSocialBlock(trackId, dotsId, items, type) {
@@ -239,7 +263,8 @@ function renderSocialBlock(trackId, dotsId, items, type) {
 
   track.innerHTML = items.map((it) => {
     if (type === 'customer-review') {
-      const rating = Math.max(0, Math.min(5, Number(it.rating) || 0));
+      const ratingRaw = Number(it.rating);
+      const rating = Number.isFinite(ratingRaw) ? Math.max(0, Math.min(5, ratingRaw)) : 5;
       const stars = Array.from({ length: 5 }, (_, index) =>
         getIcon(index < rating ? 'starFilled' : 'star')
       ).join('');
@@ -261,7 +286,7 @@ function renderSocialBlock(trackId, dotsId, items, type) {
         ? imageWithFallback(it.imageUrl, it.title, 'video')
         : getIcon('video');
       return `
-        <a class="social-proof__item" href="${it.videoUrl || '#'}" target="_blank" rel="noopener">
+        <a class="social-proof__item" href="${escapeHtml(it.videoUrl || '#')}" target="_blank" rel="noopener">
           <div class="thumb">
             ${img}
             <div class="play-overlay">${getIcon('play')}</div>
@@ -278,7 +303,7 @@ function renderSocialBlock(trackId, dotsId, items, type) {
       ? imageWithFallback(it.imageUrl, it.title, 'camera')
       : getIcon('camera');
     return `
-      <div class="social-proof__item" data-img="${it.imageUrl || ''}" data-title="${escapeHtml(it.title)}">
+      <div class="social-proof__item" data-img="${escapeHtml(it.imageUrl || '')}" data-title="${escapeHtml(it.title)}">
         <div class="thumb">${img}</div>
         <div class="info">
           <div class="title">${escapeHtml(it.title)}</div>
@@ -325,14 +350,17 @@ function initSocialCarousel(trackId, dotsId) {
     });
   };
 
-  const auto = () => { timer = setInterval(() => go(current + 1), 5000); };
+  const auto = () => {
+    timer = setInterval(() => go(current + 1), 5000);
+    state.socialTimers.push(timer);
+  };
   const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
 
   prev?.addEventListener('click', () => { stop(); go(current - 1); auto(); });
   next?.addEventListener('click', () => { stop(); go(current + 1); auto(); });
 
   dots.querySelectorAll('.social-proof__dot').forEach((d) => {
-    d.addEventListener('click', () => { stop(); go(parseInt(d.dataset.i, 10)); auto(); });
+    d.addEventListener('click', () => { stop(); go(parseInt(d.dataset.i, 10) || 0); auto(); });
   });
 
   block?.addEventListener('mouseenter', stop);
@@ -372,8 +400,8 @@ function renderSocialProof() {
   let sumRating = 0;
   let ratingCount = 0;
   reviews.forEach((r) => {
-    if (r.count) totalCount += r.count;
-    if (r.avgRating) { sumRating += r.avgRating; ratingCount++; }
+    if (r.count) totalCount += Number(r.count) || 0;
+    if (r.avgRating) { sumRating += Number(r.avgRating) || 0; ratingCount++; }
   });
   const avg = ratingCount ? sumRating / ratingCount : 0;
   const fullStars = Math.round(avg);
@@ -392,14 +420,16 @@ function renderSocialProof() {
 }
 
 // ============================================
-// ЗАПУСК
+// 6. ЗАПУСК
 // ============================================
 
 async function init() {
+  if (state.initialized) return;
+
   try {
     await Data.load();
   } catch (e) {
-    console.error('[main.js] Не удалось загрузить данные:', e);
+    console.error('[main.init] Data.load failed:', e?.message);
   }
 
   hydrateIcons();
@@ -431,3 +461,5 @@ if (document.readyState === 'loading') {
 } else {
   bootstrap();
 }
+
+window.addEventListener('pagehide', clearAllTimers, { once: true });

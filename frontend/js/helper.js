@@ -2,22 +2,35 @@
 // helper.js — Страница помощи LSYSTEM
 // Список тем (topic) → ответ с деталями.
 // ============================================
+//
+// ОГЛАВЛЕНИЕ
+//   1. ИМПОРТЫ
+//   2. STATE
+//   3. РЕНДЕР КАТЕГОРИЙ
+//   4. РЕНДЕР ОТВЕТА
+//   5. ПОИСК
+//   6. ЗАПУСК
+// ============================================
+
+// ============================================
+// 1. ИМПОРТЫ
+// ============================================
 
 import * as Data from './data.js';
 import { getIcon, escapeHtml } from './ui.js';
 
 // ============================================
-// СОСТОЯНИЕ
+// 2. STATE
 // ============================================
 
 const state = {
   faq: [],
   activeTopic: null,
-  initialized: false
+  initialized: false,
 };
 
 // ============================================
-// РЕНДЕР КАТЕГОРИЙ (СПИСКА ТЕМ)
+// 3. РЕНДЕР КАТЕГОРИЙ
 // ============================================
 
 function renderCategories() {
@@ -55,7 +68,7 @@ function renderCategories() {
 }
 
 // ============================================
-// РЕНДЕР ОТВЕТА
+// 4. РЕНДЕР ОТВЕТА
 // ============================================
 
 function renderAnswer(topic) {
@@ -94,7 +107,7 @@ function renderAnswer(topic) {
 }
 
 // ============================================
-// ПОИСК
+// 5. ПОИСК
 // ============================================
 
 function bindSearch() {
@@ -121,7 +134,7 @@ function bindSearch() {
       const haystack = [
         topic,
         item?.title ?? '',
-        item?.content ?? ''
+        item?.content ?? '',
       ].join(' ').toLowerCase();
 
       const match = haystack.includes(query);
@@ -134,7 +147,7 @@ function bindSearch() {
       items.forEach((x) => x.classList.remove('active'));
       firstMatch.classList.add('active');
       renderAnswer(firstMatch.dataset.topic);
-    } else {
+    } else if (titleEl && bodyEl) {
       titleEl.textContent = 'Ничего не найдено';
       bodyEl.innerHTML = `<p class="helper-answers-text" style="color:var(--text-ghost);">Попробуйте изменить запрос</p>`;
     }
@@ -142,11 +155,18 @@ function bindSearch() {
 }
 
 // ============================================
-// ЗАПУСК
+// 6. ЗАПУСК
 // ============================================
 
 async function init() {
-  await Data.load();
+  if (state.initialized) return;
+  state.initialized = true;
+
+  try {
+    await Data.load();
+  } catch (e) {
+    console.error('[helper.init] Data.load failed:', e?.message);
+  }
 
   // Гидратация иконок
   document.querySelectorAll('[data-icon]').forEach((el) => {
@@ -158,8 +178,6 @@ async function init() {
 
   renderCategories();
   bindSearch();
-
-  state.initialized = true;
 }
 
 function bootstrap() {

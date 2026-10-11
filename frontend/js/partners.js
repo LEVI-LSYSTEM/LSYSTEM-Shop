@@ -1,20 +1,42 @@
 // ============================================
 // partners.js — Страница «Партнёрам» LSYSTEM
 // ============================================
-
-import * as Data from './data.js';
-import { getIcon, escapeHtml, toast, imageWithFallback, hydrateImageFallbacks } from './ui.js';
+//
+// ОГЛАВЛЕНИЕ
+//   1. ИМПОРТЫ
+//   2. STATE
+//   3. ИКОНКИ
+//   4. ПРАЙС
+//   5. МАСКА ТЕЛЕФОНА
+//   6. ФОРМА
+//   7. ЗАПУСК
+// ============================================
 
 // ============================================
-// СОСТОЯНИЕ
+// 1. ИМПОРТЫ
+// ============================================
+
+import * as Data from './data.js';
+import {
+  getIcon,
+  escapeHtml,
+  toast,
+  apiFetch,
+  imageWithFallback,
+  hydrateImageFallbacks,
+} from './ui.js';
+
+// ============================================
+// 2. STATE
 // ============================================
 
 const state = {
-  initialized: false
+  initialized: false,
+  submitting: false,
 };
 
 // ============================================
-// ИКОНКИ
+// 3. ИКОНКИ
 // ============================================
 
 function hydrateIcons(root = document) {
@@ -25,7 +47,7 @@ function hydrateIcons(root = document) {
 }
 
 // ============================================
-// ПРАЙС
+// 4. ПРАЙС
 // ============================================
 
 function renderPrice() {
@@ -61,7 +83,7 @@ function renderPrice() {
 }
 
 // ============================================
-// МАСКА ТЕЛЕФОНА
+// 5. МАСКА ТЕЛЕФОНА
 // ============================================
 
 function bindPhoneMask() {
@@ -85,7 +107,7 @@ function bindPhoneMask() {
 }
 
 // ============================================
-// ФОРМА
+// 6. ФОРМА
 // ============================================
 
 function bindForm() {
@@ -94,11 +116,12 @@ function bindForm() {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (state.submitting) return;
 
-    const phone   = document.getElementById('partnerPhone')?.value.trim() ?? '';
-    const name    = document.getElementById('partnerName')?.value.trim() ?? '';
-    const company = document.getElementById('partnerCompany')?.value.trim() ?? '';
-    const comment = document.getElementById('partnerComment')?.value.trim() ?? '';
+    const phone   = String(document.getElementById('partnerPhone')?.value || '').trim();
+    const name    = String(document.getElementById('partnerName')?.value || '').trim();
+    const company = String(document.getElementById('partnerCompany')?.value || '').trim();
+    const comment = String(document.getElementById('partnerComment')?.value || '').trim();
 
     if (!phone) {
       toast('Введите номер телефона', 'error');
@@ -106,7 +129,11 @@ function bindForm() {
     }
 
     const submitBtn = form.querySelector('button[type="submit"]');
-    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Отправляем...'; }
+    state.submitting = true;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Отправляем...';
+    }
 
     try {
       await apiFetch('/api/partners.php?action=create', {
@@ -116,6 +143,7 @@ function bindForm() {
       toast('Заявка отправлена! Мы свяжемся с вами.', 'success', 3000);
       form.reset();
     } catch (err) {
+      console.warn('[partners.bindForm] failed:', err?.code || err?.message);
       if (err.code === 'invalid_phone') {
         toast('Введите корректный телефон', 'error');
       } else if (err.code === 'too_many_requests') {
@@ -124,20 +152,27 @@ function bindForm() {
         toast('Не удалось отправить заявку', 'error');
       }
     } finally {
-      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Отправить заявку'; }
+      state.submitting = false;
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Отправить заявку';
+      }
     }
   });
 }
 
 // ============================================
-// ЗАПУСК
+// 7. ЗАПУСК
 // ============================================
 
 async function init() {
+  if (state.initialized) return;
+  state.initialized = true;
+
   try {
     await Data.load();
   } catch (e) {
-    console.error('[partners.js] Не удалось загрузить данные:', e);
+    console.error('[partners.init] Data.load failed:', e?.message);
   }
 
   hydrateIcons();
@@ -145,8 +180,6 @@ async function init() {
   renderPrice();
   bindPhoneMask();
   bindForm();
-
-  state.initialized = true;
 }
 
 function bootstrap() {

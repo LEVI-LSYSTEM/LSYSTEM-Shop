@@ -2,15 +2,38 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Партнерам — LSYSTEM</title>
 
+  <!-- Anti-FOUC -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('lsystem_theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/styles/logo.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/styles/logo.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/styles/logo.png">
+  <link rel="shortcut icon" href="/styles/logo.png">
+
+  <!-- Meta -->
+  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f3ece2" media="(prefers-color-scheme: light)">
+  <meta name="description" content="Станьте партнёром LSYSTEM — дилерские условия, прямые поставки, поддержка.">
+
+  <!-- Styles -->
   <link rel="stylesheet" href="/styles/base.css">
   <link rel="stylesheet" href="/styles/layout.css">
   <link rel="stylesheet" href="/styles/components.css">
   <link rel="stylesheet" href="/styles/pages/common.css">
   <link rel="stylesheet" href="/styles/pages/partners.css">
 
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
@@ -23,13 +46,17 @@
   <main class="partners-page">
     <div class="partners-container">
 
-      <!-- Заголовок -->
+      <!-- ============================================
+           ЗАГОЛОВОК
+           ============================================ -->
       <div class="partners-header">
         <h1>Партнёрам <span>LSYSTEM</span></h1>
         <p>Станьте частью живой системы — работаем с дилерами по всей России</p>
       </div>
 
-      <!-- 1. Возможности -->
+      <!-- ============================================
+           1. ВОЗМОЖНОСТИ
+           ============================================ -->
       <section class="partners-section">
         <h2 class="partners-section__title">
           <span data-icon="catalog"></span>
@@ -65,7 +92,9 @@
         </div>
       </section>
 
-      <!-- 2. Прайс (из data.json) -->
+      <!-- ============================================
+           2. ПРАЙС-ЛИСТ
+           ============================================ -->
       <section class="partners-section">
         <h2 class="partners-section__title">
           <span data-icon="cart"></span>
@@ -81,7 +110,9 @@
         </div>
       </section>
 
-      <!-- 3. Условия сделки -->
+      <!-- ============================================
+           3. УСЛОВИЯ СДЕЛКИ
+           ============================================ -->
       <section class="partners-section">
         <h2 class="partners-section__title">
           <span data-icon="copy"></span>
@@ -113,6 +144,40 @@
             <span class="text"><strong>Документация</strong><br>Все необходимые закрывающие документы</span>
           </div>
         </div>
+      </section>
+
+      <!-- ============================================
+           4. ФОРМА ЗАЯВКИ
+           ============================================ -->
+      <section class="partners-section partners-section--form">
+        <h2 class="partners-section__title">
+          <span data-icon="users"></span>
+          <span>Стать партнёром</span>
+        </h2>
+        <form class="partners-form" id="partnerForm" novalidate>
+          <div class="partners-form__fields">
+            <label class="field">
+              <span>Телефон *</span>
+              <input type="tel" id="partnerPhone" name="phone" placeholder="+7 (___) ___-__-__" autocomplete="tel" required>
+            </label>
+            <label class="field">
+              <span>Имя</span>
+              <input type="text" id="partnerName" name="name" placeholder="Иван Иванов" autocomplete="name">
+            </label>
+            <label class="field">
+              <span>Компания</span>
+              <input type="text" id="partnerCompany" name="company" placeholder="ООО «Ромашка»" autocomplete="organization">
+            </label>
+          </div>
+          <label class="field">
+            <span>Комментарий</span>
+            <textarea id="partnerComment" name="comment" rows="3" placeholder="Расскажите о вашем бизнесе и планах"></textarea>
+          </label>
+          <button type="submit" class="btn btn--primary partners-form__submit">Отправить заявку</button>
+          <p class="partners-form__agreement">
+            Отправляя заявку, вы соглашаетесь с обработкой персональных данных
+          </p>
+        </form>
       </section>
 
     </div>

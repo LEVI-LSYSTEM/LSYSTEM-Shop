@@ -1,20 +1,37 @@
 // ============================================
 // theme.js — Переключение темы LSYSTEM
-// Тёмная (по умолчанию) / Светлая (беж из index.css)
+// ============================================
+//
+// ОГЛАВЛЕНИЕ
+//   1. КОНСТАНТЫ
+//   2. ВНУТРЕННИЕ ФУНКЦИИ
+//   3. ПУБЛИЧНОЕ API
+// ============================================
+
+// ============================================
+// 1. КОНСТАНТЫ
 // ============================================
 
 const STORAGE_KEY = 'lsystem_theme';
 const THEMES = ['dark', 'light'];
 const DEFAULT_THEME = 'dark';
 
-/**
- * Применить тему к документу.
- * @param {'dark'|'light'} theme
- */
+// ============================================
+// 2. ВНУТРЕННИЕ ФУНКЦИИ
+// ============================================
+
 function apply(theme) {
   if (!THEMES.includes(theme)) theme = DEFAULT_THEME;
   document.documentElement.dataset.theme = theme;
 }
+
+function readStored() {
+  try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
+}
+
+// ============================================
+// 3. ПУБЛИЧНОЕ API
+// ============================================
 
 /**
  * Текущая тема.
@@ -30,7 +47,9 @@ export function getTheme() {
  */
 export function setTheme(theme) {
   apply(theme);
-  try { localStorage.setItem(STORAGE_KEY, theme); } catch (e) {}
+  try { localStorage.setItem(STORAGE_KEY, theme); } catch (e) {
+    console.warn('[theme.setTheme] cannot persist:', e?.message);
+  }
 }
 
 /**
@@ -44,29 +63,11 @@ export function toggleTheme() {
 }
 
 /**
- * Инициализировать тему до отрисовки (чтобы не мигало).
- * Вызывается автоматически при импорте.
+ * Инициализировать тему из localStorage.
+ * ВАЖНО: вызывается явно из components.js ПЕРВЫМ шагом.
+ * Inline-скрипт в <head> уже поставил data-theme — здесь синхронизируемся.
  */
 export function initTheme() {
-  let saved = null;
-  try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
-  apply(saved || DEFAULT_THEME);
+  const stored = readStored();
+  apply(stored || DEFAULT_THEME);
 }
-
-/**
- * Навесить переключение на элемент (например, текст LSYSTEM в шапке).
- * @param {string|HTMLElement} target — селектор или элемент
- */
-export function bindThemeToggle(target) {
-  const el = typeof target === 'string' ? document.querySelector(target) : target;
-  if (!el) return;
-
-  el.style.cursor = 'pointer';
-  el.addEventListener('click', (e) => {
-    e.preventDefault();
-    toggleTheme();
-  });
-}
-
-// Автоинициализация — сразу при импорте, до DOMContentLoaded
-initTheme();

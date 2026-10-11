@@ -1,10 +1,25 @@
 /* ============================================
    layout.css — LSYSTEM
    Шапка, подвал, hero, сцена, social-proof.
+   ============================================
+   ОГЛАВЛЕНИЕ
+     1. ШАПКА
+     2. АДАПТИВ ШАПКИ
+     3. HERO — ЖИВАЯ СЦЕНА
+     4. HERO — СОФИТЫ И СВЕТ
+     5. HERO — ПОЛ / ДЫМКА / МЕТАЛЛ / ВИНЬЕТКА
+     6. HERO — ЧАСТИЦЫ
+     7. HERO — КОНТЕНТ / НЕОН
+     8. HERO — КАРУСЕЛЬ ТОВАРОВ
+     9. HERO — CTA
+    10. SOCIAL PROOF
+    11. ПОДВАЛ
+    12. АДАПТИВ
+    13. СВЕТЛАЯ ТЕМА — НЕОН
    ============================================ */
 
 /* ============================================
-   ШАПКА
+   1. ШАПКА
    ============================================ */
 .header {
   position: fixed;
@@ -54,7 +69,6 @@
   min-width: 0;
 }
 
-/* --- Ссылки в шапке --- */
 .header__link {
   display: inline-flex;
   align-items: center;
@@ -70,6 +84,9 @@
   position: relative;
   flex-shrink: 0;
   line-height: 1;
+  cursor: pointer;
+  background: transparent;
+  font-family: 'Inter', sans-serif;
 }
 
 .header__link--favorites {
@@ -80,6 +97,10 @@
 .header__link--favorites svg {
   width: 16px;
   height: 16px;
+}
+
+.header__link--theme {
+  padding: clamp(4px, 0.5vw, 6px);
 }
 
 .header__link:hover {
@@ -100,7 +121,6 @@
   height: clamp(14px, 1.4vw, 18px);
 }
 
-/* Подпись (текст) ссылки */
 .header__label {
   display: inline;
   min-width: 0;
@@ -108,7 +128,6 @@
   text-overflow: ellipsis;
 }
 
-/* Бейдж (корзина / избранное) */
 .header__badge {
   position: absolute;
   top: clamp(-3px, -0.2vw, 0px);
@@ -127,7 +146,6 @@
   line-height: 1;
   pointer-events: none;
 }
-
 .header__badge.is-empty { display: none; }
 
 /* --- Логотип --- */
@@ -168,7 +186,6 @@
   filter: drop-shadow(0 0 35px rgba(212, 180, 140, 0.4));
 }
 
-/* Регистрируем кастомное свойство */
 @property --shimmer-pos {
   syntax: '<percentage>';
   inherits: false;
@@ -211,12 +228,9 @@
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-
   background-position: var(--shimmer-pos) 0%;
-
   opacity: 0;
   pointer-events: none;
-
   transition: opacity 0.3s ease, --shimmer-pos 0.6s ease;
 }
 
@@ -240,7 +254,7 @@
 }
 
 /* ============================================
-   АДАПТИВ ШАПКИ
+   2. АДАПТИВ ШАПКИ
    ============================================ */
 @media (max-width: 1280px) {
   .header { padding: 10px 16px; }
@@ -291,7 +305,7 @@
 }
 
 /* ============================================
-   HERO — ЖИВАЯ СЦЕНА
+   3. HERO — ЖИВАЯ СЦЕНА
    ============================================ */
 .hero {
   position: relative;
@@ -335,7 +349,9 @@
   100% { opacity: 0.85;filter: brightness(0.95); }
 }
 
-/* --- СОФИТЫ --- */
+/* ============================================
+   4. HERO — СОФИТЫ И СВЕТ
+   ============================================ */
 .hero__spotlights {
   position: absolute;
   inset: 0;
@@ -365,7 +381,6 @@
   100% { opacity: 0.35; transform: rotate(var(--rot, 0deg)) scale(0.95); filter: blur(2px); }
 }
 
-/* --- ДАЛЬНИЕ СОФИТЫ --- */
 .hero__far-spotlights {
   position: absolute;
   inset: 0;
@@ -405,7 +420,6 @@
   85%      { opacity: 0.1; transform: scale(0.4); box-shadow: 0 0 5px rgba(255, 200, 150, 0.02); }
 }
 
-/* --- БОКОВЫЕ СОФИТЫ --- */
 .hero__side-spot {
   position: absolute;
   width: 120px;
@@ -424,7 +438,6 @@
   100% { opacity: 0.35; transform: scale(1.2) rotate(var(--rot, 0deg)); }
 }
 
-/* --- СВЕТ НА ПОЛУ --- */
 .hero__floor-spot {
   position: absolute;
   bottom: 15px;
@@ -447,7 +460,9 @@
   100% { opacity: 0.35; transform: scale(0.95) translateX(-10px); }
 }
 
-/* --- 3D ПОЛ --- */
+/* ============================================
+   5. HERO — ПОЛ / ДЫМКА / МЕТАЛЛ / ВИНЬЕТКА
+   ============================================ */
 .hero__floor {
   position: absolute;
   bottom: 0;
@@ -469,22 +484,8 @@
   height: 150%;
   transform: rotateX(52deg);
   transform-origin: bottom center;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(0, 0, 0, 0.08) 18%,
-    rgba(0, 0, 0, 0.65) 38%,
-    #000 58%,
-    #000 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(0, 0, 0, 0.08) 18%,
-    rgba(0, 0, 0, 0.65) 38%,
-    #000 58%,
-    #000 100%
-  );
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.08) 18%, rgba(0, 0, 0, 0.65) 38%, #000 58%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.08) 18%, rgba(0, 0, 0, 0.65) 38%, #000 58%, #000 100%);
   background:
     repeating-linear-gradient(90deg, transparent, transparent 48px, rgba(255, 255, 255, 0.012) 48px, rgba(255, 255, 255, 0.012) 49px),
     repeating-linear-gradient(0deg, transparent, transparent 140px, rgba(255, 255, 255, 0.006) 140px, rgba(255, 255, 255, 0.006) 141px),
@@ -534,7 +535,6 @@
   filter: blur(10px);
 }
 
-/* --- ДЫМКА --- */
 .hero__haze {
   position: absolute;
   inset: 0;
@@ -553,12 +553,10 @@
   100% { transform: scale(1.02) translateX(10px); opacity: 0.7; }
 }
 
-/* --- МЕТАЛЛ --- */
 .hero__metal {
   position: absolute;
   inset: 0;
-  background-image:
-    url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect width="200" height="200" fill="none"/><path d="M0 50 L200 50 M0 100 L200 100 M0 150 L200 150 M50 0 L50 200 M100 0 L100 200 M150 0 L150 200" stroke="rgba(255,255,255,0.004)" stroke-width="1"/><circle cx="40" cy="40" r="2" fill="rgba(255,255,255,0.015)"/><circle cx="160" cy="120" r="3" fill="rgba(255,255,255,0.01)"/><circle cx="80" cy="170" r="2" fill="rgba(255,255,255,0.015)"/></svg>');
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect width="200" height="200" fill="none"/><path d="M0 50 L200 50 M0 100 L200 100 M0 150 L200 150 M50 0 L50 200 M100 0 L100 200 M150 0 L150 200" stroke="rgba(255,255,255,0.004)" stroke-width="1"/><circle cx="40" cy="40" r="2" fill="rgba(255,255,255,0.015)"/><circle cx="160" cy="120" r="3" fill="rgba(255,255,255,0.01)"/><circle cx="80" cy="170" r="2" fill="rgba(255,255,255,0.015)"/></svg>');
   background-size: 200px 200px;
   pointer-events: none;
   opacity: 0.25;
@@ -572,7 +570,6 @@
   100% { background-position: 200px 200px; opacity: 0.2; }
 }
 
-/* --- ВИНЬЕТКА --- */
 .hero__vignette {
   position: absolute;
   inset: 0;
@@ -586,7 +583,7 @@
 }
 
 /* ============================================
-   ЧАСТИЦЫ
+   6. HERO — ЧАСТИЦЫ
    ============================================ */
 .hero__particles {
   position: absolute;
@@ -631,67 +628,32 @@
   100% { transform: translateY(-500px) translateX(60px) scale(0.8); opacity: 0; }
 }
 
-/* --- ДЕКОРАТИВНЫЕ СЛОИ СВЕТЛОЙ ТЕМЫ --- */
-[data-theme="light"] .hero__spot {
-  opacity: 0.7;
-}
-
-[data-theme="light"] .hero__spot:nth-child(1) {
-  background: radial-gradient(ellipse at 50% 0%, rgba(156, 122, 82, 0.24) 0%, rgba(156, 122, 82, 0.10) 40%, transparent 75%);
-}
-
-[data-theme="light"] .hero__spot:nth-child(2) {
-  background: radial-gradient(ellipse at 50% 0%, rgba(156, 122, 82, 0.28) 0%, rgba(156, 122, 82, 0.12) 45%, transparent 70%);
-}
-
-[data-theme="light"] .hero__spot:nth-child(3) {
-  background: radial-gradient(ellipse at 50% 0%, rgba(156, 122, 82, 0.20) 0%, rgba(156, 122, 82, 0.08) 50%, transparent 80%);
-}
-
+/* --- Декоративные слои светлой темы --- */
+[data-theme="light"] .hero__spot { opacity: 0.7; }
+[data-theme="light"] .hero__spot:nth-child(1) { background: radial-gradient(ellipse at 50% 0%, rgba(156, 122, 82, 0.24) 0%, rgba(156, 122, 82, 0.10) 40%, transparent 75%); }
+[data-theme="light"] .hero__spot:nth-child(2) { background: radial-gradient(ellipse at 50% 0%, rgba(156, 122, 82, 0.28) 0%, rgba(156, 122, 82, 0.12) 45%, transparent 70%); }
+[data-theme="light"] .hero__spot:nth-child(3) { background: radial-gradient(ellipse at 50% 0%, rgba(156, 122, 82, 0.20) 0%, rgba(156, 122, 82, 0.08) 50%, transparent 80%); }
 [data-theme="light"] .hero__spot:nth-child(4),
-[data-theme="light"] .hero__spot:nth-child(5) {
-  background: radial-gradient(ellipse at 50% 0%, rgba(156, 122, 82, 0.26) 0%, rgba(156, 122, 82, 0.10) 45%, transparent 75%);
-}
-
-[data-theme="light"] .far-spot {
-  background: rgba(156, 122, 82, 0.85);
-  box-shadow: 0 0 20px rgba(156, 122, 82, 0.45);
-}
-
-[data-theme="light"] .hero__side-spot {
-  opacity: 0.55;
-  background: radial-gradient(ellipse at 50% 100%, rgba(156, 122, 82, 0.22) 0%, transparent 70%);
-}
-
-[data-theme="light"] .hero__floor-spot {
-  opacity: 0.75;
-  background: radial-gradient(ellipse at 50% 100%, rgba(156, 122, 82, 0.16) 0%, transparent 70%);
-}
-
+[data-theme="light"] .hero__spot:nth-child(5) { background: radial-gradient(ellipse at 50% 0%, rgba(156, 122, 82, 0.26) 0%, rgba(156, 122, 82, 0.10) 45%, transparent 75%); }
+[data-theme="light"] .far-spot { background: rgba(156, 122, 82, 0.85); box-shadow: 0 0 20px rgba(156, 122, 82, 0.45); }
+[data-theme="light"] .hero__side-spot { opacity: 0.55; background: radial-gradient(ellipse at 50% 100%, rgba(156, 122, 82, 0.22) 0%, transparent 70%); }
+[data-theme="light"] .hero__floor-spot { opacity: 0.75; background: radial-gradient(ellipse at 50% 100%, rgba(156, 122, 82, 0.16) 0%, transparent 70%); }
 [data-theme="light"] .hero__floor-glow {
   background:
     radial-gradient(ellipse at 50% 100%, rgba(156, 122, 82, 0.14) 0%, transparent 70%),
     radial-gradient(ellipse at 30% 100%, rgba(156, 122, 82, 0.10) 0%, transparent 50%),
     radial-gradient(ellipse at 70% 100%, rgba(156, 122, 82, 0.10) 0%, transparent 50%);
 }
-
 [data-theme="light"] .hero__haze {
   background:
     radial-gradient(ellipse at 30% 50%, rgba(156, 122, 82, 0.10) 0%, transparent 50%),
     radial-gradient(ellipse at 70% 60%, rgba(156, 122, 82, 0.08) 0%, transparent 40%);
 }
-
-[data-theme="light"] .hero__metal {
-  opacity: 0.5;
-  filter: sepia(0.3);
-}
-
-[data-theme="light"] .particle {
-  background: rgba(156, 122, 82, 0.45);
-}
+[data-theme="light"] .hero__metal { opacity: 0.5; filter: sepia(0.3); }
+[data-theme="light"] .particle { background: rgba(156, 122, 82, 0.45); }
 
 /* ============================================
-   КОНТЕНТ HERO
+   7. HERO — КОНТЕНТ / НЕОН
    ============================================ */
 .hero__content {
   position: relative;
@@ -706,7 +668,6 @@
   padding: 20px 0;
 }
 
-/* --- НЕОН --- */
 .hero__neon {
   text-align: center;
   filter: drop-shadow(0 0 8px rgba(255, 46, 28, 0.10));
@@ -763,12 +724,14 @@
   text-stroke: clamp(3px, 0.4vw, 5px) var(--accent);
 }
 
-/* --- КАРУСЕЛЬ HERO --- */
+/* ============================================
+   8. HERO — КАРУСЕЛЬ ТОВАРОВ (-30% размер)
+   ============================================ */
 .hero__card-wrapper {
   display: flex;
   align-items: center;
-  gap: 12px;
-  max-width: 520px;
+  gap: 10px;
+  max-width: 360px;
   width: 100%;
 }
 
@@ -777,45 +740,39 @@
   backdrop-filter: blur(6px);
   border: 1px solid rgba(212, 180, 140, 0.12);
   border-radius: 50%;
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--accent);
-  font-size: 24px;
   transition: 0.3s;
   flex-shrink: 0;
-  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
   font-family: 'Arial', sans-serif;
   line-height: 1;
+  cursor: pointer;
 }
 
 [data-theme="light"] .hero__arrow {
   background: rgba(232, 222, 209, 0.86);
-  box-shadow: 0 2px 16px rgba(58, 50, 42, 0.10);
+  box-shadow: 0 2px 14px rgba(58, 50, 42, 0.10);
 }
 
 .hero__arrow:hover {
   background: rgba(60, 50, 40, 0.8);
   border-color: var(--accent);
-  box-shadow: 0 0 30px rgba(212, 180, 140, 0.10);
+  box-shadow: 0 0 24px rgba(212, 180, 140, 0.10);
   transform: scale(1.05);
 }
 
 .hero__arrow:active { transform: scale(0.92); }
-
-.hero__arrow svg {
-  width: 20px;
-  height: 20px;
-}
+.hero__arrow svg { width: 16px; height: 16px; }
 
 .hero__card-container {
   flex: 1;
   overflow: hidden;
-  border-radius: 28px;
-  min-height: 280px;
-  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+  border-radius: 18px;
 }
 
 .hero__card-slider {
@@ -828,51 +785,51 @@
   flex: 0 0 100%;
   background: rgba(20, 20, 20, 0.88);
   backdrop-filter: blur(4px);
-  border-radius: 28px;
-  padding: 20px 18px 22px;
+  border-radius: 18px;
+  padding: 10px;
   border: 1px solid var(--border-soft);
-  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.3);
   transition: border-color 0.3s, box-shadow 0.3s, background 0.3s, transform 0.3s;
   color: #ddd;
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
   cursor: pointer;
-  min-height: 260px;
+  overflow: hidden;
 }
 
 [data-theme="light"] .hero__card {
   background: rgba(232, 222, 209, 0.90);
   color: var(--text-base);
-  box-shadow: inset 0 0 20px rgba(233, 224, 194, 0.733);
+  box-shadow: inset 0 0 16px rgba(233, 224, 194, 0.733);
 }
 
 .hero__card:hover {
   border-color: var(--accent);
-  box-shadow: 0 0 40px rgba(212, 180, 140, 0.08), inset 0 0 40px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 0 30px rgba(212, 180, 140, 0.08), inset 0 0 30px rgba(0, 0, 0, 0.3);
   background: rgba(40, 35, 30, 0.88);
-  transform: translateY(-4px) scale(1.01);
+  transform: translateY(-3px) scale(1.01);
 }
 
 [data-theme="light"] .hero__card:hover {
   background: rgba(221, 209, 193, 0.94);
-  box-shadow: 0 0 40px rgba(156, 122, 82, 0.12), inset 0 0 40px rgba(58, 50, 42, 0.04);
+  box-shadow: 0 0 30px rgba(156, 122, 82, 0.12), inset 0 0 30px rgba(58, 50, 42, 0.04);
 }
 
+/* --- Фото 1:1 + название под фото в цвет темы --- */
 .hero__card-photo {
+  position: relative;
   width: 100%;
-  max-width: 170px;
-  height: 120px;
+  aspect-ratio: 1 / 1;
   background: linear-gradient(145deg, #202020, #141414);
-  border-radius: 16px;
-  margin-bottom: 12px;
+  border-radius: 12px;
+  margin-bottom: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   border: 1px solid var(--border-faint);
   overflow: hidden;
-  position: relative;
+  flex-shrink: 0;
 }
 
 [data-theme="light"] .hero__card-photo {
@@ -883,6 +840,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  border-radius: 12px;
 }
 
 .hero__card-photo svg {
@@ -892,73 +850,53 @@
   filter: drop-shadow(0 0 8px rgba(255, 46, 28, 0.08));
 }
 
+/* Название — под фото, в цвете темы, без затемнения */
 .hero__card-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 7px 9px;
   font-weight: 700;
-  font-size: 20px;
+  font-size: 12px;
+  line-height: 1.15;
   color: var(--text);
-  letter-spacing: 0.5px;
-  margin-bottom: 2px;
-}
-
-.hero__card-desc {
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--text-muted);
-  font-weight: 300;
-}
-
-.hero__card-price {
-  font-weight: 600;
-  font-size: 18px;
-  color: var(--accent);
-  margin-top: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.hero__card-price .price-current {
-  color: var(--accent);
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.hero__card-price .price-old {
-  text-decoration: line-through;
-  color: var(--text-ghost);
-  font-size: 14px;
-  font-weight: 400;
-}
-
-.hero__card-price .price-badge {
-  font-size: 10px;
-  font-weight: 700;
-  padding: 2px 10px;
-  border-radius: 30px;
-  background: rgba(212, 180, 140, 0.06);
-  color: var(--accent);
-  border: 1px solid rgba(212, 180, 140, 0.04);
   letter-spacing: 0.3px;
-  text-transform: uppercase;
+  text-align: center;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.6),
+    0 0 8px rgba(0, 0, 0, 0.5);
+  word-break: break-word;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  pointer-events: none;
+}
+
+[data-theme="light"] .hero__card-title {
+  color: var(--text);
+  text-shadow:
+    0 1px 2px rgba(255, 255, 255, 0.7),
+    0 0 8px rgba(255, 255, 255, 0.55);
 }
 
 .hero__card-buy {
   width: 100%;
-  margin-top: 10px;
-  padding: 10px 0;
+  padding: 9px 0;
   border-radius: 40px;
   border: none;
   background: var(--accent-red);
   color: #fff;
   font-weight: 600;
-  font-size: 15px;
+  font-size: 12px;
   letter-spacing: 0.5px;
   transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
   font-family: 'Inter', sans-serif;
   cursor: pointer;
   box-shadow: 0 4px 16px rgba(255, 46, 28, 0.15);
+  flex-shrink: 0;
 }
 
 .hero__card-buy:hover {
@@ -970,16 +908,15 @@
 
 .hero__card-buy:active { transform: scale(0.94); }
 
-/* --- ТОЧКИ --- */
 .hero__dots {
   display: flex;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .hero__dot {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: #333;
   border: 1px solid rgba(212, 180, 140, 0.08);
@@ -989,13 +926,15 @@
 
 .hero__dot.active {
   background: var(--accent);
-  box-shadow: 0 0 16px rgba(212, 180, 140, 0.15);
+  box-shadow: 0 0 12px rgba(212, 180, 140, 0.15);
   border-color: var(--accent);
 }
 
 .hero__dot:hover { background: #b89878; }
 
-/* --- CTA --- */
+/* ============================================
+   9. HERO — CTA
+   ============================================ */
 .hero__cta {
   display: inline-flex;
   align-items: center;
@@ -1026,18 +965,11 @@
 }
 
 .hero__cta:active { transform: scale(0.96); }
-
-.hero__cta svg {
-  flex-shrink: 0;
-  transition: transform 0.3s;
-}
-
-.hero__cta:hover svg {
-  transform: translateX(4px);
-}
+.hero__cta svg { flex-shrink: 0; transition: transform 0.3s; }
+.hero__cta:hover svg { transform: translateX(4px); }
 
 /* ============================================
-   SOCIAL PROOF
+   10. SOCIAL PROOF
    ============================================ */
 .social-proof {
   padding: 30px 20px 40px;
@@ -1101,11 +1033,7 @@
   justify-content: center;
   color: var(--accent);
 }
-
-.social-proof__icon svg {
-  width: 18px;
-  height: 18px;
-}
+.social-proof__icon svg { width: 18px; height: 18px; }
 
 .social-proof__label {
   font-size: 13px;
@@ -1115,7 +1043,6 @@
   letter-spacing: 0.8px;
 }
 
-/* Карусель */
 .social-proof__carousel {
   position: relative;
   flex: 1;
@@ -1147,12 +1074,14 @@
   color: inherit;
   min-height: 60px;
   box-sizing: border-box;
+  min-width: 0;
 }
 
 .social-proof__item .thumb {
   width: 44px;
   height: 44px;
   min-width: 44px;
+  aspect-ratio: 1 / 1;
   border-radius: 8px;
   background: linear-gradient(145deg, #1e1e1e, #121212);
   flex-shrink: 0;
@@ -1169,19 +1098,8 @@
   background: linear-gradient(145deg, #e6dbcc, #d2c4b2);
 }
 
-.social-proof__item .thumb img {
-  width: 44px;
-  height: 44px;
-  object-fit: cover;
-  border-radius: 8px;
-}
-
-.social-proof__item .thumb svg {
-  width: 20px;
-  height: 20px;
-  opacity: 0.4;
-}
-
+.social-proof__item .thumb img { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; }
+.social-proof__item .thumb svg { width: 20px; height: 20px; opacity: 0.4; }
 .social-proof__item .thumb .play-overlay {
   position: absolute;
   inset: 0;
@@ -1193,16 +1111,9 @@
   opacity: 0;
   transition: opacity 0.3s;
 }
+.social-proof__item:hover .thumb .play-overlay { opacity: 1; }
 
-.social-proof__item:hover .thumb .play-overlay {
-  opacity: 1;
-}
-
-.social-proof__item .info {
-  flex: 1;
-  min-width: 0;
-}
-
+.social-proof__item .info { flex: 1; min-width: 0; }
 .social-proof__item .info .title {
   font-size: 13px;
   font-weight: 500;
@@ -1212,7 +1123,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
 .social-proof__item .info .desc {
   font-size: 11px;
   color: var(--text-faint);
@@ -1220,12 +1130,6 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.social-proof__item .play-icon {
-  font-size: 14px;
-  color: var(--text-ghost);
-  flex-shrink: 0;
 }
 
 .social-proof__nav-btn {
@@ -1249,16 +1153,8 @@
   z-index: 5;
   opacity: 0;
 }
-
-.social-proof__nav-btn svg {
-  width: 12px;
-  height: 12px;
-}
-
-.social-proof__carousel:hover .social-proof__nav-btn {
-  opacity: 1;
-}
-
+.social-proof__nav-btn svg { width: 12px; height: 12px; }
+.social-proof__carousel:hover .social-proof__nav-btn { opacity: 1; }
 .social-proof__nav-btn:hover {
   border-color: rgba(212, 180, 140, 0.12);
   color: var(--accent);
@@ -1271,7 +1167,6 @@
   color: var(--text-dim);
   box-shadow: 0 2px 10px rgba(58, 50, 42, 0.14);
 }
-
 [data-theme="light"] .social-proof__nav-btn:hover {
   border-color: rgba(255, 255, 255, 0.96);
   background: rgba(255, 255, 255, 0.96);
@@ -1297,13 +1192,11 @@
   cursor: pointer;
   transition: all 0.3s;
 }
-
 .social-proof__dot.active {
   background: var(--accent);
   box-shadow: 0 0 8px rgba(212, 180, 140, 0.1);
 }
 
-/* Отзывы — big number */
 .social-proof__reviews {
   flex: 1;
   display: flex;
@@ -1314,7 +1207,6 @@
   padding: 4px 0;
   min-height: 70px;
 }
-
 .social-proof__reviews .big-number {
   font-size: 52px;
   font-weight: 900;
@@ -1322,14 +1214,12 @@
   line-height: 1;
   letter-spacing: 2px;
 }
-
 .social-proof__reviews .big-label {
   font-size: 13px;
   color: var(--text-faint);
   letter-spacing: 0.5px;
   text-align: center;
 }
-
 .social-proof__reviews .stars-big {
   font-size: 18px;
   color: var(--accent);
@@ -1338,22 +1228,14 @@
   display: flex;
   gap: 2px;
 }
-
-.social-proof__reviews .stars-big svg {
-  width: 16px;
-  height: 16px;
-}
-
+.social-proof__reviews .stars-big svg { width: 16px; height: 16px; }
 .social-proof__reviews .rating-text {
   font-size: 12px;
   color: var(--text-ghost);
   margin-top: 2px;
 }
 
-.social-proof__customer-review {
-  display: block;
-  padding: 12px;
-}
+.social-proof__customer-review { display: block; padding: 12px; }
 
 .social-proof__block--reviews,
 .social-proof__block--customer-reviews,
@@ -1370,11 +1252,7 @@
   color: var(--accent);
   flex-shrink: 0;
 }
-
-.customer-review__rating svg {
-  width: 14px;
-  height: 14px;
-}
+.customer-review__rating svg { width: 14px; height: 14px; }
 
 .customer-review__topline {
   display: flex;
@@ -1382,8 +1260,8 @@
   gap: 7px;
   min-width: 0;
   margin-bottom: 8px;
+  flex-wrap: wrap;
 }
-
 .customer-review__author {
   min-width: 0;
   color: var(--accent);
@@ -1393,7 +1271,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
 .customer-review__product {
   min-width: 0;
   color: var(--text-faint);
@@ -1402,7 +1279,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
 .customer-review__text {
   margin: 0;
   color: var(--text);
@@ -1412,6 +1288,7 @@
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  word-break: break-word;
 }
 
 .social-proof__empty {
@@ -1425,7 +1302,6 @@
   flex-direction: column;
   gap: 2px;
 }
-
 .social-proof__empty .icon {
   width: 22px;
   height: 22px;
@@ -1434,14 +1310,10 @@
   align-items: center;
   justify-content: center;
 }
-
-.social-proof__empty .icon svg {
-  width: 22px;
-  height: 22px;
-}
+.social-proof__empty .icon svg { width: 22px; height: 22px; }
 
 /* ============================================
-   ПОДВАЛ
+   11. ПОДВАЛ
    ============================================ */
 .footer {
   background: var(--bg-footer);
@@ -1451,38 +1323,32 @@
   transition: background 0.3s, border-color 0.3s;
 }
 
-.footer__container {
-  max-width: 1300px;
-  margin: 0 auto;
-}
+.footer__container { max-width: 1300px; margin: 0 auto; }
 
 .footer__brand {
   display: flex;
   align-items: center;
   gap: 16px;
   margin-bottom: 30px;
+  flex-wrap: wrap;
 }
-
 .footer__logo {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-
 .footer__logo-image {
   width: 36px;
   height: 36px;
   object-fit: contain;
   filter: drop-shadow(0 0 8px rgba(212, 180, 140, 0.08));
 }
-
 .footer__logo-text {
   font-weight: 700;
   font-size: 20px;
   color: var(--accent);
   letter-spacing: 2px;
 }
-
 .footer__slogan {
   font-size: 14px;
   color: var(--text-faint);
@@ -1511,16 +1377,15 @@
   transition: color 0.2s;
   margin-bottom: 4px;
   cursor: pointer;
+  word-break: break-word;
 }
-
-.footer__link:hover {
-  color: var(--accent);
-}
+.footer__link:hover { color: var(--accent); }
 
 .footer__text {
   color: var(--text-faint);
   font-size: 14px;
   line-height: 1.6;
+  word-break: break-word;
 }
 
 .footer__partners {
@@ -1528,12 +1393,12 @@
   flex-wrap: wrap;
   gap: 8px 16px;
 }
-
 .footer__partner {
   color: var(--text-faint);
   font-size: 13px;
   font-weight: 300;
   letter-spacing: 0.5px;
+  word-break: break-word;
 }
 
 .footer__bottom {
@@ -1541,13 +1406,13 @@
   padding-top: 20px;
   text-align: center;
 }
-
 .footer__copy {
   font-size: 13px;
   color: var(--text-ghost);
 }
 
-/* Кнопка "Реквизиты" */
+/* Кнопка «Реквизиты» — оставлена как есть, но `.btn--soft` в base.css
+   может заменить. Сохраняем локально для обратной совместимости. */
 .footer__requisites-btn {
   display: inline-flex;
   align-items: center;
@@ -1579,9 +1444,7 @@
   background: linear-gradient(90deg, transparent, rgba(212, 180, 140, 0.05), transparent);
   transition: left 0.5s ease;
 }
-
 .footer__requisites-btn:hover::before { left: 100%; }
-
 .footer__requisites-btn:hover {
   border-color: rgba(212, 180, 140, 0.25);
   color: var(--accent);
@@ -1589,28 +1452,21 @@
   transform: translateY(-2px) scale(1.02);
   box-shadow: 0 4px 20px rgba(212, 180, 140, 0.05);
 }
-
 .footer__requisites-btn:active { transform: scale(0.95); }
-
 .footer__requisites-btn svg {
   flex-shrink: 0;
   width: 16px;
   height: 16px;
   transition: transform 0.3s ease;
 }
+.footer__requisites-btn:hover svg { transform: rotate(-5deg) scale(1.1); }
 
-.footer__requisites-btn:hover svg {
-  transform: rotate(-5deg) scale(1.1);
-}
-
-/* Копирование email */
 .footer__link[data-copy-email] {
   cursor: pointer;
   position: relative;
   transition: color 0.3s ease;
   display: inline-block;
 }
-
 .footer__link[data-copy-email]::after {
   content: '';
   display: inline-block;
@@ -1624,13 +1480,11 @@
   transition: opacity 0.3s ease;
   vertical-align: middle;
 }
-
 .footer__link[data-copy-email]:hover::after { opacity: 0.5; }
-
 .footer__link[data-copy-email]:hover { color: var(--accent); }
 
 /* ============================================
-   АДАПТИВ
+   12. АДАПТИВ
    ============================================ */
 @media (max-width: 1024px) {
   .header__label { display: none; }
@@ -1652,11 +1506,15 @@
   .logo__image { width: 32px; height: 32px; }
 
   .hero__title { font-size: 50px; }
-  .hero__card-wrapper { max-width: 100%; }
-  .hero__arrow { width: 36px; height: 36px; font-size: 18px; }
-  .hero__card-container { min-height: 240px; }
-  .hero__card { min-height: 220px; padding: 16px 14px 18px; }
-  .hero__card-photo { height: 100px; max-width: 140px; }
+  .hero__card-wrapper { max-width: 320px; }
+  .hero__arrow { width: 30px; height: 30px; }
+  .hero__arrow svg { width: 14px; height: 14px; }
+  .hero__card { padding: 9px; border-radius: 16px; }
+  .hero__card-container { border-radius: 16px; }
+  .hero__card-photo { border-radius: 10px; margin-bottom: 7px; }
+  .hero__card-photo img { border-radius: 10px; }
+  .hero__card-title { font-size: 11px; padding: 6px 8px; }
+  .hero__card-buy { padding: 8px 0; font-size: 11px; }
 
   .social-proof { padding: 20px 12px 30px; }
   .social-proof__grid { grid-template-columns: 1fr; gap: 12px; }
@@ -1697,53 +1555,28 @@
 }
 
 @media (max-width: 480px) {
-  .header {
-    padding: 4px 6px;
-  }
-
-  .header__container {
-    gap: 2px;
-  }
-
+  .header { padding: 4px 6px; }
+  .header__container { gap: 2px; }
   .header__left,
-  .header__right {
-    gap: 0;
-  }
-
-  .header__link {
-    padding: 4px;
-  }
-
-  .header__link svg {
-    width: 15px;
-    height: 15px;
-  }
-
-  .logo {
-    gap: 0;
-  }
-
-  .logo__text {
-    display: inline-block;
-    font-size: 12px;
-    letter-spacing: 0.5px;
-  }
-
-  .logo__image {
-    width: 22px;
-    height: 22px;
-  }
+  .header__right { gap: 0; }
+  .header__link { padding: 4px; }
+  .header__link svg { width: 15px; height: 15px; }
+  .logo { gap: 0; }
+  .logo__text { display: inline-block; font-size: 12px; letter-spacing: 0.5px; }
+  .logo__image { width: 22px; height: 22px; }
 
   .hero { padding: 90px 12px 30px; }
   .hero__title { font-size: 36px; }
-  .hero__card { padding: 12px 10px 14px; min-height: 190px; }
-  .hero__card-container { min-height: 200px; }
-  .hero__card-photo { height: 80px; max-width: 110px; }
-  .hero__card-title { font-size: 17px; }
-  .hero__card-desc { font-size: 12px; }
-  .hero__card-price { font-size: 14px; }
-  .hero__card-price .price-current { font-size: 16px; }
-  .hero__card-price .price-old { font-size: 12px; }
+  .hero__card-wrapper { max-width: 280px; }
+  .hero__arrow { width: 28px; height: 28px; }
+  .hero__arrow svg { width: 12px; height: 12px; }
+  .hero__card { padding: 8px; border-radius: 14px; }
+  .hero__card-container { border-radius: 14px; }
+  .hero__card-photo { border-radius: 9px; margin-bottom: 6px; }
+  .hero__card-photo img { border-radius: 9px; }
+  .hero__card-title { font-size: 10px; padding: 5px 7px; }
+  .hero__card-buy { padding: 7px 0; font-size: 11px; }
+  .hero__dot { width: 7px; height: 7px; }
   .hero__cta { padding: 10px 24px; font-size: 14px; }
 
   .social-proof { padding: 16px 8px 24px; }
@@ -1785,7 +1618,9 @@
   .particle { display: none; }
 }
 
-/* --- НЕОН В СВЕТЛОЙ ТЕМЕ --- */
+/* ============================================
+   13. СВЕТЛАЯ ТЕМА — НЕОН
+   ============================================ */
 [data-theme="light"] .hero__neon {
   filter: drop-shadow(0 0 8px rgba(156, 122, 82, 0.12));
   animation: neonPulseLight 4s ease-in-out infinite alternate;
@@ -1818,8 +1653,4 @@
   -webkit-text-fill-color: transparent !important;
   -webkit-text-stroke: clamp(3px, 0.4vw, 5px) #fcd5a2;
   text-stroke: clamp(3px, 0.4vw, 5px) #a78d73;
-}
-
-[data-theme="light"] {
-  --hero-char-fill: #fa4f3f;
 }

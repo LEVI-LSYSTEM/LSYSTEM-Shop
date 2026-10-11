@@ -12,7 +12,7 @@
          Помощь · Горячая линия · Аккаунт
          ============================================ -->
     <div class="header__left">
-      <a href="../pages/helper.html" class="header__link" title="Помощь">
+      <a href="/pages/helper.html" class="header__link" title="Помощь">
         <span data-icon="help"></span>
         <span class="header__label">Помощь</span>
       </a>
@@ -21,29 +21,34 @@
         <span data-icon="phone"></span>
         <span class="header__label">Горячая линия</span>
       </a>
+      
+      <button type="button" class="header__link header__link--theme" data-action="theme-toggle" title="Сменить тему" aria-label="Сменить тему">
+        <span data-theme-icon data-icon="moon"></span>
+      </button>
 
-      <a href="../pages/account.html" class="header__link" title="Аккаунт">
+      <a href="/pages/account.html" class="header__link" title="Аккаунт">
         <span data-icon="user"></span>
         <span class="header__label">Аккаунт</span>
       </a>
-
     </div>
 
     <!-- ============================================
          ЦЕНТР — ЛОГОТИП
+         Клик по логотипу = переход на главную.
+         Переключение темы — отдельной кнопкой в правой части.
          ============================================ -->
     <div class="header__center">
-          <div class="logo">
-            <a href="/index.html" class="logo__image-link" data-theme-toggle title="Переключить тему" aria-label="Переключить тему">
-              <img src="/styles/logo.png" alt="LSYSTEM" class="logo__image">
-            </a>
-            <a href="/index.html" class="logo__text" data-logo-text="LSYSTEM" title="На главную">LSYSTEM</a>
-          </div>
+      <div class="logo">
+        <a href="/index.html" class="logo__image-link" title="На главную" aria-label="LSYSTEM — на главную">
+          <img src="/styles/logo.png" alt="LSYSTEM" class="logo__image">
+        </a>
+        <a href="/index.html" class="logo__text" data-logo-text="LSYSTEM" title="На главную">LSYSTEM</a>
+      </div>
     </div>
 
     <!-- ============================================
          ПРАВАЯ ЧАСТЬ
-         Каталог · Избранное · Корзина · Партнёрам
+         Каталог · Избранное · Корзина · Партнёрам · Тема
          ============================================ -->
     <div class="header__right">
       <a href="/index.html#catalogGrid" class="header__link" title="Каталог">
@@ -62,7 +67,7 @@
         <span class="header__badge is-empty" data-cart-count>0</span>
       </a>
 
-      <a href="../pages/partners.html" class="header__link" title="Партнерам">
+      <a href="/pages/partners.html" class="header__link" title="Партнерам">
         <span data-icon="users"></span>
         <span class="header__label">Партнерам</span>
       </a>

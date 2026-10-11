@@ -1,11 +1,14 @@
 <!-- ============================================
      MODALS — LSYSTEM
+     Загружается в #modals-placeholder.
      ============================================ -->
 
-<!-- 1. МОДАЛКА ЗВОНКА -->
-<div class="modal-overlay" id="callModal">
-  <div class="modal modal--call">
-    <button class="modal__close" type="button" data-modal-close>
+<!-- ============================================
+     1. МОДАЛКА ЗВОНКА
+     ============================================ -->
+<div class="modal-overlay" id="callModal" aria-hidden="true">
+  <div class="modal modal--call" role="dialog" aria-modal="true" aria-labelledby="callModalTitle">
+    <button class="modal__close" type="button" data-modal-close aria-label="Закрыть">
       <span data-icon="close"></span>
     </button>
     <div class="modal__content modal__content--call">
@@ -14,7 +17,7 @@
         <span data-icon="phone"></span>
       </div>
 
-      <h2 class="modal__title">Горячая линия</h2>
+      <h2 class="modal__title" id="callModalTitle">Горячая линия</h2>
       <p class="modal__subtitle">Наши операторы готовы ответить на ваши вопросы</p>
 
       <div class="call-phone">
@@ -36,14 +39,16 @@
   </div>
 </div>
 
-<!-- 2. МОДАЛКА ПОКУПКИ (ПАРТНЁРЫ) -->
-<div class="modal-overlay" id="buyModal">
-  <div class="modal">
-    <button class="modal__close" type="button" data-modal-close>
+<!-- ============================================
+     2. МОДАЛКА ПОКУПКИ (ПАРТНЁРЫ)
+     ============================================ -->
+<div class="modal-overlay" id="buyModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="buyModalTitle">
+    <button class="modal__close" type="button" data-modal-close aria-label="Закрыть">
       <span data-icon="close"></span>
     </button>
     <div class="modal__content">
-      <h2 class="modal__title">Где купить <span id="modalProductName"></span></h2>
+      <h2 class="modal__title" id="buyModalTitle">Где купить <span id="modalProductName"></span></h2>
       <p class="modal__subtitle">Выберите удобный для вас способ покупки</p>
       <div class="modal__partners" id="modalPartners"></div>
       <p class="modal__note">* Цены и наличие уточняйте у партнёров</p>
@@ -51,10 +56,12 @@
   </div>
 </div>
 
-<!-- 3. МОДАЛКА РЕКВИЗИТОВ -->
-<div class="modal-overlay" id="requisitesModal">
-  <div class="modal modal--requisites">
-    <button class="modal__close" type="button" data-modal-close>
+<!-- ============================================
+     3. МОДАЛКА РЕКВИЗИТОВ
+     ============================================ -->
+<div class="modal-overlay" id="requisitesModal" aria-hidden="true">
+  <div class="modal modal--requisites" role="dialog" aria-modal="true" aria-labelledby="requisitesModalTitle">
+    <button class="modal__close" type="button" data-modal-close aria-label="Закрыть">
       <span data-icon="close"></span>
     </button>
     <div class="modal__content">
@@ -63,7 +70,7 @@
         <span data-icon="copy"></span>
       </div>
 
-      <h2 class="modal__title">Реквизиты для B2B</h2>
+      <h2 class="modal__title" id="requisitesModalTitle">Реквизиты для B2B</h2>
       <p class="modal__subtitle">Для заключения контрактов и выставления счетов</p>
 
       <div class="requisites-grid">
@@ -125,10 +132,12 @@
   </div>
 </div>
 
-<!-- 4. МОДАЛКА АВТОРИЗАЦИИ (MAGIC LINK) -->
-<div class="modal-overlay" id="authModal">
-  <div class="modal modal--auth">
-    <button class="modal__close" type="button" data-modal-close>
+<!-- ============================================
+     4. МОДАЛКА АВТОРИЗАЦИИ (MAGIC LINK)
+     ============================================ -->
+<div class="modal-overlay" id="authModal" aria-hidden="true">
+  <div class="modal modal--auth" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <button class="modal__close" type="button" data-modal-close aria-label="Закрыть">
       <span data-icon="close"></span>
     </button>
     <div class="modal__content">
@@ -139,7 +148,7 @@
           <span data-icon="user"></span>
         </div>
 
-        <h2 class="modal__title">Вход в аккаунт</h2>
+        <h2 class="modal__title" id="authModalTitle">Вход в аккаунт</h2>
         <p class="modal__subtitle">Введите email — мы пришлём ссылку для входа</p>
 
         <form class="auth-form" id="authForm" novalidate>
@@ -185,17 +194,19 @@
   </div>
 </div>
 
-<!-- 5. МОДАЛКА ИЗБРАННОГО -->
-<div class="modal-overlay" id="favoritesModal">
-  <div class="modal modal--favorites">
-    <button class="modal__close" type="button" data-modal-close>
+<!-- ============================================
+     5. МОДАЛКА ИЗБРАННОГО
+     ============================================ -->
+<div class="modal-overlay" id="favoritesModal" aria-hidden="true">
+  <div class="modal modal--favorites" role="dialog" aria-modal="true" aria-labelledby="favoritesModalTitle">
+    <button class="modal__close" type="button" data-modal-close aria-label="Закрыть">
       <span data-icon="close"></span>
     </button>
 
     <div class="cart__header">
       <div class="cart__header-left">
         <span data-icon="heart"></span>
-        <h2 class="cart__title">Избранное</h2>
+        <h2 class="cart__title" id="favoritesModalTitle">Избранное</h2>
       </div>
       <span class="cart__count" id="favoritesCount">0 товаров</span>
     </div>
@@ -213,28 +224,31 @@
   </div>
 </div>
 
-<!-- 6. МОДАЛКА ОФОРМЛЕНИЯ ЗАКАЗА -->
-<div class="modal-overlay" id="checkoutModal">
-  <div class="modal modal--checkout">
-    <button class="modal__close" type="button" data-modal-close>
+<!-- ============================================
+     6. МОДАЛКА ОФОРМЛЕНИЯ ЗАКАЗА (устаревшая — на странице checkout.html)
+     Оставлена для совместимости, если где-то вызывается openModal('checkoutModal').
+     ============================================ -->
+<div class="modal-overlay" id="checkoutModal" aria-hidden="true">
+  <div class="modal modal--checkout" role="dialog" aria-modal="true" aria-labelledby="checkoutModalTitle">
+    <button class="modal__close" type="button" data-modal-close aria-label="Закрыть">
       <span data-icon="close"></span>
     </button>
 
     <div class="cart__header">
       <div class="cart__header-left">
         <span data-icon="package"></span>
-        <h2 class="cart__title">Оформление заказа</h2>
+        <h2 class="cart__title" id="checkoutModalTitle">Оформление заказа</h2>
       </div>
     </div>
 
     <div class="checkout__body">
-      <form class="checkout-form" id="checkoutForm" novalidate>
+      <form class="checkout-form" id="checkoutFormModal" novalidate>
 
         <!-- Способ доставки -->
         <div class="checkout-section">
           <h3 class="checkout-section__title">Способ доставки</h3>
 
-          <div class="checkout-methods" id="checkoutMethods">
+          <div class="checkout-methods" id="checkoutMethodsModal">
             <label class="checkout-method">
               <input type="radio" name="delivery" value="ozon" checked>
               <span class="checkout-method__box">
@@ -270,7 +284,7 @@
         </div>
 
         <!-- Адрес (меняется в зависимости от способа) -->
-        <div class="checkout-section" id="checkoutAddress">
+        <div class="checkout-section" id="checkoutAddressModal">
           <h3 class="checkout-section__title">Адрес доставки</h3>
 
           <div class="checkout-fields" data-for="ozon yandex">
@@ -345,10 +359,10 @@
         <!-- Итог -->
         <div class="checkout-total">
           <span>К оплате</span>
-          <b id="checkoutTotal">0 ₽</b>
+          <b id="checkoutTotalModal">0 ₽</b>
         </div>
 
-        <button type="submit" class="checkout-submit" id="checkoutSubmitBtn">
+        <button type="submit" class="checkout-submit" id="checkoutSubmitBtnModal">
           Оформить заказ
         </button>
 
@@ -359,5 +373,4 @@
       </form>
     </div>
   </div>
-</div>
 </div>
