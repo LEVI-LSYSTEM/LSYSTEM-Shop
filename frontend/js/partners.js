@@ -86,23 +86,63 @@ function renderPrice() {
 // 5. МАСКА ТЕЛЕФОНА
 // ============================================
 
+/**
+ * Форматирует ввод в +7 (XXX) XXX-XX-XX.
+ * Корректно обрабатывает первую цифру: 8 → 7, 7 → 7, 9 → 7 (добавляет 7).
+ */
+function formatPhoneInput(raw) {
+  let digits = String(raw || '').replace(/\D/g, '');
+
+  // Нормализация первой цифры
+  if (digits.length > 0) {
+    if (digits[0] === '8') {
+      digits = '7' + digits.slice(1);
+    } else if (digits[0] === '9') {
+      digits = '7' + digits;
+    } else if (digits[0] !== '7') {
+      // Любая другая цифра — принудительно 7 в начале
+      digits = '7' + digits;
+    }
+  }
+
+  // Обрезаем до 11 цифр (7 + 10)
+  if (digits.length > 11) digits = digits.slice(0, 11);
+
+  let out = '';
+  if (digits.length > 0) {
+    out = '+' + digits[0];
+    if (digits.length > 1) out += ' (' + digits.slice(1, 4);
+    if (digits.length >= 4) out += ') ' + digits.slice(4, 7);
+    if (digits.length >= 7) out += '-' + digits.slice(7, 9);
+    if (digits.length >= 9) out += '-' + digits.slice(9, 11);
+  }
+  return out;
+}
+
 function bindPhoneMask() {
   const input = document.getElementById('partnerPhone');
   if (!input) return;
 
   input.addEventListener('input', function () {
-    let digits = this.value.replace(/\D/g, '');
-    if (digits.length > 11) digits = digits.slice(0, 11);
-
-    let out = '';
-    if (digits.length > 0) {
-      out = '+7';
-      if (digits.length > 1) out += ' (' + digits.slice(1, 4);
-      if (digits.length > 4) out += ') ' + digits.slice(4, 7);
-      if (digits.length > 7) out += '-' + digits.slice(7, 9);
-      if (digits.length > 9) out += '-' + digits.slice(9, 11);
+    const cursorWasAtEnd = this.selectionStart === this.value.length;
+    const formatted = formatPhoneInput(this.value);
+    this.value = formatted;
+    if (cursorWasAtEnd) {
+      this.setSelectionRange(formatted.length, formatted.length);
     }
-    this.value = out;
+  });
+
+  input.addEventListener('focus', function () {
+    if (!this.value) {
+      this.value = '+7 (';
+    }
+  });
+
+  input.addEventListener('blur', function () {
+    const digits = this.value.replace(/\D/g, '');
+    if (!digits || digits === '7') {
+      this.value = '';
+    }
   });
 }
 
@@ -125,6 +165,12 @@ function bindForm() {
 
     if (!phone) {
       toast('Введите номер телефона', 'error');
+      return;
+    }
+
+    const digits = phone.replace(/\D/g, '');
+    if (digits.length < 11) {
+      toast('Введите телефон полностью', 'error');
       return;
     }
 

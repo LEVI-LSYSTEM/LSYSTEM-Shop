@@ -29,8 +29,9 @@ function log_write(string $level, string $message): void
     @file_put_contents($dir . '/error.log', $line, FILE_APPEND);
 }
 
-function log_info(string $m): void  { log_write('INFO',  $m); }
-function log_error(string $m): void { log_write('ERROR', $m); }
+function log_info(string $m): void    { log_write('INFO',    $m); }
+function log_warning(string $m): void { log_write('WARNING', $m); }
+function log_error(string $m): void   { log_write('ERROR',   $m); }
 
 // ============================================
 // ВРЕМЯ
@@ -138,7 +139,10 @@ function rate_limit_check(string $scope, string $key, int $max, int $window_minu
         'SELECT COUNT(*) FROM login_attempts WHERE scope = ? AND key = ? AND attempted_at >= ?'
     );
     $stmt->execute([$scope, $key, $cutoff]);
-    if ((int)$stmt->fetchColumn() >= $max) return false;
+    if ((int)$stmt->fetchColumn() >= $max) {
+        log_warning("rate_limit: {$scope}/{$key} превышен");
+        return false;
+    }
 
     $pdo->prepare('INSERT INTO login_attempts (scope, key, attempted_at) VALUES (?, ?, ?)')
         ->execute([$scope, $key, now_sql()]);
@@ -184,31 +188,77 @@ function random_token(int $bytes = 32): string
 // КАТАЛОГ (data.json)
 // ============================================
 
-/**
- * Кешированная карта товаров: [id => product]
- */
+function catalog_path(): string
+{
+    return config('catalog')['path'];
+}
+
+function catalog_read(): array
+{
+    $file = catalog_path();
+    if (!is_file($file)) {
+        log_warning('catalog_read: файл не найден: ' . $file);
+        return ['categories' => [], 'subcategories' => [], 'products' => [], 'partners' => [], 'faq' => [], 'social' => []];
+    }
+
+    $raw = file_get_contents($file);
+    if ($raw === false) {
+        log_error('catalog_read: не удалось прочитать: ' . $file);
+        return ['categories' => [], 'subcategories' => [], 'products' => [], 'partners' => [], 'faq' => [], 'social' => []];
+    }
+
+    $data = json_decode($raw, true);
+    if (!is_array($data)) {
+        log_error('catalog_read: некорректный JSON');
+        return ['categories' => [], 'subcategories' => [], 'products' => [], 'partners' => [], 'faq' => [], 'social' => []];
+    }
+
+    foreach (['categories', 'subcategories', 'products', 'partners', 'faq', 'social'] as $k) {
+        if (!isset($data[$k]) || !is_array($data[$k])) $data[$k] = [];
+    }
+    return $data;
+}
+
+function catalog_write(array $data): bool
+{
+    $file = catalog_path();
+    $dir  = dirname($file);
+    if (!is_dir($dir)) @mkdir($dir, 0775, true);
+
+    $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    if ($json === false) {
+        log_error('catalog_write: json_encode failed');
+        return false;
+    }
+
+    $tmp = $file . '.tmp.' . bin2hex(random_bytes(4));
+    if (file_put_contents($tmp, $json, LOCK_EX) === false) {
+        log_error('catalog_write: не удалось записать tmp');
+        return false;
+    }
+
+    if (!@rename($tmp, $file)) {
+        @unlink($tmp);
+        log_error('catalog_write: не удалось переименовать tmp → file');
+        return false;
+    }
+
+    return true;
+}
+
 function get_products_map(): array
 {
     static $map = null;
     if ($map !== null) return $map;
 
-    $file = __DIR__ . '/../data/data.json';
-    if (!is_file($file)) return $map = [];
-
-    $data = json_decode(file_get_contents($file), true);
-    $products = $data['products'] ?? [];
-
+    $data = catalog_read();
     $map = [];
-    foreach ($products as $p) {
-        $map[(string)$p['id']] = $p;
+    foreach ($data['products'] as $p) {
+        if (isset($p['id'])) $map[(string)$p['id']] = $p;
     }
     return $map;
 }
 
-/**
- * Считает subtotal по позициям [{id, qty}].
- * Цены берёт из каталога. Товары, которых нет — пропускает.
- */
 function calculate_subtotal(array $items): int
 {
     $map = get_products_map();
@@ -223,9 +273,10 @@ function calculate_subtotal(array $items): int
     return $sum;
 }
 
-/**
- * Генерирует уникальный ID заказа: ord_20261005_a3f9c2e1
- */
+// ============================================
+// ID-ГЕНЕРАТОРЫ
+// ============================================
+
 function generate_order_id(): string
 {
     $pdo = db();
@@ -235,12 +286,16 @@ function generate_order_id(): string
         $stmt->execute([$id]);
         if (!$stmt->fetchColumn()) return $id;
     }
-    // fallback — с миллисекундами
     return 'ord_' . gmdate('Ymd') . '_' . bin2hex(random_bytes(6));
 }
 
+function generate_catalog_id(string $prefix): string
+{
+    return $prefix . '_' . gmdate('YmdHis') . '_' . bin2hex(random_bytes(3));
+}
+
 // ============================================
-// ПОЛЬЗОВАТЕЛЬ (СЕССИЯ)
+// ПОЛЬЗОВАТЕЛЬ (СЕССИЯ ПОКУПАТЕЛЯ)
 // ============================================
 
 function current_user(): ?array
@@ -271,17 +326,64 @@ function require_auth(): array
     return $user;
 }
 
-function require_admin(): array
+// ============================================
+// СЕССИЯ АДМИНА
+// ============================================
+
+function admin_cookie_name(): string
 {
-    $user = require_auth();
-    if (!is_admin_email($user['email'])) json_error('admin_required', 403);
-    return $user;
+    return config('admin')['cookie_name'];
 }
 
 function is_admin_email(string $email): bool
 {
     $list = config('admin')['emails'] ?? [];
     return in_array(mb_strtolower($email), array_map('mb_strtolower', $list), true);
+}
+
+function current_admin(): ?array
+{
+    static $cached = false, $admin = null;
+    if ($cached) return $admin;
+    $cached = true;
+
+    $cookieName = admin_cookie_name();
+    $token = $_COOKIE[$cookieName] ?? '';
+    if ($token === '' || !preg_match('/^[a-f0-9]{64}$/', $token)) return null;
+
+    $pdo = db();
+    $stmt = $pdo->prepare(
+        'SELECT * FROM admin_sessions WHERE token = ? AND expires_at > ? LIMIT 1'
+    );
+    $stmt->execute([$token, now_sql()]);
+    $row = $stmt->fetch();
+    if (!$row) return null;
+
+    return $admin = [
+        'email' => (string)$row['email'],
+        'token' => (string)$row['token'],
+    ];
+}
+
+function require_admin(): array
+{
+    $admin = current_admin();
+    if (!$admin) {
+        json_error('admin_required', 401);
+    }
+    return $admin;
+}
+
+function set_admin_cookie(string $token, int $days): void
+{
+    $cfg = config('admin');
+    setcookie($cfg['cookie_name'], $token, [
+        'expires'  => time() + $days * 86400,
+        'path'     => '/',
+        'secure'   => (bool)config('auth')['cookie_secure'],
+        'httponly' => true,
+        'samesite' => config('auth')['cookie_samesite'],
+    ]);
 }
 
 // ============================================
@@ -353,6 +455,20 @@ function handle_test_mode(): void
     if ($t === 'db') {
         db();
         json_ok(['db' => 'ok', 'path' => config('db')['path']]);
+    }
+    if ($t === 'catalog') {
+        $data = catalog_read();
+        json_ok([
+            'catalog' => 'ok',
+            'path'    => catalog_path(),
+            'counts'  => [
+                'categories'    => count($data['categories']),
+                'subcategories' => count($data['subcategories']),
+                'products'      => count($data['products']),
+                'faq'           => count($data['faq']),
+                'social'        => count($data['social']),
+            ],
+        ]);
     }
     if ($t === 'mail') {
         require_once __DIR__ . '/mail.php';

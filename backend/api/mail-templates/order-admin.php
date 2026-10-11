@@ -4,11 +4,12 @@
 $c = $order['customer'];
 $d = $order['delivery'];
 $methodLabel = match ($d['method'] ?? '') {
-    'ozon'   => 'Ozon',
-    'yandex' => 'Яндекс Доставка',
-    'post'   => 'Почта России',
-    'pickup' => 'Самовывоз',
-    default  => '—',
+    'courier' => 'Курьер',
+    'ozon'    => 'Ozon',
+    'yandex'  => 'Яндекс Доставка',
+    'post'    => 'Почта России',
+    'pickup'  => 'Самовывоз',
+    default   => '—',
 };
 ?>
 <!DOCTYPE html>

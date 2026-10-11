@@ -5,9 +5,6 @@
 
 require_once __DIR__ . '/helpers.php';
 
-/**
- * Singleton PDO-подключения.
- */
 function db(): PDO
 {
     static $pdo = null;
@@ -36,7 +33,6 @@ function db(): PDO
         exit;
     }
 
-    // WAL — быстрее, меньше блокировок
     $pdo->exec('PRAGMA journal_mode = WAL');
     $pdo->exec('PRAGMA synchronous = NORMAL');
     $pdo->exec('PRAGMA foreign_keys = ON');
@@ -51,10 +47,6 @@ function db(): PDO
     return $pdo;
 }
 
-/**
- * Создаёт таблицы и индексы, если их нет.
- * Идемпотентно — можно вызывать на каждом запросе.
- */
 function db_migrate(PDO $pdo): void
 {
     $pdo->exec(<<<SQL
@@ -127,13 +119,14 @@ function db_migrate(PDO $pdo): void
         CREATE INDEX IF NOT EXISTS idx_orders_date  ON orders(created_at);
 
         CREATE TABLE IF NOT EXISTS partner_requests (
-            id         INTEGER PRIMARY KEY AUTOINCREMENT,
-            phone      TEXT NOT NULL,
-            name       TEXT,
-            company    TEXT,
-            comment    TEXT,
-            ip         TEXT,
-            created_at TEXT NOT NULL
+            id           INTEGER PRIMARY KEY AUTOINCREMENT,
+            phone        TEXT NOT NULL,
+            name         TEXT,
+            company      TEXT,
+            comment      TEXT,
+            ip           TEXT,
+            created_at   TEXT NOT NULL,
+            processed_at TEXT
         );
 
         CREATE TABLE IF NOT EXISTS login_attempts (
@@ -144,21 +137,67 @@ function db_migrate(PDO $pdo): void
         );
         CREATE INDEX IF NOT EXISTS idx_attempts_scope_key ON login_attempts(scope, key);
         CREATE INDEX IF NOT EXISTS idx_attempts_time      ON login_attempts(attempted_at);
+
+        CREATE TABLE IF NOT EXISTS admin_sessions (
+            token      TEXT PRIMARY KEY,
+            email      TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            expires_at TEXT NOT NULL,
+            ip         TEXT,
+            user_agent TEXT
+        );
+        CREATE INDEX IF NOT EXISTS idx_admin_sessions_expires ON admin_sessions(expires_at);
+
+        CREATE TABLE IF NOT EXISTS promocodes (
+            code         TEXT PRIMARY KEY,
+            type         TEXT NOT NULL,
+            value        INTEGER NOT NULL,
+            min_total    INTEGER NOT NULL DEFAULT 0,
+            max_uses     INTEGER,
+            used_count   INTEGER NOT NULL DEFAULT 0,
+            expires_at   TEXT,
+            is_active    INTEGER NOT NULL DEFAULT 1,
+            created_at   TEXT NOT NULL,
+            updated_at   TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_promocodes_active ON promocodes(is_active);
 SQL
     );
+
+    // ---- Миграция: partner_requests.processed_at ----
+    $cols = $pdo->query("PRAGMA table_info(partner_requests)")->fetchAll();
+    $hasProcessed = false;
+    foreach ($cols as $c) {
+        if ($c['name'] === 'processed_at') { $hasProcessed = true; break; }
+    }
+    if (!$hasProcessed) {
+        $pdo->exec('ALTER TABLE partner_requests ADD COLUMN processed_at TEXT');
+    }
+
+    // ---- Миграция: orders.discount, orders.promocode_json ----
+    $cols = $pdo->query("PRAGMA table_info(orders)")->fetchAll();
+    $hasDiscount = false;
+    $hasPromo    = false;
+    foreach ($cols as $c) {
+        if ($c['name'] === 'discount')       $hasDiscount = true;
+        if ($c['name'] === 'promocode_json') $hasPromo = true;
+    }
+    if (!$hasDiscount) {
+        $pdo->exec('ALTER TABLE orders ADD COLUMN discount INTEGER NOT NULL DEFAULT 0');
+    }
+    if (!$hasPromo) {
+        $pdo->exec('ALTER TABLE orders ADD COLUMN promocode_json TEXT');
+    }
 }
 
-/**
- * Периодическая очистка мусора.
- * Вызывается из helpers.php::gc() раз в час на случайном запросе.
- */
 function db_gc(): void
 {
     $pdo = db();
     $now = now_sql();
 
     $pdo->prepare('DELETE FROM login_tokens WHERE expires_at < ? OR used_at IS NOT NULL')->execute([$now]);
-    $pdo->prepare('DELETE FROM sessions     WHERE expires_at < ?')->execute([$now]);
+    $pdo->prepare('DELETE FROM sessions WHERE expires_at < ?')->execute([$now]);
+    $pdo->prepare('DELETE FROM admin_sessions WHERE expires_at < ?')->execute([$now]);
     $pdo->prepare('DELETE FROM login_attempts WHERE attempted_at < ?')
         ->execute([gmdate('Y-m-d H:i:s', time() - 86400)]);
 }

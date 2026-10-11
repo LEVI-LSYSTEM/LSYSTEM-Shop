@@ -1,7 +1,6 @@
 <?php
 // ============================================
 // config.php — Настройки LSYSTEM Shop
-// Единственный файл, который меняется при деплое
 // ============================================
 
 return [
@@ -11,9 +10,9 @@ return [
     // ============================================
     'site' => [
         'name'        => 'LSYSTEM',
-        'url'         => 'http://localhost:8000',   // ← при деплое: https://lsystem.ru
-        'admin_email' => 'admin@lsystem.ru',        // ← сюда приходят уведомления о заказах
-        'from_email'  => 'noreply@lsystem.ru',      // ← от кого уходят письма
+        'url'         => 'http://localhost:8000',
+        'admin_email' => 'sheslev2009@yandex.ru',
+        'from_email'  => 'noreply@lsystem.ru',
         'from_name'   => 'LSYSTEM',
     ],
 
@@ -25,36 +24,39 @@ return [
     ],
 
     // ============================================
+    // КАТАЛОГ (data.json)
+    // ============================================
+    'catalog' => [
+        'path' => __DIR__ . '/../data/data.json',
+    ],
+
+    // ============================================
     // ПОЧТА
-    // transport: 'file' — писать письма в logs/mail.log (локально)
-    //            'smtp' — отправлять через SMTP (на хостинге)
     // ============================================
     'mail' => [
-        'transport' => 'file',   // ← при деплое: 'smtp'
-
-        // SMTP — заполнить при деплое на хостинг
+        'transport' => 'file',
         'smtp' => [
-            'host'      => 'smtp.yandex.ru',
-            'port'      => 465,
-            'secure'    => 'ssl',            // 'ssl' или 'tls'
-            'username'  => 'noreply@lsystem.ru',
-            'password'  => '',               // ← пароль приложения
+            'host'     => 'smtp.yandex.ru',
+            'port'     => 465,
+            'secure'   => 'ssl',
+            'username' => 'noreply@lsystem.ru',
+            'password' => '',
         ],
     ],
 
     // ============================================
-    // АВТОРИЗАЦИЯ
+    // АВТОРИЗАЦИЯ (покупатели)
     // ============================================
     'auth' => [
-        'token_ttl_minutes'    => 15,       // сколько живёт ссылка входа
-        'session_ttl_days'     => 30,       // сколько живёт сессия
-        'cookie_name'          => 'lsystem_session',
-        'cookie_secure'        => false,    // ← при деплое (HTTPS): true
-        'cookie_samesite'      => 'Lax',
+        'token_ttl_minutes' => 15,
+        'session_ttl_days'  => 30,
+        'cookie_name'       => 'lsystem_session',
+        'cookie_secure'     => false,
+        'cookie_samesite'   => 'Lax',
     ],
 
     // ============================================
-    // RATE LIMIT (защита от спама и брутфорса)
+    // RATE LIMIT
     // ============================================
     'rate_limit' => [
         'login_per_email' => ['max' => 3,  'window_minutes' => 15],
@@ -63,24 +65,28 @@ return [
     ],
 
     // ============================================
-    // АДМИНКА (заполним, когда дойдём до неё)
+    // АДМИНКА
     // ============================================
     'admin' => [
-        'emails'         => [],             // ['admin@lsystem.ru']
-        'password_hash'  => '',             // password_hash('...', PASSWORD_DEFAULT)
+        'emails' => [
+            'sheslev2009@yandex.ru',
+        ],
+        'password_hash' => '$2y$12$Rsd.oIOM/EMI29dmA4KZM.PqHHr2epr4hWwrj68qtPw1d1oslmGrK',
+        'cookie_name'   => 'lsystem_admin',
+        'session_days'  => 14,
     ],
 
     // ============================================
-    // CDN / CLOUDFLARE (для будущего)
+    // CDN
     // ============================================
     'cdn' => [
-        'prefix'              => '',        // '' локально, 'https://cdn.lsystem.ru' на хостинге
-        'cloudflare_token'    => '',
-        'cloudflare_zone_id'  => '',
+        'prefix'             => '',
+        'cloudflare_token'   => '',
+        'cloudflare_zone_id' => '',
     ],
 
     // ============================================
     // РЕЖИМ
     // ============================================
-    'debug' => true,   // ← при деплое: false
+    'debug' => true,
 ];

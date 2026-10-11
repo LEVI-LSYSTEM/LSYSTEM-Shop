@@ -12,7 +12,7 @@ require_once __DIR__ . '/mail.php';
 // ============================================
 
 define('ORDER_STATUSES', ['Сборка', 'В пути', 'Можно получать', 'Получен', 'Отменён']);
-define('DELIVERY_METHODS', ['ozon', 'yandex', 'post', 'pickup']);
+define('DELIVERY_METHODS', ['courier', 'ozon', 'yandex', 'post', 'pickup']);
 
 // ============================================
 // РОУТИНГ
@@ -27,6 +27,7 @@ match ($action) {
     'update-status' => order_update_status(),
     default         => json_error('unknown_action', 404),
 };
+
 // ============================================
 // POST ?action=create
 // ============================================
@@ -51,7 +52,6 @@ function order_create(): void
     // --------------------------------------------------
     $user = current_user();
     if ($user) {
-        // Если залогинен — CSRF обязателен
         require_csrf();
     }
 
@@ -91,6 +91,12 @@ function order_create(): void
     $deliveryClean = ['method' => $method];
 
     switch ($method) {
+        case 'courier':
+            $address = input_string($delivery, 'address');
+            if ($address === '') json_error('invalid_delivery', 400);
+            $deliveryClean['address'] = $address;
+            break;
+
         case 'ozon':
             $city = input_string($delivery, 'city');
             $pvz  = input_string($delivery, 'pvz');
@@ -155,7 +161,43 @@ function order_create(): void
     if (empty($itemsClean)) json_error('no_valid_items', 400);
 
     $subtotal = array_sum(array_column($itemsClean, 'sum'));
-    $total    = $subtotal; // пока без доставки и скидок
+
+    // --------------------------------------------------
+    // Промокод (опционально)
+    // --------------------------------------------------
+    $promoCode    = strtoupper(trim((string)($body['promocode'] ?? '')));
+    $discount     = 0;
+    $promoApplied = null;
+
+    if ($promoCode !== '') {
+        $pdo = db();
+        $stmt = $pdo->prepare('SELECT * FROM promocodes WHERE code = ?');
+        $stmt->execute([$promoCode]);
+        $promo = $stmt->fetch();
+
+        if ($promo) {
+            $now          = now_sql();
+            $isActive     = (int)$promo['is_active'] === 1;
+            $notExpired   = $promo['expires_at'] === null || $promo['expires_at'] >= $now;
+            $notExhausted = $promo['max_uses'] === null
+                || (int)$promo['used_count'] < (int)$promo['max_uses'];
+            $meetsMin     = $subtotal >= (int)$promo['min_total'];
+
+            if ($isActive && $notExpired && $notExhausted && $meetsMin) {
+                $discount = calculate_promo_discount($promo, $subtotal);
+                if ($discount > 0) {
+                    $promoApplied = [
+                        'code'     => $promo['code'],
+                        'type'     => $promo['type'],
+                        'value'    => (int)$promo['value'],
+                        'discount' => $discount,
+                    ];
+                }
+            }
+        }
+    }
+
+    $total = max(0, $subtotal - $discount);
 
     $comment = input_string($body, 'comment');
     if (mb_strlen($comment) > 1000) $comment = mb_substr($comment, 0, 1000);
@@ -170,8 +212,9 @@ function order_create(): void
     $pdo->prepare(
         'INSERT INTO orders
          (id, user_id, email, customer_json, delivery_json, items_json,
-          subtotal, total, status, comment, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+          subtotal, discount, total, status, comment, promocode_json,
+          created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     )->execute([
         $orderId,
         $user['id'] ?? null,
@@ -180,18 +223,24 @@ function order_create(): void
         json_encode($deliveryClean, JSON_UNESCAPED_UNICODE),
         json_encode($itemsClean, JSON_UNESCAPED_UNICODE),
         $subtotal,
+        $discount,
         $total,
         'Сборка',
         $comment ?: null,
+        $promoApplied ? json_encode($promoApplied, JSON_UNESCAPED_UNICODE) : null,
         $now,
         $now,
     ]);
 
-    log_info("orders/create: {$orderId} user=" . ($user['id'] ?? 'guest') . " total={$total}");
+    // Инкремент used_count, если промокод реально применён
+    if ($promoApplied !== null) {
+        $pdo->prepare('UPDATE promocodes SET used_count = used_count + 1, updated_at = ? WHERE code = ?')
+            ->execute([$now, $promoApplied['code']]);
+    }
 
-    // --------------------------------------------------
-    // Очищаем корзину у залогиненного
-    // --------------------------------------------------
+    log_info("orders/create: {$orderId} user=" . ($user['id'] ?? 'guest')
+        . " subtotal={$subtotal} discount={$discount} total={$total}");
+
     if ($user) {
         $pdo->prepare('DELETE FROM cart_items WHERE user_id = ?')->execute([$user['id']]);
     }
@@ -199,8 +248,10 @@ function order_create(): void
     // --------------------------------------------------
     // Письма
     // --------------------------------------------------
-    $site = config('site');
-    $order = order_row_to_array($pdo->query("SELECT * FROM orders WHERE id = " . $pdo->quote($orderId))->fetch());
+    $site  = config('site');
+    $stmt  = $pdo->prepare("SELECT * FROM orders WHERE id = ?");
+    $stmt->execute([$orderId]);
+    $order = order_row_to_array($stmt->fetch());
 
     // 1. Покупателю
     try {
@@ -232,9 +283,12 @@ function order_create(): void
 
     json_ok([
         'order' => [
-            'id'     => $orderId,
-            'total'  => $total,
-            'status' => 'Сборка',
+            'id'       => $orderId,
+            'subtotal' => $subtotal,
+            'discount' => $discount,
+            'total'    => $total,
+            'status'   => 'Сборка',
+            'promocode' => $promoApplied,
         ],
     ]);
 }
@@ -273,7 +327,6 @@ function order_get(): void
 
     if (!$row) json_error('not_found', 404);
 
-    // Доступ: либо владелец (по user_id), либо гость с совпадающим email
     $user = current_user();
     if ($user) {
         if ((int)$row['user_id'] !== (int)$user['id']) json_error('not_found', 404);
@@ -286,7 +339,7 @@ function order_get(): void
 }
 
 // ============================================
-// POST ?action=update-status { id, status } — только админ
+// POST ?action=update-status — только админ
 // ============================================
 
 function order_update_status(): void
@@ -322,7 +375,6 @@ function order_update_status(): void
 
     log_info("orders/update-status: {$id} {$oldStatus} → {$status}");
 
-    // Отправляем письма при определённых переходах
     $site = config('site');
     try {
         if ($status === 'В пути') {
@@ -359,9 +411,12 @@ function order_row_to_array(array $row): array
         'delivery'   => json_decode($row['delivery_json'], true) ?: [],
         'items'      => json_decode($row['items_json'],    true) ?: [],
         'subtotal'   => (int)$row['subtotal'],
+        'discount'   => (int)($row['discount'] ?? 0),
         'total'      => (int)$row['total'],
         'status'     => (string)$row['status'],
         'comment'    => $row['comment'] ?: '',
+        'promocode'  => !empty($row['promocode_json'])
+            ? json_decode($row['promocode_json'], true) : null,
         'createdAt'  => (string)$row['created_at'],
         'updatedAt'  => (string)$row['updated_at'],
     ];
@@ -374,10 +429,19 @@ function order_customer_text(array $o, array $site): string
         "",
         "Номер заказа: {$o['id']}",
         "Сумма: " . number_format($o['total'], 0, '.', ' ') . " ₽",
-        "Статус: {$o['status']}",
-        "",
-        "Состав заказа:",
     ];
+
+    if (!empty($o['discount']) && $o['discount'] > 0) {
+        $lines[] = "Скидка: -" . number_format($o['discount'], 0, '.', ' ') . " ₽";
+    }
+    if (!empty($o['promocode']['code'])) {
+        $lines[] = "Промокод: {$o['promocode']['code']}";
+    }
+
+    $lines[] = "Статус: {$o['status']}";
+    $lines[] = "";
+    $lines[] = "Состав заказа:";
+
     foreach ($o['items'] as $it) {
         $lines[] = sprintf("  • %s × %d = %s ₽",
             $it['title'], $it['qty'],
@@ -392,25 +456,35 @@ function order_admin_text(array $o, array $site): string
 {
     $d = $o['delivery'];
     $method = match ($d['method'] ?? '') {
-        'ozon'   => 'Ozon',
-        'yandex' => 'Яндекс Доставка',
-        'post'   => 'Почта России',
-        'pickup' => 'Самовывоз',
-        default  => $d['method'] ?? '—',
+        'courier' => 'Курьер',
+        'ozon'    => 'Ozon',
+        'yandex'  => 'Яндекс Доставка',
+        'post'    => 'Почта России',
+        'pickup'  => 'Самовывоз',
+        default   => $d['method'] ?? '—',
     };
     $lines = [
         "Новый заказ {$o['id']}",
         "",
         "Сумма: " . number_format($o['total'], 0, '.', ' ') . " ₽",
-        "Способ доставки: {$method}",
-        "",
-        "Покупатель:",
-        "  Имя:     {$o['customer']['name']}",
-        "  Телефон: {$o['customer']['phone']}",
-        "  Email:   {$o['customer']['email']}",
-        "",
-        "Доставка:",
     ];
+
+    if (!empty($o['discount']) && $o['discount'] > 0) {
+        $lines[] = "Скидка: -" . number_format($o['discount'], 0, '.', ' ') . " ₽";
+    }
+    if (!empty($o['promocode']['code'])) {
+        $lines[] = "Промокод: {$o['promocode']['code']}";
+    }
+
+    $lines[] = "Способ доставки: {$method}";
+    $lines[] = "";
+    $lines[] = "Покупатель:";
+    $lines[] = "  Имя:     {$o['customer']['name']}";
+    $lines[] = "  Телефон: {$o['customer']['phone']}";
+    $lines[] = "  Email:   {$o['customer']['email']}";
+    $lines[] = "";
+    $lines[] = "Доставка:";
+
     foreach ($d as $k => $v) {
         if ($k === 'method') continue;
         $lines[] = "  {$k}: {$v}";
@@ -421,4 +495,26 @@ function order_admin_text(array $o, array $site): string
         $lines[] = sprintf("  • %s × %d", $it['title'], $it['qty']);
     }
     return implode("\n", $lines);
+}
+
+/**
+ * Скидка по промокоду. Считаем чисто, без побочных эффектов.
+ */
+function calculate_promo_discount(array $promo, int $subtotal): int
+{
+    $type  = (string)$promo['type'];
+    $value = (int)$promo['value'];
+
+    if ($type === 'percent') {
+        $discount = (int)floor($subtotal * $value / 100);
+    } elseif ($type === 'fixed') {
+        $discount = $value;
+    } else {
+        $discount = 0;
+    }
+
+    if ($discount > $subtotal) $discount = $subtotal;
+    if ($discount < 0) $discount = 0;
+
+    return $discount;
 }

@@ -9,7 +9,7 @@
 //   4. СТАТУС-ЦЕПОЧКА
 //   5. РЕНДЕР ЗАКАЗОВ
 //   6. МОДАЛКА ПОДРОБНОСТЕЙ
-//   7. РЕКОМЕНДАЦИИ
+//   7. КАТАЛОГ
 //   8. ЗАПУСК
 // ============================================
 
@@ -18,7 +18,9 @@
 // ============================================
 
 import * as Auth from './auth.js';
+import * as Cart from './cart.js';
 import * as Data from './data.js';
+import { mountCatalog } from './catalog.js';
 import {
   getIcon,
   escapeHtml,
@@ -42,7 +44,6 @@ const COMPLETED_STATUSES = new Set([
   'получен', 'доставлен', 'завершён', 'завершен', 'отменён', 'отменен',
 ]);
 
-// Нормализация статуса с бэкенда — убираем регистр/ё/пробелы
 const STATUS_ALIASES = {
   'сборка': 'Сборка',
   'собирается': 'Сборка',
@@ -64,6 +65,7 @@ const state = {
   orders: [],
   activeTab: 'active',
   aborters: [],
+  initialized: false,
 };
 
 function makeAborter() {
@@ -84,7 +86,6 @@ function abortAll() {
 // ============================================
 
 function productFor(item) {
-  // Единый контракт: item.productId. Fallback на item.id для обратной совместимости.
   const id = item?.productId ?? item?.id;
   if (!id) return null;
   return Data.getProductById(id);
@@ -110,6 +111,39 @@ function statusIndex(status) {
 
 function isCancelled(status) {
   return /отмен/i.test(String(status || ''));
+}
+
+/**
+ * Безопасный парсинг даты. Backend отдаёт UTC 'YYYY-MM-DD HH:MM:SS'.
+ * Safari без 'Z' парсит как локальное → Invalid Date.
+ */
+function parseOrderDate(raw) {
+  if (!raw) return null;
+  const str = String(raw).trim();
+  if (!str) return null;
+
+  if (/Z$|[+-]\d{2}:\d{2}$/.test(str)) {
+    const d = new Date(str);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(str)) {
+    const d = new Date(str.replace(' ', 'T') + 'Z');
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  const d = new Date(str);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+function formatDate(raw) {
+  const d = parseOrderDate(raw);
+  if (!d) return '—';
+  return d.toLocaleDateString('ru-RU', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
 }
 
 // ============================================
@@ -197,8 +231,10 @@ function renderOrderCards() {
 
   hydrateImageFallbacks(list);
 
-  // Один делегированный обработчик — без двойного срабатывания
-  list.addEventListener('click', onOrderListClick);
+  if (!list.dataset.bound) {
+    list.dataset.bound = '1';
+    list.addEventListener('click', onOrderListClick);
+  }
 }
 
 function onOrderListClick(e) {
@@ -244,7 +280,6 @@ function openOrderDetails(orderId) {
   const order = state.orders.find((entry) => String(entry.id) === String(orderId));
   if (!order) return;
 
-  const date = new Date(order.createdAt);
   const trackCode = String(order.id || 'XXXX')
     .replace(/^ord_/, '')
     .slice(-12)
@@ -256,7 +291,7 @@ function openOrderDetails(orderId) {
   };
 
   setText('trackOrderId', order.id || '—');
-  setText('trackDate', Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString('ru-RU'));
+  setText('trackDate', formatDate(order.createdAt));
   setText('trackStatus', statusOf(order));
   setText('trackTotal', Data.formatPrice(Number(order.total) || 0));
   setText('trackItems', String(order.items?.length || 0));
@@ -281,53 +316,21 @@ function closeOrderDetails() {
 }
 
 // ============================================
-// 7. РЕКОМЕНДАЦИИ
+// 7. КАТАЛОГ
 // ============================================
 
-function renderProducts() {
-  const track = document.getElementById('accountProductsTrack');
-  if (!track) return;
+async function renderCatalogBlock() {
+  const mount = document.getElementById('accountCatalogMount');
+  if (!mount) {
+    console.warn('[account] #accountCatalogMount not found');
+    return;
+  }
 
-  track.innerHTML = Data.getProducts().slice(0, 12).map((product) => `
-    <a class="account-product" href="/pages/card.html?id=${encodeURIComponent(product.id)}">
-      <span class="account-product__image">${imageWithFallback(Data.resolveImage(product.image), product.title, 'cassette')}</span>
-      <span class="account-product__title">${escapeHtml(product.title)}</span>
-      <span class="account-product__price">${Data.formatPrice(product.price)}</span>
-    </a>
-  `).join('');
-
-  hydrateImageFallbacks(track);
-}
-
-function bindProductCarousel() {
-  const track = document.getElementById('accountProductsTrack');
-  if (!track || track.children.length < 2) return;
-
-  let paused = false;
-  let timer = null;
-
-  const pause = () => { paused = true; };
-  const resume = () => { paused = false; };
-
-  track.addEventListener('mouseenter', pause);
-  track.addEventListener('mouseleave', resume);
-  track.addEventListener('focusin', pause);
-  track.addEventListener('focusout', resume);
-
-  timer = window.setInterval(() => {
-    if (paused) return;
-    const maxScroll = track.scrollWidth - track.clientWidth;
-    if (maxScroll <= 0) return;
-    track.scrollTo({
-      left: track.scrollLeft >= maxScroll - 8 ? 0 : track.scrollLeft + 204,
-      behavior: 'smooth',
-    });
-  }, 3500);
-
-  // Очистка при выгрузке
-  window.addEventListener('pagehide', () => {
-    if (timer) clearInterval(timer);
-  }, { once: true });
+  try {
+    await mountCatalog('accountCatalogMount');
+  } catch (e) {
+    console.error('[account.renderCatalogBlock] failed:', e?.message);
+  }
 }
 
 // ============================================
@@ -335,14 +338,21 @@ function bindProductCarousel() {
 // ============================================
 
 async function init() {
+  if (state.initialized) return;
+  state.initialized = true;
+
+  // Ждём готовности auth (устраняет гонки с корзиной/заказами)
+  try { await Auth.ready(); } catch (e) { /* never rejects */ }
+
+  // Данные каталога
   try {
     await Data.load();
   } catch (e) {
     console.error('[account.init] Data.load failed:', e?.message);
   }
 
-  renderProducts();
-  bindProductCarousel();
+  // Синхронизация корзины для бейджа
+  try { await Cart.ready(); } catch (e) {}
 
   // Табы
   document.querySelectorAll('.orders-tab').forEach((tab) => {
@@ -371,16 +381,14 @@ async function init() {
     if (ov?.classList.contains('open')) closeOrderDetails();
   }, { signal });
 
-  // Карусель рекомендаций
-  const track = document.getElementById('accountProductsTrack');
-  document.getElementById('productsPrev')?.addEventListener('click', () => track?.scrollBy({ left: -280, behavior: 'smooth' }));
-  document.getElementById('productsNext')?.addEventListener('click', () => track?.scrollBy({ left: 280, behavior: 'smooth' }));
-
   // Обновление при изменении авторизации
   Auth.onAuthChange(renderOrders);
 
-  // Первый рендер
+  // Первый рендер заказов
   await renderOrders();
+
+  // Каталог — в самом конце, чтобы не блокировать заказы
+  await renderCatalogBlock();
 }
 
 function bootstrap() {

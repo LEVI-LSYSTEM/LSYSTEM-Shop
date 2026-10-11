@@ -6,7 +6,8 @@
 //   GET  /api/favorites.php?action=list
 //   POST /api/favorites.php?action=add      { id }
 //   POST /api/favorites.php?action=remove   { id }
-//   POST /api/favorites.php?action=toggle   { id }   → возвращает { isFavorite }
+//   POST /api/favorites.php?action=toggle   { id }   → { isFavorite }
+//   POST /api/favorites.php?action=clear             → { ids: [], count: 0 }
 //
 // Все эндпоинты требуют авторизации.
 // ============================================
@@ -21,6 +22,7 @@ match ($action) {
     'add'    => fav_add(),
     'remove' => fav_remove(),
     'toggle' => fav_toggle(),
+    'clear'  => fav_clear(),
     default  => json_error('unknown_action', 404),
 };
 
@@ -123,6 +125,27 @@ function fav_toggle(): void
         'isFavorite' => $isFavorite,
         'ids'        => $ids,
         'count'      => count($ids),
+    ]);
+}
+
+// ============================================
+// POST ?action=clear
+// ============================================
+
+function fav_clear(): void
+{
+    require_method('POST');
+    require_csrf();
+
+    $user = require_auth();
+    $pdo  = db();
+
+    $pdo->prepare('DELETE FROM favorites WHERE user_id = ?')
+        ->execute([$user['id']]);
+
+    json_ok([
+        'ids'   => [],
+        'count' => 0,
     ]);
 }
 

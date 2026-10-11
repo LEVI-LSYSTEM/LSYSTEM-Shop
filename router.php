@@ -1,16 +1,8 @@
 <?php
 // ============================================
 // router.php — LSYSTEM Shop (локальная разработка)
-//
-// Запуск из корня проекта:
-//   cd "C:\LSYSTEM\LSYSTEM Shop"
-//   php -S localhost:8000 router.php
-//
-// DocumentRoot = корень проекта.
-// Роутер сам отдаёт файлы из frontend/, api/, data/.
 // ============================================
 
-// Только для локальной разработки
 if (PHP_SAPI !== 'cli-server') {
     http_response_code(403);
     exit('router.php доступен только локально');
@@ -32,8 +24,8 @@ $DATA_DIR = $ROOT . '/backend/data';
 $uri = $_SERVER['REQUEST_URI'] ?? '/';
 $uri = urldecode($uri);
 $uri = parse_url($uri, PHP_URL_PATH) ?: '/';
-$uri = preg_replace('#/+#', '/', $uri);        // убрать //
-$uri = str_replace(["\0", '..'], '', $uri);    // защита
+$uri = preg_replace('#/+#', '/', $uri);
+$uri = str_replace(["\0", '..'], '', $uri);
 
 // ============================================
 // MIME-ТИПЫ
@@ -75,66 +67,83 @@ function mime_for(string $path): string
 
 function serve_file(string $path, int $cacheSeconds = 0): bool
 {
-    if (!is_file($path)) {
-        return false;
+    if (!is_file($path)) return false;
+
+    $mtime = filemtime($path);
+    $size  = filesize($path);
+    $etag  = '"' . md5($path . '|' . $mtime . '|' . $size) . '"';
+
+    // 304 Not Modified
+    $clientEtag = $_SERVER['HTTP_IF_NONE_MATCH'] ?? '';
+    if ($clientEtag !== '' && trim($clientEtag, '"') === trim($etag, '"')) {
+        http_response_code(304);
+        header('ETag: ' . $etag);
+        header('Cache-Control: ' . ($cacheSeconds > 0
+            ? 'public, max-age=' . $cacheSeconds
+            : 'no-cache, must-revalidate'));
+        return true;
     }
 
     header('Content-Type: ' . mime_for($path));
-    header('Content-Length: ' . filesize($path));
+    header('Content-Length: ' . $size);
+    header('ETag: ' . $etag);
+    header('Last-Modified: ' . gmdate('D, d M Y H:i:s', $mtime) . ' GMT');
 
     if ($cacheSeconds > 0) {
         header('Cache-Control: public, max-age=' . $cacheSeconds);
     } else {
-        header('Cache-Control: no-store, no-cache, must-revalidate');
+        header('Cache-Control: no-cache, must-revalidate');
     }
 
     readfile($path);
     return true;
 }
 
-function serve_404(string $message = '404 Not Found'): bool
+function serve_404(string $message = '404 Not Found'): void
 {
     http_response_code(404);
     header('Content-Type: text/html; charset=utf-8');
     echo $message;
-    return true;
+    exit;
 }
 
-function serve_json_404(): bool
+function serve_json_404(): void
 {
     http_response_code(404);
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode(['ok' => false, 'error' => 'not_found']);
-    return true;
+    exit;
 }
 
 // ============================================
 // 1. СЛУЖЕБНЫЕ ПУТИ — ЗАКРЫТЫ
 // ============================================
 
-if (preg_match('#^/(backend|admin)(/|$)#', $uri)) {
-    return serve_404();
+if (preg_match('#^/backend(?:/|$)#', $uri)) {
+    serve_404();
+}
+
+if (preg_match('#^/admin(?:/|$)#', $uri)) {
+    serve_404();
 }
 
 // ============================================
-// 2. /api/* → backend/api/*.php
+// 2. /api/*.php → backend/api/*.php
+//    Только файлы в корне /api/, без вложенности.
 // ============================================
 
-if (preg_match('#^/api(?:/(.*))?$#', $uri, $m)) {
-    $rel = $m[1] ?? '';
-
-    if ($rel === '' || !preg_match('/\.php$/i', $rel)) {
-        return serve_json_404();
-    }
-
-    $file = $API_DIR . '/' . $rel;
-
+if (preg_match('#^/api/([a-z0-9_-]+\.php)$#i', $uri, $m)) {
+    $file = $API_DIR . '/' . $m[1];
     if (!is_file($file)) {
-        return serve_json_404();
+        serve_json_404();
     }
-
     require $file;
     return true;
+}
+
+// Любой другой /api/* → 404
+if (preg_match('#^/api(?:/|$)#', $uri)) {
+    serve_json_404();
 }
 
 // ============================================
@@ -145,70 +154,66 @@ if (preg_match('#^/data(?:/(.*))?$#', $uri, $m)) {
     $rel = $m[1] ?? '';
 
     if ($rel === '') {
-        return serve_404();
+        serve_404();
     }
 
-    // Жёсткая защита служебных файлов
-    if (preg_match('/\.(db|sqlite|sqlite3|db-wal|db-shm|log|env|bak|old|swp|tmp)$/i', $rel)) {
-        return serve_404();
-    }
-
-    // Белый список расширений
+    // Whitelist: только безопасные расширения
     if (!preg_match('/\.(json|jpg|jpeg|png|webp|avif|gif|svg|ico)$/i', $rel)) {
-        return serve_404();
+        serve_404();
     }
 
     $file = $DATA_DIR . '/' . $rel;
 
     if (!is_file($file)) {
-        return serve_404();
+        serve_404();
     }
 
     $cache = preg_match('/\.(jpg|jpeg|png|webp|avif|gif|svg|ico)$/i', $rel) ? 86400 : 0;
 
-    return serve_file($file, $cache);
+    serve_file($file, $cache);
+    return true;
 }
 
 // ============================================
-// 4. ВСЁ ОСТАЛЬНОЕ → frontend/
+// 4. frontend/ — ФИЗИЧЕСКИЕ ФАЙЛЫ
 // ============================================
 
 if ($uri === '/' || $uri === '') {
     $index = $FRONTEND . '/index.html';
     if (is_file($index)) {
-        return serve_file($index);
+        serve_file($index);
+        return true;
     }
-    return serve_404();
+    serve_404();
 }
 
 $file = $FRONTEND . $uri;
 
 if (is_file($file)) {
     if (preg_match('/\.php$/i', $file)) {
-        return serve_404();
+        serve_404();
     }
 
     $cache = 0;
     if (preg_match('/\.(jpg|jpeg|png|webp|avif|gif|svg|ico|woff|woff2|ttf|otf)$/i', $file)) {
         $cache = 86400;
-    } elseif (preg_match('/\.(css|js)$/i', $file)) {
-        $cache = 300;
     }
 
-    return serve_file($file, $cache);
+    serve_file($file, $cache);
+    return true;
 }
 
 if (is_dir($file)) {
     $index = rtrim($file, '/\\') . '/index.html';
     if (is_file($index)) {
-        return serve_file($index);
+        serve_file($index);
+        return true;
     }
 }
 
-// SPA-fallback
-$index = $FRONTEND . '/index.html';
-if (is_file($index)) {
-    return serve_file($index);
-}
+// ============================================
+// 5. ВСЁ ОСТАЛЬНОЕ — 404
+//    SPA-роутинга нет — все страницы .html
+// ============================================
 
-return serve_404();
+serve_404();

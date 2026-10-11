@@ -231,6 +231,10 @@ async function init() {
     console.error('[cart-page.init] Data.load failed:', e?.message);
   }
 
+  // Гарантируем синхронизацию
+  await Cart.refreshAfterAuthChange();
+  await Cart.ready();
+
   hydrateIcons();
   bindCheckout();
 

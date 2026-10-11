@@ -642,3 +642,25 @@
   .checkout-aside__promo-input { font-size: 12px; padding: 9px 12px; }
   .checkout-aside__promo-btn { padding: 9px 14px; font-size: 11px; }
 }
+
+/* ============================================
+   СТАТУС ПРОМОКОДА
+   ============================================ */
+.checkout-promo-status {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.4;
+    letter-spacing: 0.3px;
+    color: var(--text-ghost);
+    min-height: 16px;
+    transition: color 0.25s;
+}
+
+.checkout-promo-status.is-ok {
+    color: var(--success);
+    font-weight: 600;
+}
+
+.checkout-promo-status.is-error {
+    color: var(--error);
+}

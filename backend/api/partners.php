@@ -3,8 +3,7 @@
 // partners.php — Заявки партнёров
 //
 // Endpoints:
-//   POST /api/partners.php?action=create  { phone, name?, company?, comment? }
-//   GET  /api/partners.php?action=list    (только админ)
+//   POST ?action=create  { phone, name?, company?, comment? }
 // ============================================
 
 require_once __DIR__ . '/helpers.php';
@@ -15,7 +14,6 @@ $action = $_GET['action'] ?? '';
 
 match ($action) {
     'create' => partner_create(),
-    'list'   => partner_list(),
     default  => json_error('unknown_action', 404),
 };
 
@@ -62,17 +60,16 @@ function partner_create(): void
     $id = (int)$pdo->lastInsertId();
     log_info("partners/create: #{$id} phone={$phoneClean}");
 
-    // Письмо админу
     $site = config('site');
     if (!empty($site['admin_email'])) {
         try {
             $request = [
-                'id'       => $id,
-                'phone'    => $phoneClean,
-                'name'     => $name,
-                'company'  => $company,
-                'comment'  => $comment,
-                'createdAt'=> now_sql(),
+                'id'        => $id,
+                'phone'     => $phoneClean,
+                'name'      => $name,
+                'company'   => $company,
+                'comment'   => $comment,
+                'createdAt' => now_sql(),
             ];
             $html = render_template('partner-admin', [
                 'request'  => $request,
@@ -91,29 +88,4 @@ function partner_create(): void
     }
 
     json_ok(['id' => $id]);
-}
-
-// ============================================
-// GET ?action=list — только админ
-// ============================================
-
-function partner_list(): void
-{
-    require_admin();
-
-    $pdo = db();
-    $rows = $pdo->query(
-        'SELECT * FROM partner_requests ORDER BY created_at DESC LIMIT 200'
-    )->fetchAll();
-
-    json_ok([
-        'requests' => array_map(fn($r) => [
-            'id'        => (int)$r['id'],
-            'phone'     => (string)$r['phone'],
-            'name'      => (string)($r['name'] ?? ''),
-            'company'   => (string)($r['company'] ?? ''),
-            'comment'   => (string)($r['comment'] ?? ''),
-            'createdAt' => (string)$r['created_at'],
-        ], $rows),
-    ]);
 }

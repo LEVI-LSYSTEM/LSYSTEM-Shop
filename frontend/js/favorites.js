@@ -1,246 +1,212 @@
 // ============================================
-// favorites.js — Избранное LSYSTEM
-// Двойной режим: гость (localStorage) / залогиненный (сервер)
+// favorites.js — Избранное LSYSTEM (единый store)
 // ============================================
 //
 // ОГЛАВЛЕНИЕ
-//   1. КОНСТАНТЫ И СОСТОЯНИЕ
-//   2. LOCALSTORAGE
-//   3. ПУБЛИЧНОЕ API — ЧТЕНИЕ
-//   4. ПУБЛИЧНОЕ API — МУТАЦИИ
+//   1. STORE
+//   2. ЖИЗНЕННЫЙ ЦИКЛ
+//   3. МУТАЦИИ
+//   4. ЧТЕНИЕ
 //   5. ПОДПИСКА
-//   6. СИНХРОНИЗАЦИЯ ПОСЛЕ AUTH
+//   6. AUTH-ПЕРЕКЛЮЧЕНИЕ
+//   7. CROSS-TAB
+//   8. ХЕЛПЕРЫ
 // ============================================
 
 import { getProductById } from './data.js';
-import { apiFetch } from './ui.js';
 import * as Auth from './auth.js';
+import { localBackend, serverBackend } from './favorites-backend.js';
 
 // ============================================
-// 1. КОНСТАНТЫ И СОСТОЯНИЕ
+// 1. STORE
 // ============================================
 
-const STORAGE_KEY = 'lsystem_favorites';
-const EVENT_NAME  = 'lsystem:favorites-changed';
+const EVENT_NAME = 'lsystem:favorites-changed';
 
-let _serverIds = [];
-let _serverSynced = false;
+const store = {
+  ids: [],          // string[]
+  mode: 'init',     // 'init' | 'guest' | 'user' | 'merging'
+  synced: false,
+  error: null,
+};
 
-// ============================================
-// 2. LOCALSTORAGE
-// ============================================
+let _readyPromise = null;
+let _authListenerBound = false;
 
-function readLocal() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const arr = JSON.parse(raw);
-    return Array.isArray(arr) ? arr.map(String) : [];
-  } catch (e) {
-    console.warn('[favorites.readLocal] parse failed:', e?.message);
-    return [];
-  }
-}
-
-function writeLocal(ids) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(ids.map(String)));
-  } catch (e) {
-    console.warn('[favorites.writeLocal] failed:', e?.message);
-  }
-  emitChange();
-}
-
-function emitChange() {
+function emit() {
   window.dispatchEvent(new CustomEvent(EVENT_NAME));
 }
 
-function isServerMode() {
-  return Auth.isLoggedIn() && _serverSynced;
+function setIds(ids) {
+  store.ids = ids.map(String);
+  store.synced = true;
+  store.error = null;
+  emit();
 }
 
 // ============================================
-// 3. ПУБЛИЧНОЕ API — ЧТЕНИЕ
+// 2. ЖИЗНЕННЫЙ ЦИКЛ
 // ============================================
 
-/**
- * ID избранных товаров.
- * @returns {string[]}
- */
+export function ready() {
+  if (_readyPromise) return _readyPromise;
+
+  _readyPromise = (async () => {
+    try { await Auth.ready(); } catch (e) {}
+
+    if (Auth.isLoggedIn()) {
+      store.mode = 'merging';
+      emit();
+
+      // Favorites merge делает cart.js::mergeGuestToServer (единая точка).
+      // Здесь просто ждём готовности cart и переключаемся.
+      try {
+        const Cart = await import('./cart.js');
+        await Cart.ready();
+      } catch (e) {}
+
+      store.mode = 'user';
+
+      try {
+        const ids = await serverBackend.read();
+        setIds(ids);
+      } catch (e) {
+        console.warn('[favorites.ready] server read failed:', e?.code || e?.message);
+        store.synced = false;
+        store.error = 'read_failed';
+        store.ids = [];
+        emit();
+      }
+    } else {
+      store.mode = 'guest';
+      const ids = await localBackend.read();
+      setIds(ids);
+    }
+
+    bindAuthListener();
+    bindStorageListener();
+
+    return store;
+  })();
+
+  return _readyPromise;
+}
+
+// ============================================
+// 3. МУТАЦИИ
+// ============================================
+
+export async function addFavorite(id) {
+  id = String(id);
+
+  if (store.mode === 'user') {
+    try {
+      const ids = await serverBackend.add(id);
+      setIds(ids);
+      return true;
+    } catch (e) {
+      console.warn('[favorites.addFavorite] server failed:', e?.code || e?.message);
+      return false;
+    }
+  }
+
+  const ids = await localBackend.add(id);
+  setIds(ids);
+  if (store.mode === 'init') store.mode = 'guest';
+  return true;
+}
+
+export async function removeFavorite(id) {
+  id = String(id);
+
+  if (store.mode === 'user') {
+    try {
+      const ids = await serverBackend.remove(id);
+      setIds(ids);
+      return true;
+    } catch (e) {
+      console.warn('[favorites.removeFavorite] server failed:', e?.code || e?.message);
+      return false;
+    }
+  }
+
+  const ids = await localBackend.remove(id);
+  setIds(ids);
+  return true;
+}
+
+export async function toggleFavorite(id) {
+  id = String(id);
+
+  if (store.mode === 'user') {
+    try {
+      const res = await serverBackend.toggle(id);
+      setIds(res.ids);
+      return res.isFavorite;
+    } catch (e) {
+      console.warn('[favorites.toggleFavorite] server failed:', e?.code || e?.message);
+      return isFavorite(id);
+    }
+  }
+
+  const res = await localBackend.toggle(id);
+  setIds(res.ids);
+  if (store.mode === 'init') store.mode = 'guest';
+  return res.isFavorite;
+}
+
+export async function clearFavorites() {
+  if (store.mode === 'user') {
+    try {
+      const ids = await serverBackend.clear();
+      setIds(ids);
+      return true;
+    } catch (e) {
+      console.warn('[favorites.clearFavorites] server failed:', e?.code || e?.message);
+      return false;
+    }
+  }
+
+  await localBackend.clearItems();
+  setIds([]);
+  return true;
+}
+
+// ============================================
+// 4. ЧТЕНИЕ
+// ============================================
+
 export function getFavoriteIds() {
-  if (isServerMode()) return _serverIds.slice();
-  return readLocal();
+  return store.ids.slice();
 }
 
-/**
- * Полные карточки избранных товаров.
- * @returns {object[]}
- */
 export function getFavorites() {
-  return getFavoriteIds()
+  return store.ids
     .map((id) => getProductById(id))
     .filter(Boolean);
 }
 
 export function getFavoritesCount() {
-  return getFavoriteIds().length;
+  return store.ids.length;
 }
 
-/**
- * @param {string|number} id
- * @returns {boolean}
- */
 export function isFavorite(id) {
   const sid = String(id);
-  return getFavoriteIds().some((x) => String(x) === sid);
+  return store.ids.some((x) => String(x) === sid);
 }
 
-// ============================================
-// 4. ПУБЛИЧНОЕ API — МУТАЦИИ
-// ============================================
-
-/**
- * Синхронизировать серверный кеш.
- * @returns {Promise<void>}
- */
-export async function sync() {
-  if (!Auth.isLoggedIn()) return;
-  try {
-    const data = await apiFetch('/api/favorites.php?action=list');
-    _serverIds = Array.isArray(data.ids) ? data.ids.map(String) : [];
-    _serverSynced = true;
-  } catch (e) {
-    console.warn('[favorites.sync] failed:', e?.code || e?.message);
-    _serverIds = [];
-    _serverSynced = false;
-  }
-  emitChange();
+export function getMode() {
+  return store.mode;
 }
 
-/**
- * @param {string|number} id
- * @returns {Promise<boolean>}
- */
-export async function addFavorite(id) {
-  id = String(id);
-
-  if (Auth.isLoggedIn()) {
-    try {
-      const data = await apiFetch('/api/favorites.php?action=add', {
-        method: 'POST',
-        body: { id },
-      });
-      _serverIds = Array.isArray(data.ids) ? data.ids.map(String) : [];
-      _serverSynced = true;
-      emitChange();
-      return true;
-    } catch (e) {
-      console.warn('[favorites.addFavorite] failed:', e?.code || e?.message);
-      return false;
-    }
-  }
-
-  const ids = readLocal();
-  if (ids.some((x) => String(x) === id)) return true;
-  ids.push(id);
-  writeLocal(ids);
-  return true;
-}
-
-/**
- * @param {string|number} id
- * @returns {Promise<boolean>}
- */
-export async function removeFavorite(id) {
-  id = String(id);
-
-  if (Auth.isLoggedIn()) {
-    try {
-      const data = await apiFetch('/api/favorites.php?action=remove', {
-        method: 'POST',
-        body: { id },
-      });
-      _serverIds = Array.isArray(data.ids) ? data.ids.map(String) : [];
-      _serverSynced = true;
-      emitChange();
-      return true;
-    } catch (e) {
-      console.warn('[favorites.removeFavorite] failed:', e?.code || e?.message);
-      return false;
-    }
-  }
-
-  writeLocal(readLocal().filter((x) => String(x) !== id));
-  return true;
-}
-
-/**
- * Переключить. Асинхронная.
- * @param {string|number} id
- * @returns {Promise<boolean>} новое состояние (true = в избранном)
- */
-export async function toggleFavorite(id) {
-  id = String(id);
-
-  if (Auth.isLoggedIn()) {
-    try {
-      const data = await apiFetch('/api/favorites.php?action=toggle', {
-        method: 'POST',
-        body: { id },
-      });
-      _serverIds = Array.isArray(data.ids) ? data.ids.map(String) : [];
-      _serverSynced = true;
-      emitChange();
-      return !!data.isFavorite;
-    } catch (e) {
-      console.warn('[favorites.toggleFavorite] failed:', e?.code || e?.message);
-      return isFavorite(id);
-    }
-  }
-
-  if (isFavorite(id)) {
-    await removeFavorite(id);
-    return false;
-  }
-  await addFavorite(id);
-  return true;
-}
-
-/**
- * Очистить избранное. Для серверного режима — batch (action=clear).
- * @returns {Promise<boolean>}
- */
-export async function clearFavorites() {
-  if (!Auth.isLoggedIn()) {
-    writeLocal([]);
-    return true;
-  }
-
-  try {
-    const data = await apiFetch('/api/favorites.php?action=clear', { method: 'POST' });
-    _serverIds = Array.isArray(data.ids) ? data.ids.map(String) : [];
-    _serverSynced = true;
-    emitChange();
-    return true;
-  } catch (e) {
-    // Fallback: удаляем по одному, если бэкенд не поддерживает action=clear
-    console.warn('[favorites.clearFavorites] batch failed, fallback to loop:', e?.code || e?.message);
-    const ids = _serverIds.slice();
-    for (const id of ids) {
-      await removeFavorite(id);
-    }
-    return true;
-  }
+export function isSynced() {
+  return store.synced;
 }
 
 // ============================================
 // 5. ПОДПИСКА
 // ============================================
 
-/**
- * @param {(ids: string[]) => void} cb
- * @returns {() => void} unsubscribe
- */
 export function onFavoritesChange(cb) {
   const handler = () => cb(getFavoriteIds());
   window.addEventListener(EVENT_NAME, handler);
@@ -249,19 +215,65 @@ export function onFavoritesChange(cb) {
 }
 
 // ============================================
-// 6. СИНХРОНИЗАЦИЯ ПОСЛЕ AUTH
+// 6. AUTH-ПЕРЕКЛЮЧЕНИЕ
 // ============================================
 
+function bindAuthListener() {
+  if (_authListenerBound) return;
+  _authListenerBound = true;
+
+  Auth.onAuthChange(async () => {
+    if (Auth.isLoggedIn()) {
+      // Сначала ждём, чтобы cart завершил merge (localStorage чистится)
+      try {
+        const Cart = await import('./cart.js');
+        await Cart.ready();
+      } catch (e) {}
+
+      store.mode = 'user';
+
+      try {
+        const ids = await serverBackend.read();
+        setIds(ids);
+      } catch (e) {
+        console.warn('[favorites.authChange] server read failed:', e?.code || e?.message);
+        store.synced = false;
+        store.ids = [];
+        emit();
+      }
+    } else {
+      store.mode = 'guest';
+      const ids = await localBackend.read();
+      setIds(ids);
+    }
+  });
+}
+
 /**
- * Синхронизировать состояние после входа/выхода.
- * @returns {Promise<void>}
+ * Публичный no-op для обратной совместимости.
+ * Реальная пересинхронизация — через Auth.onAuthChange.
  */
 export async function refreshAfterAuthChange() {
-  if (Auth.isLoggedIn()) {
-    await sync();
-  } else {
-    _serverIds = [];
-    _serverSynced = false;
-    emitChange();
-  }
+  return Promise.resolve();
+}
+
+// ============================================
+// 7. CROSS-TAB
+// ============================================
+
+function bindStorageListener() {
+  window.addEventListener('storage', (e) => {
+    if (e.key === localBackend.key && store.mode !== 'user') {
+      localBackend.read().then((ids) => setIds(ids));
+    }
+  });
+}
+
+// ============================================
+// 8. УСТАРЕВШЕЕ / СОВМЕСТИМОСТЬ
+// ============================================
+
+/** @deprecated Используйте ready() */
+export async function sync() {
+  return ready();
 }

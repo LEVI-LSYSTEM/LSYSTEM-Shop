@@ -7,13 +7,13 @@
 //   2. КОНСТАНТЫ И STATE
 //   3. УТИЛИТЫ
 //   4. ПОДСЧЁТ ИТОГОВ
-//   5. РЕНДЕР ASIDE (правая колонка)
+//   5. РЕНДЕР ASIDE
 //   6. РЕНДЕР СПИСКА ЗАКАЗА
 //   7. СПОСОБ ПОЛУЧЕНИЯ / ОПЛАТА
 //   8. PREFILL USER
 //   9. ФОРМА
 //  10. ПРОМОКОД
-//  11. SUBMIT (реальный POST)
+//  11. SUBMIT
 //  12. ЗАПУСК
 // ============================================
 
@@ -24,6 +24,7 @@
 import * as Data from './data.js';
 import * as Cart from './cart.js';
 import * as Auth from './auth.js';
+import { validatePromocode, errorMessage as promoError } from './promocodes.js';
 import {
   getIcon,
   toast,
@@ -44,6 +45,7 @@ const DELIVERY_BASE = 300;
 const state = {
   initialized: false,
   submitting: false,
+  promocode: null,   // { code, type, value, discount }
 };
 
 function hydrateIcons(root = document) {
@@ -65,6 +67,15 @@ function formatWeight(grams) {
   return `${kg.toFixed(kg < 10 ? 1 : 0)} кг`;
 }
 
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim());
+}
+
+function isValidPhone(phone) {
+  const digits = String(phone || '').replace(/\D/g, '');
+  return digits.length >= 10 && digits.length <= 15;
+}
+
 // ============================================
 // 4. ПОДСЧЁТ ИТОГОВ
 // ============================================
@@ -84,10 +95,19 @@ async function getTotals() {
     oldTotal += (Number(it.product.oldPrice) || Number(it.product.price) || 0) * it.qty;
   });
 
-  const discount = oldTotal - subtotal;
-  const total = subtotal + DELIVERY_BASE;
+  const discountFromPrices = oldTotal - subtotal;
+  const promoDiscount = state.promocode?.discount || 0;
+  const total = Math.max(0, subtotal - promoDiscount) + DELIVERY_BASE;
 
-  return { cart, itemsCount, weight, subtotal, discount, total };
+  return {
+    cart,
+    itemsCount,
+    weight,
+    subtotal,
+    discount: discountFromPrices,
+    promoDiscount,
+    total,
+  };
 }
 
 // ============================================
@@ -103,7 +123,7 @@ async function renderAside() {
   const totalEl = document.getElementById('checkoutTotal');
   const deliveryEl = document.getElementById('checkoutDelivery');
 
-  const { cart, itemsCount, weight, discount, total } = await getTotals();
+  const { cart, itemsCount, weight, discount, promoDiscount, total } = await getTotals();
 
   if (itemsCountEl) {
     itemsCountEl.textContent = `${itemsCount} ${plural(itemsCount, 'товар', 'товара', 'товаров')}`;
@@ -120,10 +140,12 @@ async function renderAside() {
     `).join('');
   }
 
+  const totalDiscount = discount + promoDiscount;
+
   if (discountRow && discountEl) {
-    if (discount > 0) {
+    if (totalDiscount > 0) {
       discountRow.style.display = '';
-      discountEl.textContent = `-${Data.formatPrice(discount)}`;
+      discountEl.textContent = `-${Data.formatPrice(totalDiscount)}`;
     } else {
       discountRow.style.display = 'none';
     }
@@ -201,23 +223,13 @@ function updatePostpayVisibility(total) {
 }
 
 function updateRequiredFields() {
-  const payment = document.querySelector('input[name="payment"]:checked')?.value;
   const phoneRequired = document.getElementById('checkoutPhoneRequired');
   const emailRequired = document.getElementById('checkoutEmailRequired');
 
-  if (payment === 'ozon') {
-    if (phoneRequired) phoneRequired.textContent = '';
-    if (emailRequired) emailRequired.textContent = '';
-  } else {
-    if (phoneRequired) phoneRequired.textContent = '*';
-    if (emailRequired) emailRequired.textContent = '(необязательно)';
-  }
+  if (phoneRequired) phoneRequired.textContent = '*';
+  if (emailRequired) emailRequired.textContent = '*';
 }
 
-/**
- * Показать/скрыть блоки адреса по способу получения (courier / pickup).
- * Разметка должна содержать [data-for-receiving="courier"] и [data-for-receiving="pickup"].
- */
 function updateReceivingBlocks() {
   const receiving = document.querySelector('input[name="receiving"]:checked')?.value || 'courier';
   document.querySelectorAll('[data-for-receiving]').forEach((el) => {
@@ -272,13 +284,78 @@ function bindChangeAddress() {
 // 10. ПРОМОКОД
 // ============================================
 
+function renderPromoStatus(status) {
+  const form = document.getElementById('checkoutPromoForm');
+  if (!form) return;
+
+  let el = document.getElementById('checkoutPromoStatus');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'checkoutPromoStatus';
+    el.className = 'checkout-promo-status';
+    form.parentNode.appendChild(el);
+  }
+
+  if (!status) {
+    el.textContent = '';
+    el.className = 'checkout-promo-status';
+    return;
+  }
+
+  el.textContent = status.text;
+  el.className = 'checkout-promo-status ' + (status.ok ? 'is-ok' : 'is-error');
+}
+
 function bindPromo() {
   const form = document.getElementById('checkoutPromoForm');
   if (!form) return;
 
-  form.addEventListener('submit', (e) => {
+  const input = form.querySelector('input[name="promo"]');
+  const submitBtn = form.querySelector('button[type="submit"]');
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    toast('Промокоды временно недоступны', 'info', 2000);
+    if (!input) return;
+
+    const code = String(input.value || '').trim().toUpperCase();
+    if (!code) {
+      state.promocode = null;
+      renderPromoStatus(null);
+      await renderAside();
+      return;
+    }
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = '...';
+    }
+
+    const { cart } = await getTotals();
+    const subtotal = cart.reduce((s, it) => s + it.sum, 0);
+
+    const res = await validatePromocode(code, subtotal);
+
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Применить';
+    }
+
+    if (res.ok) {
+      state.promocode = {
+        code: res.code,
+        type: res.type,
+        value: res.value,
+        discount: res.discount,
+      };
+      renderPromoStatus({ ok: true, text: `Применён: −${Data.formatPrice(res.discount)}` });
+      toast('Промокод применён', 'success', 2000);
+    } else {
+      state.promocode = null;
+      renderPromoStatus({ ok: false, text: promoError(res.error) });
+      toast(promoError(res.error), 'error', 2500);
+    }
+
+    await renderAside();
   });
 }
 
@@ -292,6 +369,33 @@ function setSubmitting(flag) {
   if (!btn) return;
   btn.disabled = flag;
   btn.textContent = flag ? 'Отправляем...' : 'Оформить заказ';
+}
+
+function buildOrderPayload({ receiving, name, phone, email, address, comment }) {
+  const customer = { name, phone, email };
+
+  let method = 'courier';
+  const delivery = {};
+
+  if (receiving === 'pickup') {
+    method = 'pickup';
+    delivery.point = 'Самовывоз';
+  } else {
+    method = 'courier';
+    delivery.address = address;
+  }
+
+  const items = Cart.getCartItems().map((it) => ({
+    id: String(it.id),
+    qty: Number(it.qty) || 1,
+  }));
+
+  return {
+    customer,
+    delivery: { method, ...delivery },
+    comment,
+    items,
+  };
 }
 
 async function submitOrder() {
@@ -309,57 +413,69 @@ async function submitOrder() {
   const fd = new FormData(form);
 
   const receiving = String(fd.get('receiving') || 'courier');
-  const payment = String(fd.get('payment') || '');
-  const name = String(fd.get('name') || '').trim();
-  const phone = String(fd.get('phone') || '').trim();
-  const email = String(fd.get('email') || '').trim();
-  const address = String(fd.get('address') || '').trim();
-  const comment = String(fd.get('comment') || '').trim();
+  const name      = String(fd.get('name') || '').trim();
+  const phone     = String(fd.get('phone') || '').trim();
+  const email     = String(fd.get('email') || '').trim();
+  const address   = String(fd.get('address') || '').trim();
+  const comment   = String(fd.get('comment') || '').trim();
 
-  // Валидация
-  if (!name) { toast('Введите имя', 'error'); return; }
-  if (!phone) { toast('Введите телефон', 'error'); return; }
-  if (payment !== 'ozon' && !email) { toast('Введите email', 'error'); return; }
-  if (receiving === 'courier' && !address) { toast('Введите адрес доставки', 'error'); return; }
+  if (!name || name.length < 2) {
+    toast('Введите имя (минимум 2 символа)', 'error');
+    return;
+  }
+  if (!isValidPhone(phone)) {
+    toast('Введите корректный телефон', 'error');
+    return;
+  }
+  if (!isValidEmail(email)) {
+    toast('Введите корректный email', 'error');
+    return;
+  }
+  if (receiving === 'courier' && !address) {
+    toast('Введите адрес доставки', 'error');
+    return;
+  }
 
   setSubmitting(true);
 
   try {
+    const payload = buildOrderPayload({ receiving, name, phone, email, address, comment });
+    if (state.promocode) payload.promocode = state.promocode.code;
+
     const res = await apiFetch('/api/orders.php?action=create', {
       method: 'POST',
-      body: {
-        receiving,
-        payment,
-        name,
-        phone,
-        email,
-        address,
-        comment,
-        items: Cart.getCartItems(),
-      },
+      body: payload,
     });
 
     toast('Заказ успешно оформлен!', 'success', 3000);
 
-    // Очищаем корзину после успешного заказа
     await Cart.clearCart();
 
-    // Редирект в ЛК (или на страницу успеха)
-    const orderId = res?.orderId ? `?order=${encodeURIComponent(res.orderId)}` : '';
+    const orderId = res?.order?.id || '';
+    const suffix  = orderId ? `?order=${encodeURIComponent(orderId)}` : '';
+
     setTimeout(() => {
-      window.location.href = `/pages/account.html${orderId}`;
+      window.location.href = `/pages/account.html${suffix}`;
     }, 800);
   } catch (e) {
     console.warn('[checkout.submitOrder] failed:', e?.code || e?.message);
-    if (e.code === 'out_of_stock') {
-      toast('Некоторые товары закончились', 'error', 3000);
-    } else if (e.code === 'unauthorized') {
-      toast('Войдите в аккаунт для оформления заказа', 'error', 3000);
-    } else if (e.code === 'validation_error') {
-      toast('Проверьте правильность заполнения полей', 'error', 3000);
-    } else {
-      toast('Не удалось оформить заказ. Попробуйте позже.', 'error', 3000);
-    }
+
+    const messages = {
+      invalid_name:             'Проверьте имя',
+      invalid_phone:            'Проверьте телефон',
+      invalid_email:            'Проверьте email',
+      invalid_customer:         'Проверьте контактные данные',
+      invalid_delivery:         'Проверьте адрес доставки',
+      invalid_delivery_method:  'Выберите способ доставки',
+      empty_cart:               'Корзина пуста',
+      no_valid_items:           'Товары недоступны',
+      csrf_failed:              'Сессия устарела. Обновите страницу',
+      too_many_requests:        'Слишком много попыток. Попробуйте через минуту',
+      timeout:                  'Превышено время ожидания',
+      network_error:            'Нет соединения с сервером',
+    };
+
+    toast(messages[e.code] || 'Не удалось оформить заказ', 'error', 3000);
   } finally {
     setSubmitting(false);
   }
@@ -389,6 +505,7 @@ async function init() {
   }
 
   await Cart.refreshAfterAuthChange();
+  await Cart.ready();
 
   if (!Cart.getCartCount()) {
     window.location.replace('/pages/cart.html');
@@ -409,6 +526,25 @@ async function init() {
   prefillUser();
 
   Cart.onCartChange(async () => {
+    // Перепроверяем промокод при изменении корзины
+    if (state.promocode) {
+      const { cart } = await getTotals();
+      const subtotal = cart.reduce((s, it) => s + it.sum, 0);
+      const res = await validatePromocode(state.promocode.code, subtotal);
+      if (res.ok) {
+        state.promocode = {
+          code: res.code,
+          type: res.type,
+          value: res.value,
+          discount: res.discount,
+        };
+        renderPromoStatus({ ok: true, text: `Применён: −${Data.formatPrice(res.discount)}` });
+      } else {
+        state.promocode = null;
+        renderPromoStatus({ ok: false, text: promoError(res.error) });
+      }
+    }
+
     await renderAside();
     await renderOrderList();
   });

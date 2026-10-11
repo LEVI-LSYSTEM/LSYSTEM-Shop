@@ -5,12 +5,11 @@
 // ОГЛАВЛЕНИЕ
 //   1. СОСТОЯНИЕ И СОБЫТИЯ
 //   2. ПУБЛИЧНОЕ API — ЧТЕНИЕ
-//   3. ПУБЛИЧНОЕ API — ЖИЗНЕННЫЙ ЦИКЛ (refresh, ready)
+//   3. ПУБЛИЧНОЕ API — ЖИЗНЕННЫЙ ЦИКЛ
 //   4. ПУБЛИЧНОЕ API — ВХОД/ВЫХОД
-//   5. MERGE GUEST DATA
-//   6. ПОДПИСКА
-//   7. УСТАРЕВШЕЕ
-//   8. АВТОЗАПУСК
+//   5. ПОДПИСКА
+//   6. УСТАРЕВШЕЕ
+//   7. АВТОЗАПУСК
 // ============================================
 
 import { apiFetch, setCsrf } from './ui.js';
@@ -35,10 +34,6 @@ function emit() {
 // 2. ПУБЛИЧНОЕ API — ЧТЕНИЕ
 // ============================================
 
-/**
- * Текущий пользователь (синхронно из кеша).
- * @returns {{ id:number, email:string, name:string, isAdmin:boolean } | null}
- */
 export function getUser() {
   return _currentUser;
 }
@@ -51,9 +46,6 @@ export function getUserEmail() {
   return _currentUser?.email ?? null;
 }
 
-/**
- * Загружен ли пользователь хоть раз.
- */
 export function isLoaded() {
   return _loaded;
 }
@@ -62,19 +54,10 @@ export function isLoaded() {
 // 3. ПУБЛИЧНОЕ API — ЖИЗНЕННЫЙ ЦИКЛ
 // ============================================
 
-/**
- * Дождаться первой загрузки пользователя.
- * @returns {Promise<{id:number,email:string,name:string,isAdmin:boolean}|null>}
- */
 export function ready() {
   return _readyPromise;
 }
 
-/**
- * Загрузить текущего пользователя с сервера.
- * Повторные вызовы не дублируют запрос, пока первый не завершён.
- * @returns {Promise<{id:number,email:string,name:string,isAdmin:boolean}|null>}
- */
 export async function refresh() {
   if (_refreshPromise) return _refreshPromise;
 
@@ -106,11 +89,6 @@ export async function refresh() {
 // 4. ПУБЛИЧНОЕ API — ВХОД/ВЫХОД
 // ============================================
 
-/**
- * Запросить magic link.
- * @param {string} email
- * @returns {Promise<{ok:boolean, ttl?:number, error?:string}>}
- */
 export async function requestLogin(email) {
   const clean = String(email ?? '').trim().toLowerCase();
   if (!clean) return { ok: false, error: 'empty' };
@@ -132,9 +110,6 @@ export async function requestLogin(email) {
   }
 }
 
-/**
- * Выход. localStorage НЕ трогаем — товары гостя сохраняются.
- */
 export async function logout() {
   try {
     await apiFetch('/api/auth.php?action=logout', { method: 'POST' });
@@ -146,71 +121,9 @@ export async function logout() {
 }
 
 // ============================================
-// 5. MERGE GUEST DATA
+// 5. ПОДПИСКА
 // ============================================
 
-/**
- * Слить localStorage-корзину и избранное с серверными.
- * Вызывается после успешного входа (?welcome=1).
- * Гарантирует, что пользователь загружен перед merge.
- * @returns {Promise<boolean>} был ли реальный merge
- */
-export async function mergeGuestData() {
-  if (!_currentUser) {
-    console.warn('[auth.mergeGuestData] no user, refreshing first');
-    await refresh();
-  }
-  if (!_currentUser) {
-    console.warn('[auth.mergeGuestData] still no user — abort');
-    return false;
-  }
-
-  let cart = [];
-  let favs = [];
-
-  try {
-    const raw = localStorage.getItem('lsystem_cart');
-    if (raw) cart = JSON.parse(raw);
-    if (!Array.isArray(cart)) cart = [];
-  } catch (e) {
-    console.warn('[auth.mergeGuestData] cart parse failed:', e?.message);
-    cart = [];
-  }
-
-  try {
-    const raw = localStorage.getItem('lsystem_favorites');
-    if (raw) favs = JSON.parse(raw);
-    if (!Array.isArray(favs)) favs = [];
-  } catch (e) {
-    console.warn('[auth.mergeGuestData] favorites parse failed:', e?.message);
-    favs = [];
-  }
-
-  if (!cart.length && !favs.length) return false;
-
-  try {
-    await apiFetch('/api/auth.php?action=merge-guest', {
-      method: 'POST',
-      body: { cart, favorites: favs },
-    });
-    localStorage.removeItem('lsystem_cart');
-    localStorage.removeItem('lsystem_favorites');
-    return true;
-  } catch (e) {
-    console.warn('[auth.mergeGuestData] api failed:', e?.code || e?.message);
-    return false;
-  }
-}
-
-// ============================================
-// 6. ПОДПИСКА
-// ============================================
-
-/**
- * Подписка на изменения авторизации.
- * @param {(user: object|null) => void} cb
- * @returns {() => void} unsubscribe
- */
 export function onAuthChange(cb) {
   const handler = () => cb(_currentUser);
   window.addEventListener(EVENT_NAME, handler);
@@ -218,7 +131,7 @@ export function onAuthChange(cb) {
 }
 
 // ============================================
-// 7. УСТАРЕВШЕЕ
+// 6. УСТАРЕВШЕЕ
 // ============================================
 
 /** @deprecated Используйте refresh() */
@@ -227,11 +140,9 @@ export function load() {
 }
 
 // ============================================
-// 8. АВТОЗАПУСК
+// 7. АВТОЗАПУСК
 // ============================================
 
-// Загружаем пользователя один раз при импорте.
-// Никто не должен блокироваться на этом — use ready().
 refresh().catch((e) => {
   console.warn('[auth] initial refresh failed:', e?.message);
 });

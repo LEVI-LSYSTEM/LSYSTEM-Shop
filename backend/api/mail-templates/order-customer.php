@@ -1,6 +1,7 @@
 <?php
 // Письмо покупателю: подтверждение заказа
 // Переменные: $order, $siteName, $siteUrl
+
 $statusColors = [
     'Сборка'         => '#d4b48c',
     'В пути'         => '#66ccff',
@@ -12,11 +13,12 @@ $color = $statusColors[$order['status']] ?? '#d4b48c';
 
 $d = $order['delivery'];
 $methodLabel = match ($d['method'] ?? '') {
-    'ozon'   => 'Ozon',
-    'yandex' => 'Яндекс Доставка',
-    'post'   => 'Почта России',
-    'pickup' => 'Самовывоз',
-    default  => '—',
+    'courier' => 'Курьер',
+    'ozon'    => 'Ozon',
+    'yandex'  => 'Яндекс Доставка',
+    'post'    => 'Почта России',
+    'pickup'  => 'Самовывоз',
+    default   => '—',
 };
 ?>
 <!DOCTYPE html>

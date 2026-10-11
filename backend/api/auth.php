@@ -1,13 +1,18 @@
 <?php
 // ============================================
-// auth.php — Magic link авторизация LSYSTEM
+// auth.php — Авторизация LSYSTEM
 //
-// Endpoints:
+// Покупатели:
 //   POST /api/auth.php?action=request      { email }
-//   GET  /api/auth.php?action=verify&token=...   (редирект)
+//   GET  /api/auth.php?action=verify&token=...
 //   GET  /api/auth.php?action=me
 //   POST /api/auth.php?action=logout
-//   POST /api/auth.php?action=merge-guest  { cart, favorites }
+//   POST /api/auth.php?action=merge-guest
+//
+// Админ:
+//   POST /api/auth.php?action=admin-login   { email, password }
+//   POST /api/auth.php?action=admin-logout
+//   GET  /api/auth.php?action=admin-me
 // ============================================
 
 require_once __DIR__ . '/helpers.php';
@@ -17,16 +22,19 @@ require_once __DIR__ . '/mail.php';
 $action = $_GET['action'] ?? '';
 
 match ($action) {
-    'request'     => auth_request(),
-    'verify'      => auth_verify(),
-    'me'          => auth_me(),
-    'logout'      => auth_logout(),
-    'merge-guest' => auth_merge_guest(),
-    default       => json_error('unknown_action', 404),
+    'request'      => auth_request(),
+    'verify'       => auth_verify(),
+    'me'           => auth_me(),
+    'logout'       => auth_logout(),
+    'merge-guest'  => auth_merge_guest(),
+    'admin-login'  => auth_admin_login(),
+    'admin-logout' => auth_admin_logout(),
+    'admin-me'     => auth_admin_me(),
+    default        => json_error('unknown_action', 404),
 };
 
 // ============================================
-// POST ?action=request { email }
+// ПОКУПАТЕЛЬ: POST ?action=request
 // ============================================
 
 function auth_request(): void
@@ -97,7 +105,7 @@ function auth_request(): void
 }
 
 // ============================================
-// GET ?action=verify&token=...
+// ПОКУПАТЕЛЬ: GET ?action=verify
 // ============================================
 
 function auth_verify(): void
@@ -110,7 +118,6 @@ function auth_verify(): void
     }
 
     $pdo = db();
-
     $stmt = $pdo->prepare('SELECT * FROM login_tokens WHERE token = ?');
     $stmt->execute([$token]);
     $row = $stmt->fetch();
@@ -119,12 +126,10 @@ function auth_verify(): void
         auth_verify_fail('Ссылка не найдена или уже использована');
         return;
     }
-
     if ($row['used_at'] !== null) {
         auth_verify_fail('Ссылка уже была использована');
         return;
     }
-
     if ($row['expires_at'] < now_sql()) {
         auth_verify_fail('Ссылка истекла. Запросите новую');
         return;
@@ -186,7 +191,7 @@ function auth_verify_fail(string $message): void
 }
 
 // ============================================
-// GET ?action=me
+// ПОКУПАТЕЛЬ: GET ?action=me
 // ============================================
 
 function auth_me(): void
@@ -212,12 +217,13 @@ function auth_me(): void
 }
 
 // ============================================
-// POST ?action=logout
+// ПОКУПАТЕЛЬ: POST ?action=logout
 // ============================================
 
 function auth_logout(): void
 {
     require_method('POST');
+    require_csrf();
 
     $cookieName = config('auth')['cookie_name'];
     $token      = $_COOKIE[$cookieName] ?? '';
@@ -239,8 +245,7 @@ function auth_logout(): void
 }
 
 // ============================================
-// POST ?action=merge-guest { cart, favorites }
-// Вызывается фронтом после редиректа с welcome=1
+// ПОКУПАТЕЛЬ: POST ?action=merge-guest
 // ============================================
 
 function auth_merge_guest(): void
@@ -270,7 +275,118 @@ function auth_merge_guest(): void
 }
 
 // ============================================
-// ХЕЛПЕР: установка cookie сессии
+// АДМИН: POST ?action=admin-login
+// ============================================
+
+function auth_admin_login(): void
+{
+    require_method('POST');
+
+    $body     = read_json_body();
+    $email    = normalize_email(input_string($body, 'email'));
+    $password = (string)($body['password'] ?? '');
+
+    if ($email === '' || $password === '') {
+        json_error('missing_credentials', 400);
+    }
+
+    $ip = client_ip();
+    if (!rate_limit_check('admin_login_ip', $ip, 10, 15)) {
+        json_error('too_many_requests', 429);
+    }
+
+    $cfg = config('admin');
+    $okEmail    = is_admin_email($email);
+    $okPassword = password_verify($password, $cfg['password_hash']);
+
+    if (!$okEmail || !$okPassword) {
+        log_warning("auth/admin-login: неуспешная попытка email={$email} ip={$ip}");
+        json_error('invalid_credentials', 401);
+    }
+
+    $pdo = db();
+    $pdo->prepare('DELETE FROM admin_sessions WHERE email = ?')->execute([$email]);
+
+    $token = random_token(32);
+    $days  = (int)$cfg['session_days'];
+
+    $pdo->prepare(
+        'INSERT INTO admin_sessions (token, email, created_at, expires_at, ip, user_agent)
+         VALUES (?, ?, ?, ?, ?, ?)'
+    )->execute([
+        $token,
+        $email,
+        now_sql(),
+        sql_plus_days($days),
+        $ip,
+        mb_substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 500),
+    ]);
+
+    set_admin_cookie($token, $days);
+
+    log_info("auth/admin-login: успех email={$email}");
+
+    $csrf = csrf_token();
+
+    json_ok([
+        'admin' => [
+            'email' => $email,
+            'csrf'  => $csrf,
+        ],
+        'csrf' => $csrf,
+    ]);
+}
+
+// ============================================
+// АДМИН: POST ?action=admin-logout
+// ============================================
+
+function auth_admin_logout(): void
+{
+    require_method('POST');
+
+    $cookieName = admin_cookie_name();
+    $token      = $_COOKIE[$cookieName] ?? '';
+
+    if ($token !== '') {
+        $pdo = db();
+        $pdo->prepare('DELETE FROM admin_sessions WHERE token = ?')->execute([$token]);
+    }
+
+    setcookie($cookieName, '', [
+        'expires'  => time() - 3600,
+        'path'     => '/',
+        'httponly' => true,
+        'samesite' => config('auth')['cookie_samesite'],
+        'secure'   => (bool)config('auth')['cookie_secure'],
+    ]);
+
+    json_ok(['message' => 'Выход выполнен']);
+}
+
+// ============================================
+// АДМИН: GET ?action=admin-me
+// ============================================
+
+function auth_admin_me(): void
+{
+    $admin = current_admin();
+
+    if (!$admin) {
+        json_ok(['admin' => null, 'csrf' => csrf_token()]);
+        return;
+    }
+
+    json_ok([
+        'admin' => [
+            'email' => $admin['email'],
+        ],
+        'csrf' => csrf_token(),
+    ]);
+}
+
+// ============================================
+// ХЕЛПЕР: cookie сессии покупателя
 // ============================================
 
 function set_session_cookie(string $token, int $ttlDays): void

@@ -16,7 +16,7 @@
 //  11. РЕКВИЗИТЫ
 //  12. ЗВОНОК
 //  13. АВТОРИЗАЦИЯ (форма magic link)
-//  14. ГЛОБАЛЬНЫЕ ОБРАБОТЧИКИ (data-action)
+//  14. ГЛОБАЛЬНЫЕ ОБРАБОТЧИКИ
 //  15. КОПИРОВАНИЕ EMAIL
 //  16. ПОДПИСКИ НА СОСТОЯНИЕ
 //  17. HANDLE ?welcome=1 / ?auth_error
@@ -129,10 +129,6 @@ function updateAuthUI() {
 // 7. ТЕМА UI
 // ============================================
 
-/**
- * Обновляет иконку на всех элементах [data-theme-icon].
- * Иконка = СЛЕДУЮЩАЯ тема (на что переключимся по клику).
- */
 function updateThemeButton() {
   const theme = document.documentElement.dataset.theme || 'dark';
   const nextIcon = theme === 'dark' ? 'sun' : 'moon';
@@ -151,7 +147,6 @@ function renderFooterPartners() {
 
   const partners = Data.getPartners();
 
-  // Если партнёров мало — оставляем CTA-плейсхолдер
   if (partners.length < 3) {
     container.innerHTML = `<span class="footer__partner">Вы можете стать одним из них!</span>`;
     return;
@@ -423,8 +418,6 @@ function bindDataActions() {
       case 'logout':
         e.preventDefault();
         await Auth.logout();
-        await Cart.refreshAfterAuthChange();
-        await Fav.refreshAfterAuthChange();
         toast('Вы вышли из аккаунта', 'info');
         break;
 
@@ -465,7 +458,7 @@ function bindCopyEmail() {
     el.addEventListener('click', (e) => {
       e.preventDefault();
       const email = el.dataset.copyEmail
-        || (el.textContent || '').trim().split(/\s+/)[0]; // на всякий случай
+        || (el.textContent || '').trim().split(/\s+/)[0];
       copyText(email,
         () => toast(`Email скопирован: ${email}`, 'success', 2000),
         () => toast('Не удалось скопировать', 'error'));
@@ -491,10 +484,8 @@ function bindStateListeners() {
     document.dispatchEvent(new CustomEvent('lsystem:favorites-changed-ui'));
   });
 
-  Auth.onAuthChange(async () => {
+  Auth.onAuthChange(() => {
     updateAuthUI();
-    await Cart.refreshAfterAuthChange();
-    await Fav.refreshAfterAuthChange();
   });
 }
 
@@ -506,18 +497,9 @@ async function handleWelcomeParam() {
   const params = new URLSearchParams(window.location.search);
 
   if (params.get('welcome') === '1') {
-    // Убеждаемся, что пользователь загружен
-    await Auth.refresh();
-    // Сливаем гостевые данные
-    const merged = await Auth.mergeGuestData();
-    // Пересинхронизация после merge
-    await Cart.refreshAfterAuthChange();
-    await Fav.refreshAfterAuthChange();
-    updateCartBadge();
-    updateFavBadge();
-    updateAuthUI();
-
-    if (merged) toast('Добро пожаловать!', 'success', 3000);
+    // Просто показываем welcome — merge и sync сделает сам cart.ready()
+    await Cart.ready();
+    toast('Добро пожаловать!', 'success', 3000);
 
     const url = new URL(window.location.href);
     url.searchParams.delete('welcome');
@@ -538,20 +520,23 @@ async function handleWelcomeParam() {
 // ============================================
 
 async function init() {
-  // 1. Тема — до всего остального (anti-FOUC уже отработал inline-скриптом)
   Theme.initTheme();
 
-  // 2. Ждём готовности auth (устраняет race)
-  try { await Auth.ready(); } catch (e) { /* ready никогда не reject */ }
+  // Ждём готовности auth
+  try { await Auth.ready(); } catch (e) {}
 
-  // 3. Данные
+  // Ждём готовности cart (внутри произойдёт merge, если нужно)
+  try { await Cart.ready(); } catch (e) {}
+  try { await Fav.ready(); } catch (e) {}
+
+  // Данные каталога
   try {
     await Data.load();
   } catch (e) {
     console.error('[components.init] Data.load failed:', e?.message);
   }
 
-  // 4. Инжект HTML-фрагментов
+  // Инжект HTML-фрагментов
   await Promise.all([
     injectInto('header-placeholder', 'header'),
     injectInto('modals-placeholder', 'modals'),
@@ -560,40 +545,28 @@ async function init() {
 
   hydrateIcons();
 
-  // 5. Модалки
   ['callModal', 'buyModal', 'requisitesModal', 'authModal', 'favoritesModal', 'checkoutModal']
     .forEach(bindModal);
 
-  // 6. Данные в компонентах
   renderFooterPartners();
   renderBuyPartners();
 
-  // 7. Обработчики
   bindDataActions();
   bindCopyEmail();
   bindAuthForm();
   bindCallHandlers();
   bindRequisitesHandlers();
 
-  // 8. Подписки
   bindStateListeners();
 
-  // 9. Первичный UI
   updateAuthUI();
   updateThemeButton();
 
-  // 10. Синхронизация Cart/Fav с сервером
-  await Cart.refreshAfterAuthChange();
-  await Fav.refreshAfterAuthChange();
-
-  // 11. Обработка ?welcome / ?auth_error — ПОСЛЕ sync, чтобы merge не затирался
   await handleWelcomeParam();
 
-  // 12. Финальные бейджи
   updateCartBadge();
   updateFavBadge();
 
-  // 13. Сигнал страницам
   document.dispatchEvent(new CustomEvent('lsystem:components-ready'));
 }
 

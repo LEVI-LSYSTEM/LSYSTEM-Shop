@@ -1,314 +1,441 @@
 {
-  "categories": [
-    { "id": "acoustics",   "name": "Акустика",    "iconKey": "speaker",   "order": 1 },
-    { "id": "subwoofers",  "name": "Сабвуферы",   "iconKey": "subwoofer", "order": 2 },
-    { "id": "amplifiers",  "name": "Усилители",   "iconKey": "processor", "order": 3 },
-    { "id": "accessories", "name": "Аксессуары",  "iconKey": "cable",     "order": 4 }
-  ],
-
-  "subcategories": [
-    { "id": "portable",  "categoryId": "acoustics",  "name": "Портативная", "order": 1 },
-    { "id": "studio",    "categoryId": "acoustics",  "name": "Студийная",   "order": 2 },
-    { "id": "home",      "categoryId": "subwoofers", "name": "Домашние",    "order": 1 },
-    { "id": "car",       "categoryId": "subwoofers", "name": "Автомобильные", "order": 2 },
-    { "id": "amps",      "categoryId": "amplifiers", "name": "Усилители",   "order": 1 },
-    { "id": "stands",    "categoryId": "accessories","name": "Стойки",      "order": 1 },
-    { "id": "cables",    "categoryId": "accessories","name": "Кабели",      "order": 2 }
-  ],
-
-  "products": [
-    {
-      "id": "lsystem-x1",
-      "title": "Акустика LSYSTEM X1",
-      "description": "Флагманская портативная акустика",
-      "fullDescription": "Флагманская портативная акустика LSYSTEM X1 с поддержкой Hi-Res Audio, встроенным ЦАП и защитой IPX6. Идеальна для сцены, дома и улицы.",
-      "categoryId": "acoustics",
-      "subcategoryId": "portable",
-      "price": 49900,
-      "oldPrice": 59900,
-      "weight": 4500,
-      "image": "lsystem-x1.jpg",
-      "brand": "LSYSTEM",
-      "model": "X1",
-      "isNew": true,
-      "inStock": true,
-      "rating": 4.9,
-      "reviewsCount": 42,
-      "specs": {
-        "Мощность": "120 Вт",
-        "Диапазон": "40 Гц – 20 кГц",
-        "Питание": "Аккумулятор 12 ч",
-        "Защита": "IPX6"
-      },
-      "features": [
-        "Поддержка Hi-Res Audio",
-        "Встроенный ЦАП 24 бит / 192 кГц",
-        "Быстрая зарядка USB-C",
-        "Bluetooth 5.3 и AUX"
-      ]
-    },
-    {
-      "id": "lsystem-bass",
-      "title": "Сабвуфер LSYSTEM BASS",
-      "description": "Мощный домашний сабвуфер",
-      "fullDescription": "Сабвуфер LSYSTEM BASS — глубокий, точный низ для домашнего кинотеатра и студии. Корпус из МДФ, фазоинвертор, регулировка среза.",
-      "categoryId": "subwoofers",
-      "subcategoryId": "home",
-      "price": 32500,
-      "oldPrice": null,
-      "weight": 12000,
-      "image": "lsystem-bass.jpg",
-      "brand": "LSYSTEM",
-      "model": "BASS",
-      "isNew": false,
-      "inStock": true,
-      "rating": 4.7,
-      "reviewsCount": 18,
-      "specs": {
-        "Мощность": "300 Вт",
-        "Диапазон": "25 Гц – 200 Гц",
-        "Диаметр": "12\"",
-        "Корпус": "МДФ, 18 мм"
-      },
-      "features": [
-        "Фазоинвертор",
-        "Регулировка среза 40–200 Гц",
-        "Вход LFE и стерео"
-      ]
-    },
-    {
-      "id": "lsystem-amp",
-      "title": "Усилитель LSYSTEM AMP",
-      "description": "Стереоусилитель класса D",
-      "fullDescription": "Усилитель LSYSTEM AMP класса D с низким уровнем шума и высокой эффективностью. Подходит для домашних и студийных систем.",
-      "categoryId": "amplifiers",
-      "subcategoryId": "amps",
-      "price": 21200,
-      "oldPrice": 24900,
-      "weight": 3200,
-      "image": "lsystem-amp.jpg",
-      "brand": "LSYSTEM",
-      "model": "AMP",
-      "isNew": false,
-      "inStock": true,
-      "rating": 4.8,
-      "reviewsCount": 25,
-      "specs": {
-        "Мощность": "2 × 100 Вт",
-        "Класс": "D",
-        "Входы": "RCA, XLR, Optical",
-        "Питание": "220 В"
-      },
-      "features": [
-        "Низкий уровень шума",
-        "Защита от перегрузки",
-        "Компактный корпус"
-      ]
-    },
-    {
-      "id": "lsystem-studio",
-      "title": "Студийный монитор LSYSTEM STUDIO",
-      "description": "Ближнепольный монитор",
-      "fullDescription": "Студийный монитор LSYSTEM STUDIO с ровной АЧХ и широкой зоной прослушивания. Для сведения, мастеринга и продакшена.",
-      "categoryId": "acoustics",
-      "subcategoryId": "studio",
-      "price": 38000,
-      "oldPrice": null,
-      "weight": 6800,
-      "image": "lsystem-studio.jpg",
-      "brand": "LSYSTEM",
-      "model": "STUDIO",
-      "isNew": true,
-      "inStock": true,
-      "rating": 4.6,
-      "reviewsCount": 12,
-      "specs": {
-        "Мощность": "80 Вт",
-        "Диапазон": "50 Гц – 22 кГц",
-        "Входы": "XLR, TRS"
-      },
-      "features": [
-        "Ровная АЧХ",
-        "Магнитная защита",
-        "Регулировка ВЧ/НЧ"
-      ]
-    },
-    {
-      "id": "lsystem-car",
-      "title": "Автосабвуфер LSYSTEM CAR",
-      "description": "Компактный автосабвуфер",
-      "fullDescription": "Автосабвуфер LSYSTEM CAR с корпусом-стелс. Устанавливается под сиденье, не занимает места в багажнике.",
-      "categoryId": "subwoofers",
-      "subcategoryId": "car",
-      "price": 15900,
-      "oldPrice": 18900,
-      "weight": 5200,
-      "image": "lsystem-car.jpg",
-      "brand": "LSYSTEM",
-      "model": "CAR",
-      "isNew": false,
-      "inStock": true,
-      "rating": 4.5,
-      "reviewsCount": 30,
-      "specs": {
-        "Мощность": "150 Вт",
-        "Диаметр": "8\"",
-        "Корпус": "Стелс"
-      },
-      "features": [
-        "Установка под сиденье",
-        "Встроенный усилитель",
-        "Проводной пульт"
-      ]
-    },
-    {
-      "id": "lsystem-stand",
-      "title": "Стойка LSYSTEM STAND",
-      "description": "Напольная стойка для акустики",
-      "fullDescription": "Напольная стойка LSYSTEM STAND из стали с регулируемой высотой. Подходит для большинства мониторов и колонок.",
-      "categoryId": "accessories",
-      "subcategoryId": "stands",
-      "price": 6400,
-      "oldPrice": null,
-      "weight": 2800,
-      "image": "lsystem-stand.jpg",
-      "brand": "LSYSTEM",
-      "model": "STAND",
-      "isNew": false,
-      "inStock": true,
-      "rating": 4.4,
-      "reviewsCount": 8,
-      "specs": {
-        "Материал": "Сталь",
-        "Высота": "60–110 см",
-        "Нагрузка": "до 20 кг"
-      },
-      "features": [
-        "Регулировка высоты",
-        "Съёмная площадка",
-        "Войлочные прокладки"
-      ]
-    }
-  ],
-
-  "partners": [
-    { "id": "ozon",       "name": "Ozon",         "url": "https://ozon.ru",       "iconKey": "partnerOzon" },
-    { "id": "wildberries","name": "Wildberries",  "url": "https://wildberries.ru","iconKey": "partnerWildberries" },
-    { "id": "yandex",     "name": "Яндекс Маркет","url": "https://market.yandex.ru","iconKey": "partnerYandex" },
-    { "id": "dns",        "name": "DNS",          "url": "https://dns-shop.ru",   "iconKey": "partnerDns" }
-  ],
-
-  "faq": [
-    {
-      "topic": "delivery",
-      "title": "Доставка",
-      "content": "Мы доставляем заказы по всей России. Сроки и стоимость зависят от региона и способа доставки.",
-      "details": [
-        { "label": "Курьер",     "value": "1–3 дня" },
-        { "label": "Самовывоз",  "value": "в день заказа" },
-        { "label": "Почта",      "value": "3–7 дней" }
-      ]
-    },
-    {
-      "topic": "payment",
-      "title": "Оплата",
-      "content": "Оплатить заказ можно картой онлайн, через Ozon или постоплатой при получении (для заказов до 5000 ₽).",
-      "details": [
-        { "label": "Ozon Карта",   "value": "онлайн" },
-        { "label": "Обычная карта","value": "онлайн" },
-        { "label": "Постоплата",   "value": "до 5000 ₽" }
-      ]
-    },
-    {
-      "topic": "warranty",
-      "title": "Гарантия",
-      "content": "На всё оборудование LSYSTEM действует гарантия 3 года с момента покупки.",
-      "details": [
-        { "label": "Срок",       "value": "3 года" },
-        { "label": "Обслуживание","value": "бесплатно" }
-      ]
-    },
-    {
-      "topic": "return",
-      "title": "Возврат",
-      "content": "Вернуть товар можно в течение 14 дней с момента получения, если он не был в использовании.",
-      "details": [
-        { "label": "Срок",   "value": "14 дней" },
-        { "label": "Условие","value": "без следов использования" }
-      ]
-    }
-  ],
-
-  "social": [
-    {
-      "type": "video",
-      "isActive": true,
-      "title": "Обзор LSYSTEM X1",
-      "author": "Аудио-блог",
-      "platform": "YouTube",
-      "videoUrl": "https://youtube.com/watch?v=example1",
-      "imageUrl": null,
-      "order": 1
-    },
-    {
-      "type": "video",
-      "isActive": true,
-      "title": "LSYSTEM на сцене",
-      "author": "Live Sound",
-      "platform": "YouTube",
-      "videoUrl": "https://youtube.com/watch?v=example2",
-      "imageUrl": null,
-      "order": 2
-    },
-    {
-      "type": "installation",
-      "isActive": true,
-      "title": "Домашний кинотеатр",
-      "description": "Установка LSYSTEM BASS + X1",
-      "imageUrl": null,
-      "order": 1
-    },
-    {
-      "type": "installation",
-      "isActive": true,
-      "title": "Студия звукозаписи",
-      "description": "Мониторы LSYSTEM STUDIO",
-      "imageUrl": null,
-      "order": 2
-    },
-    {
-      "type": "review",
-      "isActive": true,
-      "count": 128,
-      "avgRating": 4.8,
-      "order": 1
-    },
-    {
-      "type": "customer-review",
-      "isActive": true,
-      "rating": 5,
-      "author": "Алексей М.",
-      "product": "Акустика LSYSTEM X1",
-      "text": "Звук чистый, бас плотный. Для дома — идеально.",
-      "order": 1
-    },
-    {
-      "type": "customer-review",
-      "isActive": true,
-      "rating": 4,
-      "author": "Мария К.",
-      "product": "Усилитель LSYSTEM AMP",
-      "text": "Компактный, тихий, справляется с мониторами на ура.",
-      "order": 2
-    },
-    {
-      "type": "customer-review",
-      "isActive": true,
-      "rating": 5,
-      "author": "Игорь В.",
-      "product": "Сабвуфер LSYSTEM BASS",
-      "text": "Низ глубокий, не гудит. Доволен покупкой.",
-      "order": 3
-    }
-  ]
+    "categories": [
+        {
+            "id": "acoustics",
+            "name": "Акустика",
+            "iconKey": "speaker",
+            "order": 1
+        },
+        {
+            "id": "subwoofers",
+            "name": "Сабвуферы",
+            "iconKey": "subwoofer",
+            "order": 2
+        },
+        {
+            "id": "amplifiers",
+            "name": "Усилители",
+            "iconKey": "processor",
+            "order": 3
+        },
+        {
+            "id": "accessories",
+            "name": "Аксессуары",
+            "iconKey": "cable",
+            "order": 4
+        }
+    ],
+    "subcategories": [
+        {
+            "id": "portable",
+            "categoryId": "acoustics",
+            "name": "Портативная",
+            "order": 1
+        },
+        {
+            "id": "studio",
+            "categoryId": "acoustics",
+            "name": "Студийная",
+            "order": 2
+        },
+        {
+            "id": "home",
+            "categoryId": "subwoofers",
+            "name": "Домашние",
+            "order": 1
+        },
+        {
+            "id": "car",
+            "categoryId": "subwoofers",
+            "name": "Автомобильные",
+            "order": 2
+        },
+        {
+            "id": "amps",
+            "categoryId": "amplifiers",
+            "name": "Усилители",
+            "order": 1
+        },
+        {
+            "id": "stands",
+            "categoryId": "accessories",
+            "name": "Стойки",
+            "order": 1
+        },
+        {
+            "id": "cables",
+            "categoryId": "accessories",
+            "name": "Кабели",
+            "order": 2
+        }
+    ],
+    "products": [
+        {
+            "id": "lsystem-x1",
+            "title": "Акустика LSYSTEM X1",
+            "description": "Флагманская портативная акустика",
+            "fullDescription": "Флагманская портативная акустика LSYSTEM X1 с поддержкой Hi-Res Audio, встроенным ЦАП и защитой IPX6. Идеальна для сцены, дома и улицы.",
+            "categoryId": "acoustics",
+            "subcategoryId": "portable",
+            "price": 49900,
+            "oldPrice": 59900,
+            "weight": 4500,
+            "image": "lsystem-x1.jpg",
+            "brand": "LSYSTEM",
+            "model": "X1",
+            "isNew": true,
+            "inStock": true,
+            "rating": 4.9,
+            "reviewsCount": 42,
+            "specs": {
+                "Мощность": "120 Вт",
+                "Диапазон": "40 Гц – 20 кГц",
+                "Питание": "Аккумулятор 12 ч",
+                "Защита": "IPX6"
+            },
+            "features": [
+                "Поддержка Hi-Res Audio",
+                "Встроенный ЦАП 24 бит / 192 кГц",
+                "Быстрая зарядка USB-C",
+                "Bluetooth 5.3 и AUX"
+            ]
+        },
+        {
+            "id": "lsystem-bass",
+            "title": "Сабвуфер LSYSTEM BASS",
+            "description": "Мощный домашний сабвуфер",
+            "fullDescription": "Сабвуфер LSYSTEM BASS — глубокий, точный низ для домашнего кинотеатра и студии. Корпус из МДФ, фазоинвертор, регулировка среза.",
+            "categoryId": "subwoofers",
+            "subcategoryId": "home",
+            "price": 32500,
+            "oldPrice": null,
+            "weight": 12000,
+            "image": "lsystem-bass.jpg",
+            "brand": "LSYSTEM",
+            "model": "BASS",
+            "isNew": false,
+            "inStock": true,
+            "rating": 4.7,
+            "reviewsCount": 18,
+            "specs": {
+                "Мощность": "300 Вт",
+                "Диапазон": "25 Гц – 200 Гц",
+                "Диаметр": "12\"",
+                "Корпус": "МДФ, 18 мм"
+            },
+            "features": [
+                "Фазоинвертор",
+                "Регулировка среза 40–200 Гц",
+                "Вход LFE и стерео"
+            ]
+        },
+        {
+            "id": "lsystem-amp",
+            "title": "Усилитель LSYSTEM AMP",
+            "description": "Стереоусилитель класса D",
+            "fullDescription": "Усилитель LSYSTEM AMP класса D с низким уровнем шума и высокой эффективностью. Подходит для домашних и студийных систем.",
+            "categoryId": "amplifiers",
+            "subcategoryId": "amps",
+            "price": 21200,
+            "oldPrice": 24900,
+            "weight": 3200,
+            "image": "lsystem-amp.jpg",
+            "brand": "LSYSTEM",
+            "model": "AMP",
+            "isNew": false,
+            "inStock": true,
+            "rating": 4.8,
+            "reviewsCount": 25,
+            "specs": {
+                "Мощность": "2 × 100 Вт",
+                "Класс": "D",
+                "Входы": "RCA, XLR, Optical",
+                "Питание": "220 В"
+            },
+            "features": [
+                "Низкий уровень шума",
+                "Защита от перегрузки",
+                "Компактный корпус"
+            ]
+        },
+        {
+            "id": "lsystem-studio",
+            "title": "Студийный монитор LSYSTEM STUDIO",
+            "description": "Ближнепольный монитор",
+            "fullDescription": "Студийный монитор LSYSTEM STUDIO с ровной АЧХ и широкой зоной прослушивания. Для сведения, мастеринга и продакшена.",
+            "categoryId": "acoustics",
+            "subcategoryId": "studio",
+            "price": 38000,
+            "oldPrice": null,
+            "weight": 6800,
+            "image": "lsystem-studio.jpg",
+            "brand": "LSYSTEM",
+            "model": "STUDIO",
+            "isNew": true,
+            "inStock": true,
+            "rating": 4.6,
+            "reviewsCount": 12,
+            "specs": {
+                "Мощность": "80 Вт",
+                "Диапазон": "50 Гц – 22 кГц",
+                "Входы": "XLR, TRS"
+            },
+            "features": [
+                "Ровная АЧХ",
+                "Магнитная защита",
+                "Регулировка ВЧ/НЧ"
+            ]
+        },
+        {
+            "id": "lsystem-car",
+            "title": "Автосабвуфер LSYSTEM CAR",
+            "description": "Компактный автосабвуфер",
+            "fullDescription": "Автосабвуфер LSYSTEM CAR с корпусом-стелс. Устанавливается под сиденье, не занимает места в багажнике.",
+            "categoryId": "subwoofers",
+            "subcategoryId": "car",
+            "price": 15900,
+            "oldPrice": 18900,
+            "weight": 5200,
+            "image": "lsystem-car.jpg",
+            "brand": "LSYSTEM",
+            "model": "CAR",
+            "isNew": false,
+            "inStock": true,
+            "rating": 4.5,
+            "reviewsCount": 30,
+            "specs": {
+                "Мощность": "150 Вт",
+                "Диаметр": "8\"",
+                "Корпус": "Стелс"
+            },
+            "features": [
+                "Установка под сиденье",
+                "Встроенный усилитель",
+                "Проводной пульт"
+            ]
+        },
+        {
+            "id": "lsystem-stand",
+            "title": "Стойка LSYSTEM STAND",
+            "description": "Напольная стойка для акустики",
+            "fullDescription": "Напольная стойка LSYSTEM STAND из стали с регулируемой высотой. Подходит для большинства мониторов и колонок.",
+            "categoryId": "accessories",
+            "subcategoryId": "stands",
+            "price": 6400,
+            "oldPrice": null,
+            "weight": 2800,
+            "image": "lsystem-stand.jpg",
+            "brand": "LSYSTEM",
+            "model": "STAND",
+            "isNew": false,
+            "inStock": true,
+            "rating": 4.4,
+            "reviewsCount": 8,
+            "specs": {
+                "Материал": "Сталь",
+                "Высота": "60–110 см",
+                "Нагрузка": "до 20 кг"
+            },
+            "features": [
+                "Регулировка высоты",
+                "Съёмная площадка",
+                "Войлочные прокладки"
+            ]
+        }
+    ],
+    "partners": [
+        {
+            "id": "ozon",
+            "name": "Ozon",
+            "url": "https://ozon.ru",
+            "iconKey": "partnerOzon"
+        },
+        {
+            "id": "wildberries",
+            "name": "Wildberries",
+            "url": "https://wildberries.ru",
+            "iconKey": "partnerWildberries"
+        },
+        {
+            "id": "yandex",
+            "name": "Яндекс Маркет",
+            "url": "https://market.yandex.ru",
+            "iconKey": "partnerYandex"
+        },
+        {
+            "id": "dns",
+            "name": "DNS",
+            "url": "https://dns-shop.ru",
+            "iconKey": "partnerDns"
+        }
+    ],
+    "faq": [
+        {
+            "topic": "delivery",
+            "title": "Доставка",
+            "content": "Мы доставляем заказы по всей России. Сроки и стоимость зависят от региона и способа доставки.",
+            "details": [
+                {
+                    "label": "Курьер",
+                    "value": "1–3 дня"
+                },
+                {
+                    "label": "Самовывоз",
+                    "value": "в день заказа"
+                },
+                {
+                    "label": "Почта",
+                    "value": "3–7 дней"
+                }
+            ],
+            "id": "faq_20261011132648_b4d8cf"
+        },
+        {
+            "topic": "payment",
+            "title": "Оплата",
+            "content": "Оплатить заказ можно картой онлайн, через Ozon или постоплатой при получении (для заказов до 5000 ₽).",
+            "details": [
+                {
+                    "label": "Ozon Карта",
+                    "value": "онлайн"
+                },
+                {
+                    "label": "Обычная карта",
+                    "value": "онлайн"
+                },
+                {
+                    "label": "Постоплата",
+                    "value": "до 5000 ₽"
+                }
+            ],
+            "id": "faq_20261011132648_b84409"
+        },
+        {
+            "topic": "warranty",
+            "title": "Гарантия",
+            "content": "На всё оборудование LSYSTEM действует гарантия 3 года с момента покупки.",
+            "details": [
+                {
+                    "label": "Срок",
+                    "value": "3 года"
+                },
+                {
+                    "label": "Обслуживание",
+                    "value": "бесплатно"
+                }
+            ],
+            "id": "faq_20261011132648_015784"
+        },
+        {
+            "topic": "return",
+            "title": "Возврат",
+            "content": "Вернуть товар можно в течение 14 дней с момента получения, если он не был в использовании.",
+            "details": [
+                {
+                    "label": "Срок",
+                    "value": "14 дней"
+                },
+                {
+                    "label": "Условие",
+                    "value": "без следов использования"
+                }
+            ],
+            "id": "faq_20261011132648_cea0dc"
+        }
+    ],
+    "social": [
+        {
+            "type": "video",
+            "isActive": true,
+            "order": 1,
+            "title": "Обзор LSYSTEM X1",
+            "author": "Аудио-блог",
+            "platform": "YouTube",
+            "videoUrl": "https://youtube.com/watch?v=example1",
+            "count": 0,
+            "avgRating": 0,
+            "rating": 0,
+            "id": "sp_20261011132648_d96797"
+        },
+        {
+            "type": "video",
+            "isActive": true,
+            "order": 5,
+            "title": "LSYSTEM на сцене",
+            "author": "Live Sound",
+            "platform": "YouTube",
+            "videoUrl": "https://youtube.com/watch?v=example2",
+            "count": 0,
+            "avgRating": 0,
+            "rating": 0,
+            "id": "sp_20261011132648_c973e4"
+        },
+        {
+            "type": "installation",
+            "isActive": true,
+            "order": 2,
+            "title": "Домашний кинотеатр",
+            "description": "Установка LSYSTEM BASS + X1",
+            "count": 0,
+            "avgRating": 0,
+            "rating": 0,
+            "id": "sp_20261011132648_e654f5"
+        },
+        {
+            "type": "installation",
+            "isActive": true,
+            "order": 6,
+            "title": "Студия звукозаписи",
+            "description": "Мониторы LSYSTEM STUDIO",
+            "count": 0,
+            "avgRating": 0,
+            "rating": 0,
+            "id": "sp_20261011132648_529684"
+        },
+        {
+            "type": "review",
+            "isActive": true,
+            "order": 4,
+            "count": 128,
+            "avgRating": 4.8,
+            "rating": 0,
+            "id": "sp_20261011132648_8ee8d2"
+        },
+        {
+            "type": "customer-review",
+            "isActive": true,
+            "order": 3,
+            "author": "Алексей М.",
+            "count": 0,
+            "avgRating": 0,
+            "rating": 5,
+            "product": "Акустика LSYSTEM X1",
+            "text": "Звук чистый, бас плотный. Для дома — идеально.",
+            "id": "sp_20261011132648_27e822"
+        },
+        {
+            "type": "customer-review",
+            "isActive": true,
+            "order": 7,
+            "author": "Мария К.",
+            "count": 0,
+            "avgRating": 0,
+            "rating": 4,
+            "product": "Усилитель LSYSTEM AMP",
+            "text": "Компактный, тихий, справляется с мониторами на ура.",
+            "id": "sp_20261011132648_1037a4"
+        },
+        {
+            "type": "customer-review",
+            "isActive": true,
+            "order": 8,
+            "author": "Игорь В.",
+            "count": 0,
+            "avgRating": 0,
+            "rating": 5,
+            "product": "Сабвуфер LSYSTEM BASS",
+            "text": "Низ глубокий, не гудит. Доволен покупкой.",
+            "id": "sp_20261011132648_d99d5b"
+        }
+    ]
 }
