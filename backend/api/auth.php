@@ -257,19 +257,16 @@ function auth_merge_guest(): void
     $body = read_json_body();
 
     $cart = $body['cart'] ?? [];
-    $favs = $body['favorites'] ?? [];
 
     if (!is_array($cart)) $cart = [];
-    if (!is_array($favs)) $favs = [];
 
-    merge_guest_cart_and_favorites((int)$user['id'], $cart, $favs);
+    merge_guest_cart((int)$user['id'], $cart);
 
-    log_info("auth/merge-guest: user_id={$user['id']} cart=" . count($cart) . " favs=" . count($favs));
+    log_info("auth/merge-guest: user_id={$user['id']} cart=" . count($cart));
 
     json_ok([
         'merged' => [
-            'cart'      => count($cart),
-            'favorites' => count($favs),
+            'cart' => count($cart),
         ],
     ]);
 }

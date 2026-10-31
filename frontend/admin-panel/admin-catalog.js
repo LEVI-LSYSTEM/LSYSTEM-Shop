@@ -1,5 +1,5 @@
 // ============================================
-// admin-catalog.js — CRUD каталога
+// admin-catalog.js — управление контентом сайта
 // ============================================
 
 import { adminState } from './admin-state.js';
@@ -29,11 +29,10 @@ export async function loadCatalog() {
             products:      c.products      || [],
             partners:      c.partners      || [],
             faq:           c.faq           || [],
-            social:        c.social        || [],
         };
     } catch (e) {
         console.error('loadCatalog:', e);
-        toast('Не удалось загрузить каталог', 'error');
+        toast('Не удалось загрузить данные', 'error');
     }
 }
 
@@ -898,227 +897,7 @@ function createFaqModal() {
 }
 
 // ============================================
-// SOCIAL PROOF
-// ============================================
-
-const SOCIAL_TYPES = {
-    video: 'Видеообзор',
-    installation: 'Установка',
-    review: 'Отзыв (агрегат)',
-    'customer-review': 'Отзыв покупателя',
-};
-
-export function renderSocial() {
-    const tbody = document.getElementById('socialProofBody');
-    if (!tbody) return;
-
-    const list = [...adminState.catalog.social].sort((a, b) => (a.order || 0) - (b.order || 0));
-
-    if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="10" class="cell-empty">Записей нет</td></tr>';
-        return;
-    }
-
-    tbody.innerHTML = list.map(s => `
-        <tr>
-            <td><code>${escapeHtml(s.id || '—')}</code></td>
-            <td>${escapeHtml(SOCIAL_TYPES[s.type] || s.type)}</td>
-            <td>${escapeHtml(s.title || '—')}</td>
-            <td>${escapeHtml(s.author || '—')}</td>
-            <td>${escapeHtml(s.platform || '—')}</td>
-            <td>${s.count || '—'}</td>
-            <td>${s.avgRating || s.rating || '—'}</td>
-            <td>${s.isActive !== false ? 'Да' : 'Нет'}</td>
-            <td>${s.order || 0}</td>
-            <td>
-                <div class="actions">
-                    <button class="admin-btn admin-btn--edit" data-sp-edit="${escapeHtml(s.id || '')}">Изменить</button>
-                    <button class="admin-btn admin-btn--delete" data-sp-del="${escapeHtml(s.id || '')}">Удалить</button>
-                </div>
-            </td>
-        </tr>
-    `).join('');
-
-    tbody.querySelectorAll('[data-sp-edit]').forEach(b => b.addEventListener('click', () => editSocial(b.dataset.spEdit)));
-    tbody.querySelectorAll('[data-sp-del]').forEach(b => b.addEventListener('click', () => deleteSocial(b.dataset.spDel)));
-
-    bindDragDrop('socialProofBody', 'social', 'social-update');
-}
-
-function socialFormHtml(s) {
-    const isEdit = !!s;
-    const data = s || { type: 'video', isActive: true, order: 0 };
-
-    const typeOptions = Object.entries(SOCIAL_TYPES)
-        .map(([k, v]) => `<option value="${k}" ${k === data.type ? 'selected' : ''}>${v}</option>`)
-        .join('');
-
-    return `
-        ${isEdit ? `
-            <div class="field">
-                <label>ID</label>
-                <input type="text" value="${escapeHtml(data.id)}" readonly>
-            </div>
-        ` : ''}
-
-        <div class="field">
-            <label>Тип *</label>
-            <select id="spType">${typeOptions}</select>
-        </div>
-
-        <div class="field">
-            <label>Заголовок</label>
-            <input type="text" id="spTitle" value="${escapeHtml(data.title || '')}">
-        </div>
-
-        <div class="field">
-            <label>Описание</label>
-            <input type="text" id="spDescription" value="${escapeHtml(data.description || '')}">
-        </div>
-
-        <div class="field">
-            <label>Автор</label>
-            <input type="text" id="spAuthor" value="${escapeHtml(data.author || '')}">
-        </div>
-
-        <div class="field">
-            <label>Платформа</label>
-            <input type="text" id="spPlatform" value="${escapeHtml(data.platform || '')}" placeholder="YouTube / Ozon / ...">
-        </div>
-
-        <div class="field">
-            <label>URL видео</label>
-            <input type="text" id="spVideoUrl" value="${escapeHtml(data.videoUrl || '')}">
-        </div>
-
-        <div class="field">
-            <label>URL изображения</label>
-            <input type="text" id="spImageUrl" value="${escapeHtml(data.imageUrl || '')}">
-        </div>
-
-        <div class="field">
-            <label>Продукт (для отзыва покупателя)</label>
-            <input type="text" id="spProduct" value="${escapeHtml(data.product || '')}">
-        </div>
-
-        <div class="field">
-            <label>Текст отзыва (для отзыва покупателя)</label>
-            <textarea id="spText" rows="3">${escapeHtml(data.text || '')}</textarea>
-        </div>
-
-        <div class="field">
-            <label>Количество (для агрегата)</label>
-            <input type="number" id="spCount" value="${data.count || 0}" min="0">
-        </div>
-
-        <div class="field">
-            <label>Средний рейтинг (для агрегата)</label>
-            <input type="number" id="spAvgRating" value="${data.avgRating || 0}" step="0.1" min="0" max="5">
-        </div>
-
-        <div class="field">
-            <label>Рейтинг (для отзыва покупателя, 0–5)</label>
-            <input type="number" id="spRating" value="${data.rating || 0}" min="0" max="5">
-        </div>
-
-        <div class="field">
-            <label>Порядок</label>
-            <input type="number" id="spOrder" value="${data.order || 0}">
-        </div>
-
-        <div class="field-checkbox">
-            <input type="checkbox" id="spActive" ${data.isActive !== false ? 'checked' : ''}>
-            <label for="spActive">Активно</label>
-        </div>
-
-        <div class="admin-modal__actions">
-            <button class="admin-btn admin-btn--cancel" id="spCancel">Отмена</button>
-            <button class="admin-btn admin-btn--save" id="spSave">${isEdit ? 'Сохранить' : 'Создать'}</button>
-        </div>
-    `;
-}
-
-function collectSocialForm() {
-    return {
-        type:        document.getElementById('spType').value,
-        title:       document.getElementById('spTitle').value.trim(),
-        description: document.getElementById('spDescription').value.trim(),
-        author:      document.getElementById('spAuthor').value.trim(),
-        platform:    document.getElementById('spPlatform').value.trim(),
-        videoUrl:    document.getElementById('spVideoUrl').value.trim(),
-        imageUrl:    document.getElementById('spImageUrl').value.trim(),
-        product:     document.getElementById('spProduct').value.trim(),
-        text:        document.getElementById('spText').value.trim(),
-        count:       parseInt(document.getElementById('spCount').value, 10) || 0,
-        avgRating:   parseFloat(document.getElementById('spAvgRating').value) || 0,
-        rating:      parseInt(document.getElementById('spRating').value, 10) || 0,
-        order:       parseInt(document.getElementById('spOrder').value, 10) || 0,
-        isActive:    document.getElementById('spActive').checked,
-    };
-}
-
-function editSocial(id) {
-    const s = adminState.catalog.social.find(x => x.id === id);
-    if (!s) return;
-
-    openModal('Редактировать запись', socialFormHtml(s));
-
-    document.getElementById('spCancel').addEventListener('click', closeModal);
-    document.getElementById('spSave').addEventListener('click', async () => {
-        const body = collectSocialForm();
-        try {
-            await apiFetch('/api/catalog-admin.php?action=social-update', {
-                method: 'POST',
-                body: { id, ...body },
-            });
-            toast('Запись обновлена', 'success');
-            closeModal();
-            await refreshAll();
-        } catch (e) {
-            console.error('social-update:', e);
-            toast('Ошибка сохранения', 'error');
-        }
-    });
-}
-
-async function deleteSocial(id) {
-    if (!confirm('Удалить запись?')) return;
-    try {
-        await apiFetch('/api/catalog-admin.php?action=social-delete', {
-            method: 'POST',
-            body: { id },
-        });
-        toast('Запись удалена', 'success');
-        await refreshAll();
-    } catch (e) {
-        console.error('social-delete:', e);
-        toast('Ошибка удаления', 'error');
-    }
-}
-
-function createSocialModal() {
-    openModal('Добавить запись', socialFormHtml(null));
-
-    document.getElementById('spCancel').addEventListener('click', closeModal);
-    document.getElementById('spSave').addEventListener('click', async () => {
-        const body = collectSocialForm();
-        try {
-            await apiFetch('/api/catalog-admin.php?action=social-create', {
-                method: 'POST',
-                body,
-            });
-            toast('Запись создана', 'success');
-            closeModal();
-            await refreshAll();
-        } catch (e) {
-            console.error('social-create:', e);
-            toast('Ошибка создания', 'error');
-        }
-    });
-}
-
-// ============================================
-// DRAG & DROP (категории, social)
+// DRAG & DROP (категории)
 // ============================================
 
 let dragSrcRow = null;
@@ -1219,25 +998,6 @@ function buildUpdateBody(action, item) {
             order:   item.order,
         };
     }
-    if (action === 'social-update') {
-        return {
-            id:          item.id,
-            type:        item.type,
-            title:       item.title || '',
-            description: item.description || '',
-            author:      item.author || '',
-            platform:    item.platform || '',
-            videoUrl:    item.videoUrl || '',
-            imageUrl:    item.imageUrl || '',
-            product:     item.product || '',
-            text:        item.text || '',
-            count:       item.count || 0,
-            avgRating:   item.avgRating || 0,
-            rating:      item.rating || 0,
-            order:       item.order,
-            isActive:    item.isActive !== false,
-        };
-    }
     return {};
 }
 
@@ -1251,7 +1011,6 @@ async function refreshAll() {
     renderSubcategories();
     renderProducts();
     renderFaq();
-    renderSocial();
     await loadStatsAndRender();
 }
 
@@ -1283,7 +1042,6 @@ export function initCatalog() {
             if (type === 'subcategory') createSubcategoryModal();
             if (type === 'product')     createProductModal();
             if (type === 'faq')         createFaqModal();
-            if (type === 'social-proof') createSocialModal();
         });
     });
 

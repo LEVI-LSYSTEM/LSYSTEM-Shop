@@ -31,9 +31,9 @@
 </td></tr>
 
 <tr><td align="center" style="padding:8px 40px 32px;">
-  <a href="<?= htmlspecialchars($siteUrl) ?>#catalog"
+  <a href="<?= htmlspecialchars($siteUrl) ?>"
      style="display:inline-block;padding:14px 36px;background:#d4b48c;color:#0a0a0a;text-decoration:none;border-radius:60px;font-weight:700;font-size:15px;">
-    Перейти в каталог
+    На сайт LSYSTEM
   </a>
 </td></tr>
 

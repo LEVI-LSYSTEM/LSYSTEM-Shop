@@ -106,17 +106,8 @@ async function mergeGuestToServer() {
     guestItems = await localBackend.read();
   } catch (e) {}
 
-  let guestFavs = [];
-  try {
-    const raw = localStorage.getItem('lsystem_favorites');
-    if (raw) guestFavs = JSON.parse(raw);
-    if (!Array.isArray(guestFavs)) guestFavs = [];
-  } catch (e) {}
-
-  if (!guestItems.length && !guestFavs.length) {
-    // Нечего сливать — просто чистим на всякий случай
+  if (!guestItems.length) {
     await localBackend.clear();
-    localStorage.removeItem('lsystem_favorites');
     return true;
   }
 
@@ -124,7 +115,7 @@ async function mergeGuestToServer() {
   try {
     await apiFetch('/api/auth.php?action=merge-guest', {
       method: 'POST',
-      body: { cart: guestItems, favorites: guestFavs },
+      body: { cart: guestItems },
     });
     ok = true;
   } catch (e) {
@@ -132,7 +123,6 @@ async function mergeGuestToServer() {
   } finally {
     // Всегда чистим localStorage — иначе бейдж покажет фантомы
     await localBackend.clear();
-    localStorage.removeItem('lsystem_favorites');
   }
 
   return ok;

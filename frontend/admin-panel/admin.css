@@ -11,7 +11,6 @@
 /* ============================================
    ТЁМНАЯ ТЕМА (по умолчанию)
    ============================================ */
-:root,
 html[data-theme="dark"] {
     --a-bg:          #0a0a0a;
     --a-bg-alt:      #0d0d0d;
@@ -47,34 +46,35 @@ html[data-theme="dark"] {
 /* ============================================
    СВЕТЛАЯ ТЕМА
    ============================================ */
-html[data-theme="light"] {
-    --a-bg:          #f3ece2;
-    --a-bg-alt:      #ebe2d6;
-    --a-bg-panel:    #e8ded1;
-    --a-bg-card:     #ddd1c1;
-    --a-bg-input:    #d6c9b8;
-    --a-bg-surface:  rgba(232, 222, 209, 0.82);
-    --a-bg-surface2: rgba(232, 222, 209, 0.68);
+html[data-theme="light"],
+:root {
+    --a-bg:          #f5f7f5;
+    --a-bg-alt:      #eef1ef;
+    --a-bg-panel:    #edf0ee;
+    --a-bg-card:     #e3e8e5;
+    --a-bg-input:    #eef1ef;
+    --a-bg-surface:  rgba(246, 248, 246, 0.94);
+    --a-bg-surface2: rgba(246, 248, 246, 0.82);
 
-    --a-text:        #3a322a;
-    --a-text-base:   #3a322a;
-    --a-text-dim:    #5a5046;
-    --a-text-muted:  #6f6458;
-    --a-text-faint:  #837769;
-    --a-text-ghost:  rgba(58, 50, 42, 0.42);
+    --a-text:        #343a37;
+    --a-text-base:   #343a37;
+    --a-text-dim:    #58605c;
+    --a-text-muted:  #69716d;
+    --a-text-faint:  #818985;
+    --a-text-ghost:  rgba(52, 58, 55, 0.42);
 
-    --a-accent:      #9c7a52;
-    --a-accent-soft: #6b5238;
-    --a-accent-dim:  rgba(156, 122, 82, 0.14);
-    --a-accent-line: rgba(156, 122, 82, 0.28);
+    --a-accent:      #967858;
+    --a-accent-soft: #725d43;
+    --a-accent-dim:  rgba(150, 120, 88, 0.12);
+    --a-accent-line: rgba(150, 120, 88, 0.24);
     --a-red:         #b02a24;
 
     --a-success:     #3d8b4f;
     --a-error:       #b02a24;
 
-    --a-border:      rgba(90, 76, 62, 0.16);
-    --a-border-soft: rgba(90, 76, 62, 0.10);
-    --a-border-faint:rgba(90, 76, 62, 0.06);
+    --a-border:      rgba(76, 89, 82, 0.16);
+    --a-border-soft: rgba(76, 89, 82, 0.10);
+    --a-border-faint:rgba(76, 89, 82, 0.06);
 
     color-scheme: light;
 }
@@ -355,8 +355,8 @@ html[data-theme="light"] .admin-select {
 }
 
 html[data-theme="light"] .admin-stat {
-    background: rgba(232, 222, 209, 0.55);
-    border-color: rgba(90, 76, 62, 0.08);
+    background: rgba(246, 248, 246, 0.76);
+    border-color: rgba(76, 89, 82, 0.08);
 }
 
 .admin-stat:hover {
@@ -389,8 +389,8 @@ html[data-theme="light"] .admin-stat {
 }
 
 html[data-theme="light"] .admin-welcome {
-    background: rgba(232, 222, 209, 0.55);
-    border-color: rgba(90, 76, 62, 0.08);
+    background: rgba(246, 248, 246, 0.76);
+    border-color: rgba(76, 89, 82, 0.08);
 }
 
 .admin-welcome__icon {
@@ -453,8 +453,8 @@ html[data-theme="light"] .admin-welcome {
 }
 
 html[data-theme="light"] .stats-card {
-    background: rgba(232, 222, 209, 0.55);
-    border-color: rgba(90, 76, 62, 0.08);
+    background: rgba(246, 248, 246, 0.76);
+    border-color: rgba(76, 89, 82, 0.08);
 }
 
 .stats-card:hover {
@@ -1186,40 +1186,6 @@ html[data-theme="light"] .stats-card {
     transform: none;
 }
 
-.login-footer {
-    text-align: center;
-    margin-top: 16px;
-}
-
-.login-theme-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 16px;
-    border-radius: 30px;
-    background: transparent;
-    border: 1px solid var(--a-border);
-    color: var(--a-text-faint);
-    font-size: 12px;
-    font-family: 'Inter', sans-serif;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.login-theme-btn:hover {
-    color: var(--a-accent);
-    border-color: var(--a-accent-line);
-    background: var(--a-accent-dim);
-}
-
-/* ============================================
-   ИКОНКИ ТЕМЫ
-   ============================================ */
-.theme-icon-dark  { display: block; }
-.theme-icon-light { display: none;  }
-html[data-theme="light"] .theme-icon-dark  { display: none;  }
-html[data-theme="light"] .theme-icon-light { display: block; }
-
 /* ============================================
    АДАПТИВ
    ============================================ */
@@ -1407,9 +1373,7 @@ html[data-theme="light"] .theme-icon-light { display: block; }
 .admin-shortcut:focus-visible,
 .login-btn:focus-visible,
 .admin-modal__close:focus-visible,
-.admin-header__icon-btn:focus-visible,
-.admin-header__logout:focus-visible,
-.login-theme-btn:focus-visible {
+.admin-header__logout:focus-visible {
     outline: 2px solid var(--a-accent);
     outline-offset: 2px;
 }
@@ -1438,28 +1402,22 @@ html[data-theme="light"] .admin-btn--save:hover {
     box-shadow: 0 4px 20px rgba(156, 122, 82, 0.35);
 }
 
-html[data-theme="light"] .admin-stat {
-    background: rgba(255, 250, 240, 0.55);
-}
-
-html[data-theme="light"] .stats-card {
-    background: rgba(255, 250, 240, 0.55);
-}
-
+html[data-theme="light"] .admin-stat,
+html[data-theme="light"] .stats-card,
 html[data-theme="light"] .admin-welcome {
-    background: rgba(255, 250, 240, 0.55);
+    background: rgba(246, 248, 246, 0.76);
 }
 
 html[data-theme="light"] .field-readonly-block {
-    background: rgba(255, 250, 240, 0.6);
+    background: rgba(246, 248, 246, 0.82);
 }
 
 html[data-theme="light"] .admin-modal__body .field-checkbox {
-    background: rgba(255, 250, 240, 0.5);
+    background: rgba(246, 248, 246, 0.68);
 }
 
 html[data-theme="light"] .login-box {
-    background: rgba(243, 236, 226, 0.95);
+    background: rgba(246, 248, 246, 0.96);
 }
 
 html[data-theme="light"] .admin-header {
@@ -1524,14 +1482,14 @@ html[data-theme="light"] .admin-header {
 }
 
 html[data-theme="light"] .skeleton {
-    background: rgba(90, 76, 62, 0.06);
+    background: rgba(76, 89, 82, 0.06);
 }
 
 html[data-theme="light"] .skeleton::after {
     background: linear-gradient(
         90deg,
         transparent,
-        rgba(90, 76, 62, 0.08),
+        rgba(76, 89, 82, 0.08),
         transparent
     );
 }

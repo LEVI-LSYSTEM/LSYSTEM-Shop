@@ -390,7 +390,7 @@ function set_admin_cookie(string $token, int $days): void
 // СЛИЯНИЕ ГОСТЕВЫХ ДАННЫХ
 // ============================================
 
-function merge_guest_cart_and_favorites(int $userId, array $cartIds, array $favIds): void
+function merge_guest_cart(int $userId, array $cartIds): void
 {
     $pdo = db();
     $now = now_sql();
@@ -410,16 +410,6 @@ function merge_guest_cart_and_favorites(int $userId, array $cartIds, array $favI
         }
     }
 
-    if (!empty($favIds)) {
-        $stmt = $pdo->prepare(
-            'INSERT OR IGNORE INTO favorites (user_id, product_id, added_at) VALUES (?, ?, ?)'
-        );
-        foreach ($favIds as $pid) {
-            $pid = (string)$pid;
-            if ($pid === '') continue;
-            $stmt->execute([$userId, $pid, $now]);
-        }
-    }
 }
 
 // ============================================

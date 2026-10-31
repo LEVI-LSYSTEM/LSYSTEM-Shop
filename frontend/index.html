@@ -1,23 +1,10 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
   <title>LSYSTEM | ЗВУК ВЕЗДЕ</title>
-
-  <!-- ============================================
-       ANTI-FOUC ТЕМЫ
-       Ставит data-theme ДО первой отрисовки — нет мигания.
-       ============================================ -->
-  <script>
-    (function () {
-      try {
-        var t = localStorage.getItem('lsystem_theme') || 'dark';
-        document.documentElement.setAttribute('data-theme', t);
-      } catch (e) {}
-    })();
-  </script>
 
   <!-- ============================================
        FAVICON
@@ -30,8 +17,7 @@
   <!-- ============================================
        META
        ============================================ -->
-  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f3ece2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#f5f7f5">
   <meta name="description" content="LSYSTEM — акустика для тех, кто слышит больше. Живая система звука.">
   <meta name="keywords" content="акустика, звук, LSYSTEM, колонки, аудио">
   <meta name="author" content="LSYSTEM">
@@ -162,110 +148,7 @@
         </h1>
       </div>
 
-      <!-- Карточка товара с автолистанием -->
-      <div class="hero__card-wrapper">
-        <button class="hero__arrow hero__arrow--prev" id="prevCard" aria-label="Предыдущий товар">
-          <span data-icon="chevronLeft"></span>
-        </button>
-        <div class="hero__card-container">
-          <div class="hero__card-slider" id="cardSlider"></div>
-        </div>
-        <button class="hero__arrow hero__arrow--next" id="nextCard" aria-label="Следующий товар">
-          <span data-icon="chevronRight"></span>
-        </button>
-      </div>
-
-      <!-- Индикаторы -->
-      <div class="hero__dots" id="dotsContainer"></div>
-
-      <!-- Кнопка в каталог -->
-      <a href="#catalog" class="hero__cta">
-        <span>Перейти в каталог</span>
-        <span data-icon="arrowRight"></span>
-      </a>
-
     </div>
-  </section>
-
-  <!-- ============================================
-       SOCIAL PROOF ПАНЕЛЬ
-       ============================================ -->
-  <section class="social-proof" id="socialProof">
-    <div class="social-proof__container">
-      <div class="social-proof__grid">
-
-        <!-- Блок 1: Видеообзоры -->
-        <div class="social-proof__block social-proof__block--video">
-          <div class="social-proof__header">
-            <span class="social-proof__icon" data-icon="video"></span>
-            <span class="social-proof__label">Видеообзоры</span>
-          </div>
-          <div class="social-proof__carousel" id="videoCarousel">
-            <div class="social-proof__track" id="videoTrack"></div>
-            <button class="social-proof__nav-btn social-proof__nav-btn--prev" id="videoPrev" aria-label="Предыдущий">
-              <span data-icon="chevronLeft"></span>
-            </button>
-            <button class="social-proof__nav-btn social-proof__nav-btn--next" id="videoNext" aria-label="Следующий">
-              <span data-icon="chevronRight"></span>
-            </button>
-          </div>
-          <div class="social-proof__dots" id="videoDots"></div>
-        </div>
-
-        <!-- Блок 2: Установки -->
-        <div class="social-proof__block social-proof__block--install">
-          <div class="social-proof__header">
-            <span class="social-proof__icon" data-icon="camera"></span>
-            <span class="social-proof__label">Установки</span>
-          </div>
-          <div class="social-proof__carousel" id="installCarousel">
-            <div class="social-proof__track" id="installTrack"></div>
-            <button class="social-proof__nav-btn social-proof__nav-btn--prev" id="installPrev" aria-label="Предыдущий">
-              <span data-icon="chevronLeft"></span>
-            </button>
-            <button class="social-proof__nav-btn social-proof__nav-btn--next" id="installNext" aria-label="Следующий">
-              <span data-icon="chevronRight"></span>
-            </button>
-          </div>
-          <div class="social-proof__dots" id="installDots"></div>
-        </div>
-
-        <!-- Блок 3: Отзывы -->
-        <div class="social-proof__block social-proof__block--reviews">
-          <div class="social-proof__header">
-            <span class="social-proof__icon" data-icon="star"></span>
-            <span class="social-proof__label">Отзывы</span>
-          </div>
-          <div class="social-proof__reviews" id="reviewsContainer"></div>
-        </div>
-
-        <!-- Блок 4: Отзывы клиентов -->
-        <div class="social-proof__block social-proof__block--customer-reviews">
-          <div class="social-proof__header">
-            <span class="social-proof__icon" data-icon="star"></span>
-            <span class="social-proof__label">Отзывы клиентов</span>
-          </div>
-          <div class="social-proof__carousel" id="customerReviewsCarousel">
-            <div class="social-proof__track" id="customerReviewsTrack"></div>
-            <button class="social-proof__nav-btn social-proof__nav-btn--prev" id="customerReviewsPrev" aria-label="Предыдущий отзыв">
-              <span data-icon="chevronLeft"></span>
-            </button>
-            <button class="social-proof__nav-btn social-proof__nav-btn--next" id="customerReviewsNext" aria-label="Следующий отзыв">
-              <span data-icon="chevronRight"></span>
-            </button>
-          </div>
-          <div class="social-proof__dots" id="customerReviewsDots"></div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================================
-       КАТАЛОГ
-       ============================================ -->
-  <section class="catalog" id="catalog">
-    <div class="catalog__container" id="catalogMount"></div>
   </section>
 
   <!-- ============================================

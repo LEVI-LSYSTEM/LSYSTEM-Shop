@@ -11,7 +11,6 @@ export const adminState = {
         products: [],
         partners: [],
         faq: [],
-        social: [],
     },
     orders: [],
     orderFilter: '',
@@ -40,7 +39,7 @@ export function resetState() {
     setCsrf('');
     adminState.catalog = {
         categories: [], subcategories: [], products: [],
-        partners: [], faq: [], social: [],
+        partners: [], faq: [],
     };
     adminState.orders = [];
     adminState.partners = [];

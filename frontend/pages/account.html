@@ -1,18 +1,13 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Личный кабинет — LSYSTEM</title>
+  <title>Bag — LSYSTEM</title>
 
-  <!-- Anti-FOUC -->
+  <meta http-equiv="refresh" content="0;url=/pages/cart.html">
   <script>
-    (function () {
-      try {
-        var t = localStorage.getItem('lsystem_theme') || 'dark';
-        document.documentElement.setAttribute('data-theme', t);
-      } catch (e) {}
-    })();
+    window.location.replace('/pages/cart.html' + window.location.search + window.location.hash);
   </script>
 
   <!-- Favicon -->
@@ -22,9 +17,8 @@
   <link rel="shortcut icon" href="/styles/logo.png">
 
   <!-- Meta -->
-  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f3ece2" media="(prefers-color-scheme: light)">
-  <meta name="description" content="Личный кабинет LSYSTEM — заказы, избранное, персональные рекомендации.">
+  <meta name="theme-color" content="#f5f7f5">
+  <meta name="description" content="Личный кабинет LSYSTEM — управление заказами.">
   <meta name="robots" content="noindex, nofollow">
 
   <!-- Styles -->
@@ -57,13 +51,6 @@
           <div class="dashboard__email" id="userEmail"></div>
         </div>
         <div class="dashboard__actions">
-          <button class="dashboard__theme-btn" type="button" data-action="theme-toggle" aria-label="Переключить тему">
-            <span data-theme-icon data-icon="moon"></span>
-          </button>
-          <button class="dashboard__fav-btn" type="button" data-action="open-favorites" aria-label="Избранное">
-            <span data-icon="heart"></span>
-            <span class="header__badge is-empty" data-fav-count>0</span>
-          </button>
           <button class="account-login" type="button" data-action="login">
             <span data-icon="login"></span>
             <span>Войти</span>
@@ -99,11 +86,6 @@
           </div>
         </div>
       </div>
-
-      <!-- Каталог -->
-      <section class="catalog account-catalog" id="accountCatalog">
-        <div class="catalog__container" id="accountCatalogMount"></div>
-      </section>
 
     </div>
   </div>

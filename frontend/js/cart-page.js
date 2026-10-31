@@ -27,7 +27,6 @@ import {
   plural,
   clamp,
 } from './ui.js';
-import { mountCatalog } from './catalog.js';
 
 // ============================================
 // 2. КОНСТАНТЫ И STATE
@@ -242,7 +241,6 @@ async function init() {
 
   Cart.onCartChange(refresh);
 
-  await mountCatalog('catalogMount');
 }
 
 function bootstrap() {

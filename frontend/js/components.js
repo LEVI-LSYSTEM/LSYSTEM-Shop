@@ -7,21 +7,19 @@
 //   2. КОНСТАНТЫ
 //   3. ЗАГРУЗКА HTML-ФРАГМЕНТОВ
 //   4. ИКОНКИ
-//   5. БЕЙДЖИ (cart / favorites)
+//   5. БЕЙДЖИ (cart)
 //   6. АВТОРИЗАЦИЯ UI
-//   7. ТЕМА UI
 //   8. ФУТЕР: ПАРТНЁРЫ
 //   9. МОДАЛКА ПОКУПКИ
-//  10. ИЗБРАННОЕ (модалка)
-//  11. РЕКВИЗИТЫ
-//  12. ЗВОНОК
-//  13. АВТОРИЗАЦИЯ (форма magic link)
-//  14. ГЛОБАЛЬНЫЕ ОБРАБОТЧИКИ
-//  15. КОПИРОВАНИЕ EMAIL
-//  16. ПОДПИСКИ НА СОСТОЯНИЕ
-//  17. HANDLE ?welcome=1 / ?auth_error
-//  18. ИНИЦИАЛИЗАЦИЯ
-//  19. ЭКСПОРТ
+//  10. РЕКВИЗИТЫ
+//  11. ЗВОНОК
+//  12. АВТОРИЗАЦИЯ (форма magic link)
+//  13. ГЛОБАЛЬНЫЕ ОБРАБОТЧИКИ
+//  14. КОПИРОВАНИЕ EMAIL
+//  15. ПОДПИСКИ НА СОСТОЯНИЕ
+//  16. HANDLE ?welcome=1 / ?auth_error
+//  17. ИНИЦИАЛИЗАЦИЯ
+//  18. ЭКСПОРТ
 // ============================================
 
 // ============================================
@@ -30,9 +28,7 @@
 
 import * as Data from './data.js';
 import * as Cart from './cart.js';
-import * as Fav from './favorites.js';
 import * as Auth from './auth.js';
-import * as Theme from './theme.js';
 import {
   getIcon,
   toast,
@@ -41,8 +37,6 @@ import {
   closeModal,
   bindModal,
   escapeHtml,
-  imageWithFallback,
-  hydrateImageFallbacks,
 } from './ui.js';
 
 // ============================================
@@ -97,14 +91,6 @@ function updateCartBadge() {
   });
 }
 
-function updateFavBadge() {
-  const count = Fav.getFavoritesCount();
-  document.querySelectorAll('[data-fav-count]').forEach((el) => {
-    el.textContent = count > 99 ? '99+' : String(count);
-    el.classList.toggle('is-empty', count === 0);
-  });
-}
-
 // ============================================
 // 6. АВТОРИЗАЦИЯ UI
 // ============================================
@@ -123,18 +109,6 @@ function updateAuthUI() {
   if (accountEmail) accountEmail.textContent = user?.email ?? '';
   if (accountLogin) accountLogin.style.display = user ? 'none' : 'inline-flex';
   if (accountLogout) accountLogout.style.display = user ? 'inline-flex' : 'none';
-}
-
-// ============================================
-// 7. ТЕМА UI
-// ============================================
-
-function updateThemeButton() {
-  const theme = document.documentElement.dataset.theme || 'dark';
-  const nextIcon = theme === 'dark' ? 'sun' : 'moon';
-  document.querySelectorAll('[data-theme-icon]').forEach((el) => {
-    el.innerHTML = getIcon(nextIcon);
-  });
 }
 
 // ============================================
@@ -200,77 +174,7 @@ export function openBuyModal(productId) {
 }
 
 // ============================================
-// 10. ИЗБРАННОЕ (МОДАЛКА)
-// ============================================
-
-async function renderFavoritesList() {
-  const list = document.getElementById('favoritesList');
-  const empty = document.getElementById('favoritesEmpty');
-  const countEl = document.getElementById('favoritesCount');
-
-  if (!list || !empty) return;
-
-  const items = Fav.getFavorites();
-  const total = items.length;
-
-  if (countEl) {
-    countEl.textContent = total === 1 ? '1 товар' : `${total} товаров`;
-  }
-
-  if (!total) {
-    empty.style.display = '';
-    list.style.display = 'none';
-    list.innerHTML = '';
-    return;
-  }
-
-  empty.style.display = 'none';
-  list.style.display = 'flex';
-
-  list.innerHTML = items.map((p) => {
-    const img = Data.resolveImage(p.image);
-    const imageHtml = imageWithFallback(img, p.title, 'cassette');
-
-    return `
-      <div class="cart__item" data-id="${escapeHtml(p.id)}">
-        <div class="cart__item-photo">${imageHtml}</div>
-        <div class="cart__item-info">
-          <div class="cart__item-title">${escapeHtml(p.title)}</div>
-          <div class="cart__item-price">${Data.formatPrice(p.price)}</div>
-        </div>
-        <div class="cart__item-actions">
-          <button class="cart__btn cart__btn--checkout" type="button" data-add-to-cart="${escapeHtml(p.id)}" style="padding:6px 14px;font-size:12px;">
-            ${getIcon('cart')}
-            <span>В корзину</span>
-          </button>
-          <button class="cart__item-remove" type="button" data-remove-fav="${escapeHtml(p.id)}" aria-label="Убрать из избранного">
-            ${getIcon('trash')}
-          </button>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  hydrateImageFallbacks(list);
-
-  list.querySelectorAll('[data-add-to-cart]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const ok = await Cart.addToCart(btn.dataset.addToCart);
-      toast(ok ? 'Товар добавлен в корзину' : 'Не удалось добавить товар',
-        ok ? 'success' : 'error', 2000);
-    });
-  });
-
-  list.querySelectorAll('[data-remove-fav]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      await Fav.removeFavorite(btn.dataset.removeFav);
-      toast('Убрано из избранного', 'info', 2000);
-    });
-  });
-}
-
-// ============================================
-// 11. РЕКВИЗИТЫ
+// 10. РЕКВИЗИТЫ
 // ============================================
 
 function bindRequisitesHandlers() {
@@ -421,12 +325,6 @@ function bindDataActions() {
         toast('Вы вышли из аккаунта', 'info');
         break;
 
-      case 'open-favorites':
-        e.preventDefault();
-        await renderFavoritesList();
-        openModal('favoritesModal');
-        break;
-
       case 'call':
         e.preventDefault();
         openModal('callModal');
@@ -435,12 +333,6 @@ function bindDataActions() {
       case 'requisites':
         e.preventDefault();
         openModal('requisitesModal');
-        break;
-
-      case 'theme-toggle':
-        e.preventDefault();
-        Theme.toggleTheme();
-        updateThemeButton();
         break;
 
       default:
@@ -473,15 +365,6 @@ function bindCopyEmail() {
 function bindStateListeners() {
   Cart.onCartChange(() => {
     updateCartBadge();
-  });
-
-  Fav.onFavoritesChange(() => {
-    updateFavBadge();
-    const favModal = document.getElementById('favoritesModal');
-    if (favModal?.classList.contains('active')) {
-      renderFavoritesList();
-    }
-    document.dispatchEvent(new CustomEvent('lsystem:favorites-changed-ui'));
   });
 
   Auth.onAuthChange(() => {
@@ -520,16 +403,12 @@ async function handleWelcomeParam() {
 // ============================================
 
 async function init() {
-  Theme.initTheme();
-
   // Ждём готовности auth
   try { await Auth.ready(); } catch (e) {}
 
   // Ждём готовности cart (внутри произойдёт merge, если нужно)
   try { await Cart.ready(); } catch (e) {}
-  try { await Fav.ready(); } catch (e) {}
-
-  // Данные каталога
+  // Данные витрины
   try {
     await Data.load();
   } catch (e) {
@@ -545,7 +424,7 @@ async function init() {
 
   hydrateIcons();
 
-  ['callModal', 'buyModal', 'requisitesModal', 'authModal', 'favoritesModal', 'checkoutModal']
+  ['callModal', 'buyModal', 'requisitesModal', 'authModal', 'checkoutModal']
     .forEach(bindModal);
 
   renderFooterPartners();
@@ -560,13 +439,9 @@ async function init() {
   bindStateListeners();
 
   updateAuthUI();
-  updateThemeButton();
-
   await handleWelcomeParam();
 
   updateCartBadge();
-  updateFavBadge();
-
   document.dispatchEvent(new CustomEvent('lsystem:components-ready'));
 }
 
@@ -577,14 +452,11 @@ if (document.readyState === 'loading') {
 }
 
 // ============================================
-// 19. ЭКСПОРТ
+// 18. ЭКСПОРТ
 // ============================================
 
 export {
   updateCartBadge,
-  updateFavBadge,
   updateAuthUI,
-  updateThemeButton,
-  renderFavoritesList,
   hydrateIcons,
 };

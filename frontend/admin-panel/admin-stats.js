@@ -35,7 +35,6 @@ export function renderDashboardStats() {
 
     setText('statOrders', stats.ordersToday);
     setText('statPartnersNew', stats.partnersNew);
-    setText('statProducts', stats.catalogCounts.products);
     setText('statRevenueMonth', formatMoney(stats.revenueMonth));
 }
 
@@ -102,14 +101,10 @@ export function renderStatsGrid() {
                         <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
                     </svg>
                 </span>
-                <span class="stats-card__title">Каталог</span>
+                <span class="stats-card__title">FAQ</span>
             </div>
             <div class="stats-card__body">
-                <div class="stats-row"><span class="stats-row__label">Категорий</span><span class="stats-row__value">${stats.catalogCounts.categories}</span></div>
-                <div class="stats-row"><span class="stats-row__label">Подкатегорий</span><span class="stats-row__value">${stats.catalogCounts.subcategories}</span></div>
-                <div class="stats-row"><span class="stats-row__label">Товаров</span><span class="stats-row__value">${stats.catalogCounts.products}</span></div>
-                <div class="stats-row"><span class="stats-row__label">FAQ</span><span class="stats-row__value">${stats.catalogCounts.faq}</span></div>
-                <div class="stats-row"><span class="stats-row__label">Соц. доказательств</span><span class="stats-row__value">${stats.catalogCounts.social}</span></div>
+                <div class="stats-row"><span class="stats-row__label">Записей</span><span class="stats-row__value">${stats.catalogCounts.faq}</span></div>
             </div>
         </div>
 

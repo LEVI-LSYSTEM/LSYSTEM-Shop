@@ -55,7 +55,6 @@ export function getSubcategories() { return _data?.subcategories ?? []; }
 export function getProducts()      { return _data?.products      ?? []; }
 export function getPartners()      { return _data?.partners      ?? []; }
 export function getFaq()           { return _data?.faq           ?? []; }
-export function getSocial()        { return _data?.social        ?? []; }
 
 /**
  * Продукт по ID.
@@ -94,7 +93,7 @@ export function getMaxPrice() {
 // ============================================
 
 /**
- * Фильтрация товаров — единая точка для каталога и hero.
+ * Фильтрация товаров — единая точка для витрины и карточек.
  * @param {object} [filters]
  * @param {string} [filters.categoryId='all']
  * @param {string|null} [filters.subcategoryId]

@@ -26,6 +26,27 @@
   min-width: 0;
 }
 
+.bag-orders {
+  margin-bottom: 28px;
+}
+
+.bag-orders__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.bag-orders__identity {
+  min-width: 0;
+}
+
+.bag-orders .dashboard__orders-title {
+  margin-bottom: 0;
+}
+
 /* ============================================
    2. ЗАГОЛОВОК / LAYOUT
    ============================================ */
@@ -98,7 +119,7 @@
   transition: transform 0.25s;
 }
 [data-theme="light"] .cart-row__photo {
-  background: linear-gradient(145deg, #e6dbcc, #d2c4b2);
+  background: linear-gradient(145deg, #eef1ef, #e1e7e3);
 }
 .cart-row__photo:hover { transform: scale(1.03); }
 .cart-row__photo img { width: 100%; height: 100%; object-fit: cover; }
@@ -467,11 +488,6 @@
   color: var(--text-muted);
 }
 
-.cart-page__catalog {
-  margin-top: 20px;
-  border-radius: 24px;
-}
-
 /* ============================================
    6. АДАПТИВ
    ============================================ */
@@ -638,7 +654,6 @@
   .cart-page__empty-icon svg { width: 48px; height: 48px; }
   .cart-page__empty h2 { font-size: 22px; }
 
-  .cart-page__catalog { border-radius: 16px; }
 }
 
 @media (max-width: 480px) {

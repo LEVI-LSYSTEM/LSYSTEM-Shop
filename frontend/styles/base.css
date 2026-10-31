@@ -1,11 +1,11 @@
 /* ============================================
    base.css — LSYSTEM
    Токены, ресеты, типографика, глобальные кнопки.
-   Тёмная — по умолчанию. Светлая — тёплая, разборчивая.
+  Светлая — по умолчанию. Тёмные токены сохранены для совместимости.
    ============================================
    ОГЛАВЛЕНИЕ
-     1.  ТЁМНАЯ ТЕМА (по умолчанию)
-     2.  СВЕТЛАЯ ТЕМА
+    1.  ТЁМНАЯ ТЕМА
+    2.  СВЕТЛАЯ ТЕМА (по умолчанию)
      3.  РЕСЕТ
      4.  ТИПОГРАФИКА
      5.  УТИЛИТЫ (clamp / hidden / sr-only)
@@ -20,7 +20,6 @@
 /* ============================================
    1. ТЁМНАЯ ТЕМА (по умолчанию)
    ============================================ */
-:root,
 [data-theme="dark"] {
   /* --- Фоны --- */
   --bg:            #0a0a0a;
@@ -84,31 +83,32 @@
 /* ============================================
    2. СВЕТЛАЯ ТЕМА
    ============================================ */
-[data-theme="light"] {
-  --bg:            #f3ece2;
-  --bg-alt:        #ebe2d6;
-  --bg-footer:     #e3d9cb;
-  --bg-panel:      #e8ded1;
-  --bg-card:       #ddd1c1;
-  --bg-input:      #d6c9b8;
-  --bg-hover:      #cfc1af;
-  --bg-surface:    rgba(232, 222, 209, 0.82);
-  --bg-surface-2:  rgba(232, 222, 209, 0.68);
-  --bg-surface-3:  rgba(232, 222, 209, 0.52);
-  --bg-surface-soft: rgba(232, 222, 209, 0.72);
+[data-theme="light"],
+:root {
+  --bg:            #f5f7f5;
+  --bg-alt:        #eef1ef;
+  --bg-footer:     #e8ecea;
+  --bg-panel:      #edf0ee;
+  --bg-card:       #e3e8e5;
+  --bg-input:      #eef1ef;
+  --bg-hover:      #e0e6e2;
+  --bg-surface:    rgba(246, 248, 246, 0.94);
+  --bg-surface-2:  rgba(246, 248, 246, 0.82);
+  --bg-surface-3:  rgba(246, 248, 246, 0.68);
+  --bg-surface-soft: rgba(246, 248, 246, 0.84);
 
-  --text:          #3a322a;
-  --text-base:     #3a322a;
-  --text-dim:      #5a5046;
-  --text-muted:    #6f6458;
-  --text-faint:    #837769;
-  --text-ghost:    rgba(58, 50, 42, 0.42);
-  --text-invisible: rgba(58, 50, 42, 0.18);
+  --text:          #343a37;
+  --text-base:     #343a37;
+  --text-dim:      #58605c;
+  --text-muted:    #69716d;
+  --text-faint:    #818985;
+  --text-ghost:    rgba(52, 58, 55, 0.42);
+  --text-invisible: rgba(52, 58, 55, 0.18);
 
-  --accent:        #9c7a52;
-  --accent-soft:   #6b5238;
-  --accent-dim:    rgba(156, 122, 82, 0.14);
-  --accent-line:   rgba(156, 122, 82, 0.28);
+  --accent:        #967858;
+  --accent-soft:   #725d43;
+  --accent-dim:    rgba(150, 120, 88, 0.12);
+  --accent-line:   rgba(150, 120, 88, 0.24);
   --accent-red:    #b02a24;
   --accent-red-dim: rgba(176, 42, 36, 0.14);
 
@@ -116,15 +116,15 @@
   --error:         #b02a24;
   --warning:       #b8741c;
 
-  --border:        rgba(90, 76, 62, 0.16);
-  --border-soft:   rgba(90, 76, 62, 0.10);
-  --border-faint:  rgba(90, 76, 62, 0.06);
-  --border-accent: rgba(156, 122, 82, 0.24);
+  --border:        rgba(76, 89, 82, 0.16);
+  --border-soft:   rgba(76, 89, 82, 0.10);
+  --border-faint:  rgba(76, 89, 82, 0.06);
+  --border-accent: rgba(150, 120, 88, 0.22);
 
-  --shadow-sm:    0 4px 16px rgba(58, 50, 42, 0.10);
-  --shadow-md:    0 8px 40px rgba(58, 50, 42, 0.14);
-  --shadow-lg:    0 30px 80px rgba(58, 50, 42, 0.18);
-  --shadow-strong: 0 40px 80px rgba(58, 50, 42, 0.22);
+  --shadow-sm:    0 4px 16px rgba(52, 58, 55, 0.10);
+  --shadow-md:    0 8px 40px rgba(52, 58, 55, 0.14);
+  --shadow-lg:    0 30px 80px rgba(52, 58, 55, 0.18);
+  --shadow-strong: 0 40px 80px rgba(52, 58, 55, 0.22);
 
   /* Hero-специфичные (ранее в layout.css) */
   --hero-char-fill: #fa4f3f;
@@ -132,19 +132,19 @@
   color-scheme: light;
 }
 
-/* Тёплые поверхности для компонентов с собственными фонами */
+/* Neutral surfaces for components with their own backgrounds */
 [data-theme="light"] .img-placeholder,
 [data-theme="light"] .modal,
 [data-theme="light"] .account-card,
 [data-theme="light"] .order-card {
-  background-color: rgba(232, 222, 209, 0.82);
-  border-color: rgba(90, 76, 62, 0.12);
+  background-color: rgba(246, 248, 246, 0.94);
+  border-color: rgba(76, 89, 82, 0.12);
 }
 
 [data-theme="light"] input,
 [data-theme="light"] textarea,
 [data-theme="light"] select {
-  background-color: rgba(214, 201, 184, 0.72);
+  background-color: rgba(235, 239, 236, 0.92);
   color: var(--text);
 }
 
@@ -429,8 +429,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 [data-theme="light"] .card-surface {
-  background: rgba(232, 222, 209, 0.72);
-  border-color: rgba(90, 76, 62, 0.10);
+  background: rgba(246, 248, 246, 0.84);
+  border-color: rgba(76, 89, 82, 0.10);
 }
 
 /* ============================================
@@ -452,7 +452,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 [data-theme="light"] .product-photo {
-  background: linear-gradient(145deg, #e6dbcc, #d2c4b2);
+  background: linear-gradient(145deg, #eef1ef, #e1e7e3);
 }
 
 .product-photo img {
@@ -524,8 +524,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 [data-theme="light"] .img-placeholder {
-  background: linear-gradient(145deg, #e6dbcc, #d2c4b2);
-  color: rgba(58, 50, 42, 0.22);
+  background: linear-gradient(145deg, #eef1ef, #e1e7e3);
+  color: rgba(52, 58, 55, 0.24);
 }
 
 .img-fallback {

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="dark">
+<html lang="ru" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -24,22 +24,6 @@
             </div>
             <div class="admin-header__right">
                 <span class="admin-header__user" id="adminUser">admin</span>
-                <button type="button" class="admin-header__icon-btn" id="themeToggle" title="Переключить тему" aria-label="Переключить тему">
-                    <svg class="theme-icon-dark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-                    </svg>
-                    <svg class="theme-icon-light" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5"/>
-                        <line x1="12" y1="1" x2="12" y2="3"/>
-                        <line x1="12" y1="21" x2="12" y2="23"/>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-                        <line x1="1" y1="12" x2="3" y2="12"/>
-                        <line x1="21" y1="12" x2="23" y2="12"/>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-                    </svg>
-                </button>
                 <button class="admin-header__logout" id="logoutBtn" aria-label="Выйти">Выйти</button>
             </div>
         </div>
@@ -84,27 +68,6 @@
                 <span>Партнёры</span>
                 <span class="admin-nav__badge" id="partnersBadge"></span>
             </a>
-            <a href="#categories" class="admin-nav__link" data-tab="categories">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-                </svg>
-                <span>Категории</span>
-            </a>
-            <a href="#subcategories" class="admin-nav__link" data-tab="subcategories">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-                    <line x1="9" y1="13" x2="15" y2="13"/>
-                </svg>
-                <span>Подкатегории</span>
-            </a>
-            <a href="#products" class="admin-nav__link" data-tab="products">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
-                    <line x1="12" y1="22.08" x2="12" y2="12"/>
-                </svg>
-                <span>Товары</span>
-            </a>
             <a href="#faq" class="admin-nav__link" data-tab="faq">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"/>
@@ -113,13 +76,6 @@
                 </svg>
                 <span>FAQ</span>
             </a>
-            <a href="#social-proof" class="admin-nav__link" data-tab="social-proof">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                </svg>
-                <span>Социальные доказательства</span>
-            </a>
-
             <a href="#promocodes" class="admin-nav__link" data-tab="promocodes">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
@@ -149,9 +105,6 @@
                     <span class="admin-stat__label">Новых заявок</span>
                 </div>
                 <div class="admin-stat">
-                    <span class="admin-stat__value" id="statProducts">0</span>
-                    <span class="admin-stat__label">Товаров</span>
-                </div>
                 <div class="admin-stat">
                     <span class="admin-stat__value" id="statRevenueMonth">0</span>
                     <span class="admin-stat__label">Выручка за месяц</span>
@@ -166,9 +119,8 @@
                     </svg>
                 </div>
                 <h3>Добро пожаловать в панель управления!</h3>
-                <p>Управляйте каталогом, заказами и заявками партнёров.</p>
+                <p>Управляйте заказами и заявками партнёров.</p>
                 <div class="admin-welcome__shortcuts">
-                    <a href="#products" class="admin-shortcut" data-tab="products">Добавить товар</a>
                     <a href="#orders" class="admin-shortcut" data-tab="orders">Заказы</a>
                     <a href="#partners" class="admin-shortcut" data-tab="partners">Заявки партнёров</a>
                 </div>
@@ -255,81 +207,6 @@
             <div class="admin-pagination" id="partnersPagination"></div>
         </section>
 
-        <!-- CATEGORIES -->
-        <section class="admin-tab" id="tab-categories">
-            <div class="admin-tab__header">
-                <h2 class="admin-tab__title">Категории</h2>
-                <button class="admin-btn admin-btn--add" data-modal="category">+ Добавить категорию</button>
-            </div>
-            <div class="admin-table-wrapper">
-                <table class="admin-table">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Иконка</th>
-                            <th>Название</th>
-                            <th>Порядок</th>
-                            <th>Подкатегорий</th>
-                            <th>Действия</th>
-                        </tr>
-                    </thead>
-                    <tbody id="categoriesBody"></tbody>
-                </table>
-            </div>
-        </section>
-
-        <!-- SUBCATEGORIES -->
-        <section class="admin-tab" id="tab-subcategories">
-            <div class="admin-tab__header">
-                <h2 class="admin-tab__title">Подкатегории</h2>
-                <button class="admin-btn admin-btn--add" data-modal="subcategory">+ Добавить подкатегорию</button>
-            </div>
-            <div class="admin-table-wrapper">
-                <table class="admin-table">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Название</th>
-                            <th>Категория</th>
-                            <th>Порядок</th>
-                            <th>Товаров</th>
-                            <th>Действия</th>
-                        </tr>
-                    </thead>
-                    <tbody id="subcategoriesBody"></tbody>
-                </table>
-            </div>
-        </section>
-
-        <!-- PRODUCTS -->
-        <section class="admin-tab" id="tab-products">
-            <div class="admin-tab__header">
-                <h2 class="admin-tab__title">Товары</h2>
-                <div class="admin-toolbar">
-                    <input type="text" class="admin-input" id="productSearch" placeholder="Поиск по названию, ID, бренду...">
-                    <button class="admin-btn admin-btn--add" data-modal="product">+ Добавить товар</button>
-                </div>
-            </div>
-            <div class="admin-table-wrapper">
-                <table class="admin-table admin-table--products">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Название</th>
-                            <th>Цена</th>
-                            <th>Вес</th>
-                            <th>Категория</th>
-                            <th>Подкатегория</th>
-                            <th>Новинка</th>
-                            <th>В наличии</th>
-                            <th>Действия</th>
-                        </tr>
-                    </thead>
-                    <tbody id="productsBody"></tbody>
-                </table>
-            </div>
-        </section>
-
         <!-- FAQ -->
         <section class="admin-tab" id="tab-faq">
             <div class="admin-tab__header">
@@ -348,33 +225,6 @@
                         </tr>
                     </thead>
                     <tbody id="faqBody"></tbody>
-                </table>
-            </div>
-        </section>
-
-        <!-- SOCIAL PROOF -->
-        <section class="admin-tab" id="tab-social-proof">
-            <div class="admin-tab__header">
-                <h2 class="admin-tab__title">Социальные доказательства</h2>
-                <button class="admin-btn admin-btn--add" data-modal="social-proof">+ Добавить запись</button>
-            </div>
-            <div class="admin-table-wrapper">
-                <table class="admin-table" id="socialProofTable">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Тип</th>
-                            <th>Заголовок</th>
-                            <th>Автор</th>
-                            <th>Платформа</th>
-                            <th>Кол-во</th>
-                            <th>Рейтинг</th>
-                            <th>Активно</th>
-                            <th>Порядок</th>
-                            <th>Действия</th>
-                        </tr>
-                    </thead>
-                    <tbody id="socialProofBody"></tbody>
                 </table>
             </div>
         </section>
@@ -422,18 +272,6 @@
 
     <!-- ===== ТОСТЫ ===== -->
     <div class="admin-toasts" id="toasts"></div>
-
-    <script>
-        // ============================================
-        // ТЕМА (до загрузки модулей)
-        // ============================================
-        (function() {
-            const saved = localStorage.getItem('lsystem_admin_theme');
-            if (saved === 'light' || saved === 'dark') {
-                document.documentElement.setAttribute('data-theme', saved);
-            }
-        })();
-    </script>
 
     <script type="module" src="admin-core.js"></script>
 </body>

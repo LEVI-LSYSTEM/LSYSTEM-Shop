@@ -9,8 +9,7 @@
 //   4. РЕНДЕР
 //   5. ГАЛЕРЕЯ
 //   6. КУПИТЬ
-//   7. ИЗБРАННОЕ
-//   8. ЗАПУСК
+//   7. ЗАПУСК
 // ============================================
 
 // ============================================
@@ -19,7 +18,6 @@
 
 import * as Data from './data.js';
 import * as Cart from './cart.js';
-import * as Fav from './favorites.js';
 import {
   getIcon,
   toast,
@@ -36,7 +34,6 @@ const state = {
   product: null,
   galleryIndex: 0,
   initialized: false,
-  aborters: [],   // AbortController[] для глобальных подписок
 };
 
 // ============================================
@@ -59,19 +56,6 @@ function imageOrFallback(src, alt, iconKey) {
   return imageWithFallback(src, alt, iconKey || 'cassette');
 }
 
-function makeAborter() {
-  const ac = new AbortController();
-  state.aborters.push(ac);
-  return ac.signal;
-}
-
-function abortAll() {
-  state.aborters.forEach((ac) => {
-    try { ac.abort(); } catch (e) {}
-  });
-  state.aborters = [];
-}
-
 // ============================================
 // 4. РЕНДЕР
 // ============================================
@@ -84,13 +68,11 @@ function renderNotFound() {
     <div class="product-wrapper">
       <div class="product-breadcrumb">
         <a href="/">Главная</a>
-        <span>›</span>
-        <a href="/#catalog">Каталог</a>
       </div>
       <div class="product-not-found">
         <h2>Товар не найден</h2>
         <p>Извините, но товар с указанным ID не существует.</p>
-        <a href="/#catalog" class="product-back-link">Вернуться в каталог</a>
+        <a href="/" class="product-back-link">На главную</a>
       </div>
     </div>
   `;
@@ -165,8 +147,6 @@ function renderProduct(product) {
     ? `<span class="product-stock product-stock--in">${getIcon('check')}<span>В наличии</span></span>`
     : `<span class="product-stock product-stock--out">${getIcon('xCircle')}<span>Нет в наличии</span></span>`;
 
-  const isFav = Fav.isFavorite(product.id);
-
   const buyDisabled = inStock ? '' : ' disabled aria-disabled="true"';
   const buyLabel = inStock ? 'Купить' : 'Нет в наличии';
 
@@ -175,8 +155,6 @@ function renderProduct(product) {
 
       <div class="product-breadcrumb">
         <a href="/">Главная</a>
-        <span>›</span>
-        <a href="/#catalog">Каталог</a>
         <span>›</span>
         <span class="product-breadcrumb-current">${escapeHtml(title)}</span>
       </div>
@@ -224,9 +202,6 @@ function renderProduct(product) {
               ${getIcon('cart')}
               <span>${buyLabel}</span>
             </button>
-            <button class="product-fav-btn${isFav ? ' active' : ''}" type="button" id="favBtn" data-id="${escapeHtml(product.id)}" aria-label="В избранное">
-              ${getIcon(isFav ? 'heartFilled' : 'heart')}
-            </button>
           </div>
 
           ${specsHtml}
@@ -242,7 +217,6 @@ function renderProduct(product) {
 
   bindGallery();
   bindBuyButton();
-  bindFavButton();
 }
 
 // ============================================
@@ -311,39 +285,7 @@ function bindBuyButton() {
 }
 
 // ============================================
-// 7. ИЗБРАННОЕ
-// ============================================
-
-function bindFavButton() {
-  const btn = document.getElementById('favBtn');
-  if (!btn) return;
-
-  btn.addEventListener('click', async (e) => {
-    e.preventDefault();
-    const id = btn.dataset.id;
-    const added = await Fav.toggleFavorite(id);
-
-    btn.classList.toggle('active', added);
-    btn.innerHTML = getIcon(added ? 'heartFilled' : 'heart');
-
-    btn.style.transform = 'scale(0.85)';
-    setTimeout(() => { btn.style.transform = ''; }, 150);
-
-    toast(added ? 'Добавлено в избранное' : 'Убрано из избранного', 'info', 1800);
-  });
-
-  // Подписка с AbortController — не плодим при повторных рендерах
-  const signal = makeAborter();
-  document.addEventListener('lsystem:favorites-changed-ui', () => {
-    const id = btn.dataset.id;
-    const isFav = Fav.isFavorite(id);
-    btn.classList.toggle('active', isFav);
-    btn.innerHTML = getIcon(isFav ? 'heartFilled' : 'heart');
-  }, { signal });
-}
-
-// ============================================
-// 8. ЗАПУСК
+// 7. ЗАПУСК
 // ============================================
 
 async function init() {
@@ -391,4 +333,3 @@ if (document.readyState === 'loading') {
 }
 
 // Очистка при выгрузке (для SPA-совместимости)
-window.addEventListener('pagehide', abortAll, { once: true });

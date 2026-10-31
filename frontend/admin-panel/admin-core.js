@@ -205,23 +205,6 @@ function runModalCloseCallbacks() {
 }
 
 // ============================================
-// ТЕМА
-// ============================================
-
-function initTheme() {
-    const html = document.documentElement;
-    const btn = document.getElementById('themeToggle');
-    if (!btn) return;
-
-    btn.addEventListener('click', () => {
-        const current = html.getAttribute('data-theme') || 'dark';
-        const next = current === 'dark' ? 'light' : 'dark';
-        html.setAttribute('data-theme', next);
-        localStorage.setItem('lsystem_admin_theme', next);
-    });
-}
-
-// ============================================
 // СЕССИЯ
 // ============================================
 
@@ -419,7 +402,6 @@ export async function loadCatalogAndRender() {
     mod.renderSubcategories();
     mod.renderProducts();
     mod.renderFaq();
-    mod.renderSocial();
 }
 
 export async function loadOrdersAndRender() {
@@ -454,8 +436,6 @@ export async function loadPromocodesAndRender() {
 
 async function bootstrap() {
     try {
-        initTheme();
-
         // ---- Страница логина ----
         if (isLoginPage()) {
             initLoginPage();
@@ -528,7 +508,6 @@ async function bootstrap() {
                 catalogMod.renderSubcategories();
                 catalogMod.renderProducts();
                 catalogMod.renderFaq();
-                catalogMod.renderSocial();
             }),
             promocodesMod.loadPromocodes().then(() => promocodesMod.renderPromocodes()),
         ]);

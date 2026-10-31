@@ -1,19 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Корзина — LSYSTEM</title>
-
-  <!-- Anti-FOUC -->
-  <script>
-    (function () {
-      try {
-        var t = localStorage.getItem('lsystem_theme') || 'dark';
-        document.documentElement.setAttribute('data-theme', t);
-      } catch (e) {}
-    })();
-  </script>
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" sizes="32x32" href="/styles/logo.png">
@@ -22,8 +12,7 @@
   <link rel="shortcut icon" href="/styles/logo.png">
 
   <!-- Meta -->
-  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f3ece2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#f5f7f5">
   <meta name="description" content="Корзина LSYSTEM — оформите заказ и получите заказ в удобном пункте выдачи.">
   <meta name="robots" content="noindex, nofollow">
 
@@ -32,6 +21,7 @@
   <link rel="stylesheet" href="/styles/layout.css">
   <link rel="stylesheet" href="/styles/components.css">
   <link rel="stylesheet" href="/styles/pages/common.css">
+  <link rel="stylesheet" href="/styles/pages/account.css">
   <link rel="stylesheet" href="/styles/pages/cart.css">
 
   <!-- Fonts -->
@@ -47,12 +37,52 @@
   <main class="cart-page">
     <div class="cart-page__container">
 
+      <section class="bag-orders dashboard__orders account-card" id="ordersBlock">
+        <div class="bag-orders__top">
+          <div class="bag-orders__identity">
+            <div class="dashboard__orders-title">
+              <span data-icon="package"></span>
+              <span>Ваши заказы</span>
+              <span class="badge" id="ordersCount">0</span>
+            </div>
+            <div class="dashboard__email" id="userEmail"></div>
+          </div>
+          <div class="dashboard__actions">
+            <button class="account-login" type="button" data-action="login">
+              <span data-icon="login"></span>
+              <span>Войти</span>
+            </button>
+            <button class="logout" id="logoutBtn" type="button" style="display:none" data-action="logout">
+              <span data-icon="logout"></span>
+              <span>Выйти</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="orders-tabs" id="ordersTabs" role="tablist" aria-label="Заказы">
+          <button class="orders-tab" data-tab="started" type="button" role="tab" aria-selected="false">Начатые</button>
+          <button class="orders-tab active" data-tab="active" type="button" role="tab" aria-selected="true">
+            Актуальные <span class="count" id="activeCount"></span>
+          </button>
+          <button class="orders-tab" data-tab="completed" type="button" role="tab" aria-selected="false">
+            Завершённые <span class="count" id="completedCount"></span>
+          </button>
+        </div>
+
+        <div class="orders-list" id="ordersList" role="tabpanel" aria-live="polite">
+          <div class="empty-state">
+            <span class="icon" data-icon="package"></span>
+            Войдите, чтобы просмотреть заказы
+          </div>
+        </div>
+      </section>
+
       <!-- ============================================
            ЗАГОЛОВОК
            ============================================ -->
       <div class="cart-page__header">
         <h1 class="cart-page__title">Корзина</h1>
-        <a href="/index.html#catalog" class="cart-page__back">← Продолжить покупки</a>
+        <a href="/index.html" class="cart-page__back">← На главную</a>
       </div>
 
       <!-- ============================================
@@ -68,7 +98,7 @@
             </div>
             <h2>Корзина пуста</h2>
             <p>Добавьте товары, чтобы оформить заказ</p>
-            <a href="/index.html#catalog" class="cart-page__empty-btn">Начать покупки</a>
+            <a href="/index.html" class="cart-page__empty-btn">На главную</a>
           </div>
 
           <div class="cart-page__list" id="cartList"></div>
@@ -113,20 +143,53 @@
 
       </div>
 
-      <!-- ============================================
-           КАТАЛОГ (рекомендации)
-           ============================================ -->
-      <section class="catalog cart-page__catalog" id="catalog">
-        <div class="catalog__container" id="catalogMount"></div>
-      </section>
-
     </div>
   </main>
+
+  <div class="track-modal-overlay" id="trackModalOverlay">
+    <div class="track-modal">
+      <button class="track-modal__close" type="button" data-modal-close aria-label="Закрыть">
+        <span data-icon="close"></span>
+      </button>
+      <div class="track-modal__header">
+        <span data-icon="package"></span>
+        <h3>Подробности заказа</h3>
+      </div>
+      <div class="track-modal__body">
+        <div class="track-modal__row">
+          <span class="track-modal__label">Номер заказа</span>
+          <span class="track-modal__value highlight" id="trackOrderId">—</span>
+        </div>
+        <div class="track-modal__row">
+          <span class="track-modal__label">Дата</span>
+          <span class="track-modal__value" id="trackDate">—</span>
+        </div>
+        <div class="track-modal__row">
+          <span class="track-modal__label">Статус</span>
+          <span class="track-modal__value" id="trackStatus">—</span>
+        </div>
+        <div class="track-modal__row">
+          <span class="track-modal__label">Сумма</span>
+          <span class="track-modal__value" id="trackTotal">—</span>
+        </div>
+        <div class="track-modal__row">
+          <span class="track-modal__label">Позиций</span>
+          <span class="track-modal__value" id="trackItems">—</span>
+        </div>
+        <div class="track-modal__items" id="trackOrderItems"></div>
+        <div class="track-modal__track-code">
+          <span>Трек-номер</span>
+          LS-<span id="trackCode">XXXX-XXXX</span>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div id="footer-placeholder"></div>
 
   <script type="module" src="/js/components.js"></script>
   <script type="module" src="/js/cart-page.js"></script>
+  <script type="module" src="/js/account.js"></script>
 
 </body>
 </html>

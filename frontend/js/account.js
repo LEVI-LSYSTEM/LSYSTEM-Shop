@@ -9,8 +9,7 @@
 //   4. СТАТУС-ЦЕПОЧКА
 //   5. РЕНДЕР ЗАКАЗОВ
 //   6. МОДАЛКА ПОДРОБНОСТЕЙ
-//   7. КАТАЛОГ
-//   8. ЗАПУСК
+//   7. ЗАПУСК
 // ============================================
 
 // ============================================
@@ -20,7 +19,6 @@
 import * as Auth from './auth.js';
 import * as Cart from './cart.js';
 import * as Data from './data.js';
-import { mountCatalog } from './catalog.js';
 import {
   getIcon,
   escapeHtml,
@@ -190,9 +188,11 @@ function renderOrderCards() {
   const list = document.getElementById('ordersList');
   if (!list) return;
 
-  const filtered = state.orders.filter((order) =>
-    state.activeTab === 'completed' ? completed(order) : !completed(order)
-  );
+  const filtered = state.activeTab === 'started'
+    ? []
+    : state.orders.filter((order) =>
+      state.activeTab === 'completed' ? completed(order) : !completed(order)
+    );
 
   const cards = filtered.flatMap((order) => {
     const items = Array.isArray(order.items) && order.items.length ? order.items : [{}];
@@ -218,9 +218,13 @@ function renderOrderCards() {
     });
   });
 
-  const emptyMsg = state.activeTab === 'completed'
-    ? 'Завершённых заказов пока нет'
-    : 'У вас пока нет заказов';
+  const emptyMsg = state.activeTab === 'started'
+    ? 'Начатых заказов пока нет'
+    : !Auth.isLoggedIn()
+      ? 'Войдите, чтобы просмотреть заказы'
+      : state.activeTab === 'completed'
+        ? 'Завершённых заказов пока нет'
+        : 'Актуальных заказов пока нет';
 
   list.innerHTML = cards.join('') || `
     <div class="empty-state">
@@ -316,25 +320,7 @@ function closeOrderDetails() {
 }
 
 // ============================================
-// 7. КАТАЛОГ
-// ============================================
-
-async function renderCatalogBlock() {
-  const mount = document.getElementById('accountCatalogMount');
-  if (!mount) {
-    console.warn('[account] #accountCatalogMount not found');
-    return;
-  }
-
-  try {
-    await mountCatalog('accountCatalogMount');
-  } catch (e) {
-    console.error('[account.renderCatalogBlock] failed:', e?.message);
-  }
-}
-
-// ============================================
-// 8. ЗАПУСК
+// 7. ЗАПУСК
 // ============================================
 
 async function init() {
@@ -344,7 +330,6 @@ async function init() {
   // Ждём готовности auth (устраняет гонки с корзиной/заказами)
   try { await Auth.ready(); } catch (e) { /* never rejects */ }
 
-  // Данные каталога
   try {
     await Data.load();
   } catch (e) {
@@ -360,6 +345,7 @@ async function init() {
       state.activeTab = tab.dataset.tab || 'active';
       document.querySelectorAll('.orders-tab').forEach((item) => {
         item.classList.toggle('active', item === tab);
+        item.setAttribute('aria-selected', String(item === tab));
       });
       renderOrderCards();
     });
@@ -387,8 +373,6 @@ async function init() {
   // Первый рендер заказов
   await renderOrders();
 
-  // Каталог — в самом конце, чтобы не блокировать заказы
-  await renderCatalogBlock();
 }
 
 function bootstrap() {

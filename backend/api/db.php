@@ -91,14 +91,6 @@ function db_migrate(PDO $pdo): void
             FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
         );
 
-        CREATE TABLE IF NOT EXISTS favorites (
-            user_id    INTEGER NOT NULL,
-            product_id TEXT    NOT NULL,
-            added_at   TEXT    NOT NULL,
-            PRIMARY KEY (user_id, product_id),
-            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-        );
-
         CREATE TABLE IF NOT EXISTS orders (
             id             TEXT PRIMARY KEY,
             user_id        INTEGER,
