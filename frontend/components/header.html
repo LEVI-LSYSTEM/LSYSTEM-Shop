@@ -2,47 +2,33 @@
      HEADER — LSYSTEM
      Общий для всех страниц.
      Загружается через components.js в #header-placeholder.
-     Иконки заменяются на SVG из icons.js.
      ============================================ -->
 <header class="header">
   <div class="header__container">
 
-    <!-- ============================================
-         ЛЕВАЯ ЧАСТЬ
-         Аккаунт
-         ============================================ -->
+    <!-- Левая часть -->
     <div class="header__left">
-      <a href="/index.html" class="header__link header__link--shop" title="Shop">
-        <span data-icon="shop"></span>
-        <span class="header__label">Shop</span>
+      <a href="/pages/account.html" class="header__link header__link--account" title="Аккаунт" data-auth-link>
+        <span data-icon="user" class="header__icon"></span>
+        <span class="header__label" data-auth-label>Sign in</span>
       </a>
     </div>
 
-    <!-- ============================================
-         ЦЕНТР — ЛОГОТИП
-         Клик по логотипу = переход на главную.
-         Переключение темы — отдельной кнопкой в правой части.
-         ============================================ -->
+    <!-- Центр — логотип -->
     <div class="header__center">
-      <div class="logo">
-        <a href="/index.html" class="logo__image-link" title="На главную" aria-label="LSYSTEM — на главную">
-          <img src="/styles/logo.png" alt="LSYSTEM" class="logo__image">
-        </a>
-        <a href="/index.html" class="logo__text" data-logo-text="LSYSTEM" title="На главную">LSYSTEM</a>
-      </div>
+      <a href="/index.html" class="logo" title="На главную" aria-label="LSYSTEM — на главную">
+        <img src="/styles/logo.png" alt="" class="logo__image" aria-hidden="true">
+        <span class="logo__text" data-logo-text="LSYSTEM">LSYSTEM</span>
+      </a>
     </div>
 
-    <!-- ============================================
-         ПРАВАЯ ЧАСТЬ
-         Корзина
-         ============================================ -->
+    <!-- Правая часть -->
     <div class="header__right">
-      <a href="/pages/cart.html" class="header__link header__link--bag" title="Bag">
+      <a href="/pages/cart.html" class="header__link header__link--bag" title="Корзина">
         <span class="header__label">Bag</span>
-        <span data-icon="bag"></span>
+        <span data-icon="bag" class="header__icon"></span>
         <span class="header__badge is-empty" data-cart-count>0</span>
       </a>
-
     </div>
 
   </div>

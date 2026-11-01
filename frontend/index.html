@@ -6,19 +6,15 @@
 
   <title>LSYSTEM | ЗВУК ВЕЗДЕ</title>
 
-  <!-- ============================================
-       FAVICON
-       ============================================ -->
+  <!-- FAVICON -->
   <link rel="icon" type="image/png" sizes="32x32" href="/styles/logo.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/styles/logo.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/styles/logo.png">
   <link rel="shortcut icon" href="/styles/logo.png">
 
-  <!-- ============================================
-       META
-       ============================================ -->
+  <!-- META -->
   <meta name="theme-color" content="#f5f7f5">
-  <meta name="description" content="LSYSTEM — акустика для тех, кто слышит больше. Живая система звука.">
+  <meta name="description" content="LSYSTEM — акустика для тех, кто слышит больше">
   <meta name="keywords" content="акустика, звук, LSYSTEM, колонки, аудио">
   <meta name="author" content="LSYSTEM">
 
@@ -34,133 +30,35 @@
   <meta name="twitter:title" content="LSYSTEM">
   <meta name="twitter:image" content="/styles/logo.png">
 
-  <!-- ============================================
-       STYLES
-       ============================================ -->
+  <!-- STYLES -->
   <link rel="stylesheet" href="/styles/base.css">
   <link rel="stylesheet" href="/styles/layout.css">
   <link rel="stylesheet" href="/styles/components.css">
   <link rel="stylesheet" href="/styles/pages/common.css">
+  <link rel="stylesheet" href="/styles/pages/home.css">
 
-  <!-- ============================================
-       FONTS
-       ============================================ -->
+  <!-- FONTS -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body>
 
-  <!-- ============================================
-       ОБЩИЕ КОМПОНЕНТЫ
-       ============================================ -->
   <div id="header-placeholder"></div>
   <div id="modals-placeholder"></div>
 
-  <!-- ============================================
-       HERO-БЛОК
-       ============================================ -->
-  <section class="hero" id="hero">
-
-    <!-- Софиты -->
-    <div class="hero__spotlights">
-      <div class="hero__spot"></div>
-      <div class="hero__spot"></div>
-      <div class="hero__spot"></div>
-      <div class="hero__spot"></div>
-      <div class="hero__spot"></div>
-      <div class="hero__side-spot"></div>
-      <div class="hero__side-spot"></div>
-      <div class="hero__floor-spot"></div>
-      <div class="hero__floor-spot"></div>
-      <div class="hero__floor-spot"></div>
+  <main class="home-page">
+    <div class="home-container">
+      <div class="home-grid" id="homeGrid"></div>
     </div>
+  </main>
 
-    <!-- Дальние мигающие софиты -->
-    <div class="hero__far-spotlights">
-      <div class="far-spot"></div>
-      <div class="far-spot"></div>
-      <div class="far-spot"></div>
-      <div class="far-spot"></div>
-      <div class="far-spot"></div>
-      <div class="far-spot"></div>
-      <div class="far-spot"></div>
-      <div class="far-spot"></div>
-      <div class="far-spot"></div>
-      <div class="far-spot"></div>
-    </div>
-
-    <!-- Пол -->
-    <div class="hero__floor">
-      <div class="hero__floor-inner"></div>
-    </div>
-    <div class="hero__floor-glow"></div>
-    <div class="hero__floor-shadow"></div>
-
-    <!-- Дымка и эффекты -->
-    <div class="hero__haze"></div>
-    <div class="hero__metal"></div>
-    <div class="hero__vignette"></div>
-
-    <!-- Частицы -->
-    <div class="hero__particles">
-      <div class="particle"></div>
-      <div class="particle"></div>
-      <div class="particle"></div>
-      <div class="particle"></div>
-      <div class="particle"></div>
-      <div class="particle"></div>
-      <div class="particle"></div>
-      <div class="particle"></div>
-      <div class="particle"></div>
-      <div class="particle"></div>
-      <div class="particle"></div>
-      <div class="particle"></div>
-      <div class="particle"></div>
-      <div class="particle"></div>
-      <div class="particle"></div>
-      <div class="particle"></div>
-      <div class="particle"></div>
-      <div class="particle"></div>
-      <div class="particle"></div>
-      <div class="particle"></div>
-    </div>
-
-    <!-- Контент -->
-    <div class="hero__content">
-
-      <!-- Неоновая вывеска -->
-      <div class="hero__neon">
-        <h1 class="hero__title">
-          <span class="hero__line">
-            <span class="hero__char" data-char="З">З</span>
-            <span class="hero__char" data-char="В">В</span>
-            <span class="hero__char" data-char="У">У</span>
-            <span class="hero__char" data-char="К">К</span>
-          </span>
-          <span class="hero__line">
-            <span class="hero__char" data-char="В">В</span>
-            <span class="hero__char" data-char="Е">Е</span>
-            <span class="hero__char" data-char="З">З</span>
-            <span class="hero__char" data-char="Д">Д</span>
-            <span class="hero__char" data-char="Е">Е</span>
-          </span>
-        </h1>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ============================================
-       ПОДВАЛ
-       ============================================ -->
   <div id="footer-placeholder"></div>
 
-  <!-- ============================================
-       СКРИПТЫ
-       ============================================ -->
   <script type="module" src="/js/components.js"></script>
   <script type="module" src="/js/main.js"></script>
+  <script type="module" src="/js/components.js"></script>
+  <script type="module" src="/js/home-page.js"></script>
 
 </body>
 </html>

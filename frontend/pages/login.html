@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Вход — LSYSTEM</title>
+
+  <link rel="icon" type="image/png" sizes="32x32" href="/styles/logo.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/styles/logo.png">
+  <link rel="shortcut icon" href="/styles/logo.png">
+
+  <meta name="theme-color" content="#f5f7f5">
+  <meta name="description" content="Вход в аккаунт LSYSTEM.">
+  <meta name="robots" content="noindex, nofollow">
+
+  <link rel="stylesheet" href="/styles/base.css">
+  <link rel="stylesheet" href="/styles/layout.css">
+  <link rel="stylesheet" href="/styles/components.css">
+  <link rel="stylesheet" href="/styles/pages/common.css">
+  <link rel="stylesheet" href="/styles/pages/login.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div id="header-placeholder"></div>
+
+  <main class="login-page">
+    <div class="login-card">
+
+      <div class="login-card__brand">
+        <img src="/styles/logo.png" alt="" class="login-card__logo" aria-hidden="true">
+        <h1 class="login-card__title">Вход в LSYSTEM</h1>
+        <p class="login-card__subtitle" id="loginSubtitle">
+          Вы вводите email - мы шлём ссылку для входа
+        </p>
+      </div>
+
+      <form class="login-form" id="loginForm" novalidate autocomplete="on">
+        <div class="login-field" id="loginEmailField">
+          <label class="login-field__label" for="loginEmail">Email</label>
+          <div class="login-field__row">
+            <input
+              type="email"
+              class="login-field__input"
+              id="loginEmail"
+              name="email"
+              placeholder="example@lsystem.ru"
+              autocomplete="email"
+              inputmode="email"
+              required
+            >
+            <button
+              type="submit"
+              class="login-field__submit"
+              id="loginEmailSubmit"
+              aria-label="Отправить ссылку на email"
+            >
+              <span class="login-field__submit-icon" data-icon="arrowRight"></span>
+            </button>
+          </div>
+          <p class="login-field__hint" id="loginEmailHint"></p>
+        </div>
+      </form>
+
+      <p class="login-card__footer">
+        Продолжая, вы соглашаетесь с
+        <a href="#">условиями обработки персональных данных</a>
+      </p>
+
+    </div>
+  </main>
+
+  <script type="module" src="/js/components.js"></script>
+  <script type="module" src="/js/login-page.js"></script>
+
+</body>
+</html>

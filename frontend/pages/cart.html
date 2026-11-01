@@ -5,31 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Корзина — LSYSTEM</title>
 
-  <!-- Favicon -->
   <link rel="icon" type="image/png" sizes="32x32" href="/styles/logo.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/styles/logo.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/styles/logo.png">
   <link rel="shortcut icon" href="/styles/logo.png">
 
-  <!-- Meta -->
   <meta name="theme-color" content="#f5f7f5">
-  <meta name="description" content="Корзина LSYSTEM — оформите заказ и получите заказ в удобном пункте выдачи.">
+  <meta name="description" content="Корзина LSYSTEM — оформите заказ.">
   <meta name="robots" content="noindex, nofollow">
 
-  <!-- Styles -->
   <link rel="stylesheet" href="/styles/base.css">
   <link rel="stylesheet" href="/styles/layout.css">
   <link rel="stylesheet" href="/styles/components.css">
   <link rel="stylesheet" href="/styles/pages/common.css">
-  <link rel="stylesheet" href="/styles/pages/account.css">
   <link rel="stylesheet" href="/styles/pages/cart.css">
 
-  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
 </head>
-<body>
+<body class="cart-body">
 
   <div id="header-placeholder"></div>
   <div id="modals-placeholder"></div>
@@ -37,151 +32,137 @@
   <main class="cart-page">
     <div class="cart-page__container">
 
-      <section class="bag-orders dashboard__orders account-card" id="ordersBlock">
-        <div class="bag-orders__top">
-          <div class="bag-orders__identity">
-            <div class="dashboard__orders-title">
-              <span data-icon="package"></span>
-              <span>Ваши заказы</span>
-              <span class="badge" id="ordersCount">0</span>
-            </div>
-            <div class="dashboard__email" id="userEmail"></div>
-          </div>
-          <div class="dashboard__actions">
-            <button class="account-login" type="button" data-action="login">
-              <span data-icon="login"></span>
-              <span>Войти</span>
-            </button>
-            <button class="logout" id="logoutBtn" type="button" style="display:none" data-action="logout">
-              <span data-icon="logout"></span>
-              <span>Выйти</span>
-            </button>
-          </div>
+      <header class="cart-page__header">
+        <h1 class="cart-page__title">Ваша корзина</h1>
+      </header>
+
+      <!-- ============ ПУСТО ============ -->
+      <section class="cart-empty" id="cartEmpty" hidden>
+        <div class="cart-empty__icon">
+          <span data-icon="bag"></span>
+        </div>
+        <h2 class="cart-empty__title">Ваша корзина пуста</h2>
+        <p class="cart-empty__text">Добавьте товары, чтобы оформить заказ</p>
+        <a href="/index.html" class="cart-empty__btn">Перейти в магазин</a>
+      </section>
+
+      <!-- ============ ТОВАРЫ ============ -->
+      <section class="cart-items" id="cartItems" hidden>
+        <div class="cart-items__list" id="cartItemsList"></div>
+      </section>
+
+      <!-- ============ ДОСТАВКА ============ -->
+      <section class="cart-delivery" id="cartDelivery" hidden>
+        <h2 class="cart-delivery__title">
+          <span data-icon="truck"></span>
+          <span>Доставка</span>
+        </h2>
+
+        <div class="cart-delivery__methods">
+          <label class="delivery-option">
+            <input type="radio" name="deliveryType" value="courier" checked>
+            <span class="delivery-option__box">
+              <span class="delivery-option__label">Курьер</span>
+              <span class="delivery-option__hint">Доставка по адресу</span>
+            </span>
+          </label>
+          <label class="delivery-option">
+            <input type="radio" name="deliveryType" value="pickup">
+            <span class="delivery-option__box">
+              <span class="delivery-option__label">Самовывоз</span>
+              <span class="delivery-option__hint">Забрать из пункта</span>
+            </span>
+          </label>
         </div>
 
-        <div class="orders-tabs" id="ordersTabs" role="tablist" aria-label="Заказы">
-          <button class="orders-tab" data-tab="started" type="button" role="tab" aria-selected="false">Начатые</button>
-          <button class="orders-tab active" data-tab="active" type="button" role="tab" aria-selected="true">
-            Актуальные <span class="count" id="activeCount"></span>
-          </button>
-          <button class="orders-tab" data-tab="completed" type="button" role="tab" aria-selected="false">
-            Завершённые <span class="count" id="completedCount"></span>
-          </button>
-        </div>
-
-        <div class="orders-list" id="ordersList" role="tabpanel" aria-live="polite">
-          <div class="empty-state">
-            <span class="icon" data-icon="package"></span>
-            Войдите, чтобы просмотреть заказы
-          </div>
+        <div class="cart-delivery__place" id="cartDeliveryPlace">
+          <label class="cart-field">
+            <span class="cart-field__label" id="cartDeliveryLabel">Адрес доставки</span>
+            <input
+              type="text"
+              class="cart-field__input"
+              id="cartDeliveryAddress"
+              placeholder="Город, улица, дом, квартира"
+              autocomplete="street-address"
+            >
+          </label>
         </div>
       </section>
 
-      <!-- ============================================
-           ЗАГОЛОВОК
-           ============================================ -->
-      <div class="cart-page__header">
-        <h1 class="cart-page__title">Корзина</h1>
-        <a href="/index.html" class="cart-page__back">← На главную</a>
-      </div>
+      <!-- ============ ФОРМА ОФОРМЛЕНИЯ (скрыта до «Оформить») ============ -->
+      <section class="cart-checkout" id="cartCheckout" hidden>
+        <h2 class="cart-checkout__title">
+          <span data-icon="package"></span>
+          <span>Оформление заказа</span>
+        </h2>
 
-      <!-- ============================================
-           ЛЭЙАУТ: СПИСОК + ASIDE
-           ============================================ -->
-      <div class="cart-page__layout" id="cartLayout">
+        <div class="cart-checkout__fields">
+          <label class="cart-field">
+            <span class="cart-field__label">Имя <b class="req">*</b></span>
+            <input type="text" class="cart-field__input" id="checkoutName" placeholder="Иван Иванов" autocomplete="name">
+          </label>
+          <label class="cart-field">
+            <span class="cart-field__label">Телефон <b class="req">*</b></span>
+            <input type="tel" class="cart-field__input" id="checkoutPhone" placeholder="+7 (900) 000-00-00" autocomplete="tel">
+          </label>
+          <label class="cart-field">
+            <span class="cart-field__label">Email <b class="req">*</b></span>
+            <input type="email" class="cart-field__input" id="checkoutEmail" placeholder="example@lsystem.ru" autocomplete="email">
+          </label>
+        </div>
 
-        <!-- Список товаров -->
-        <section class="cart-page__main">
-          <div class="cart-page__empty" id="cartEmpty" style="display:none">
-            <div class="cart-page__empty-icon">
-              <span data-icon="cart"></span>
-            </div>
-            <h2>Корзина пуста</h2>
-            <p>Добавьте товары, чтобы оформить заказ</p>
-            <a href="/index.html" class="cart-page__empty-btn">На главную</a>
+        <div class="cart-checkout__payment">
+          <span class="cart-field__label">Оплата</span>
+          <div class="cart-payment">
+            <label class="payment-option">
+              <input type="radio" name="payment" value="ozon" checked>
+              <span class="payment-option__box">
+                <span class="payment-option__label">Ozon Карта</span>
+              </span>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="payment" value="regular">
+              <span class="payment-option__box">
+                <span class="payment-option__label">Обычная карта</span>
+              </span>
+            </label>
+            <label class="payment-option" id="checkoutPostpayMethod">
+              <input type="radio" name="payment" value="postpay">
+              <span class="payment-option__box">
+                <span class="payment-option__label">Постоплата</span>
+              </span>
+            </label>
           </div>
+        </div>
 
-          <div class="cart-page__list" id="cartList"></div>
-        </section>
-
-        <!-- Правая колонка -->
-        <aside class="cart-page__aside" id="cartAside">
-          <div class="cart-page__summary-block">
-            <button class="cart-page__checkout" type="button" id="cartCheckoutBtn">
-              <span>Оформить заказ</span>
-            </button>
-
-            <div class="cart-page__items">
-              <h3 class="cart-page__items-title">Ваши товары</h3>
-              <div class="cart-page__items-list" id="cartSummaryItems"></div>
-            </div>
-
-            <div class="cart-page__summary">
-              <div class="cart-page__summary-row cart-page__summary-row--discount" id="cartDiscountRow" style="display:none">
-                <span>Скидка</span>
-                <span class="cart-page__discount-value" id="cartDiscount">-0 ₽</span>
-              </div>
-              <div class="cart-page__summary-row">
-                <span>Доставка</span>
-                <span>от 300 ₽</span>
-              </div>
-              <div class="cart-page__summary-row cart-page__summary-row--total">
-                <span>Итого со скидкой</span>
-                <span class="cart-page__total" id="cartTotal">0 ₽</span>
-              </div>
-            </div>
-          </div>
-
-          <a class="cart-partner-btn" href="/pages/partners.html">
-            <div class="cart-partner-btn__top">
-              <span class="cart-partner-btn__label">Стать партнёром</span>
-              <span class="cart-partner-btn__arrow" data-icon="arrowRight"></span>
-            </div>
-            <span class="cart-partner-btn__sub">Возврат НДС до 22% и уникальные условия</span>
-          </a>
-        </aside>
-
-      </div>
+        <button type="button" class="cart-checkout__cancel" id="checkoutCancelBtn">
+          Отменить оформление
+        </button>
+      </section>
 
     </div>
   </main>
 
-  <div class="track-modal-overlay" id="trackModalOverlay">
-    <div class="track-modal">
-      <button class="track-modal__close" type="button" data-modal-close aria-label="Закрыть">
-        <span data-icon="close"></span>
+  <!-- ============ ФИКСИРОВАННАЯ ПАНЕЛЬ СНИЗУ ============ -->
+  <div class="cart-bar" id="cartBar" hidden>
+    <div class="cart-bar__container">
+      <div class="cart-bar__summary">
+        <div class="cart-bar__row">
+          <span class="cart-bar__label">Под итог</span>
+          <span class="cart-bar__value" id="cartBarSubtotal">0 ₽</span>
+        </div>
+        <div class="cart-bar__row">
+          <span class="cart-bar__label">Доставка</span>
+          <span class="cart-bar__value" id="cartBarDelivery">300 ₽</span>
+        </div>
+        <div class="cart-bar__row cart-bar__row--total">
+          <span class="cart-bar__label">Общая сумма вашей сумки</span>
+          <span class="cart-bar__total" id="cartBarTotal">0 ₽</span>
+        </div>
+      </div>
+      <button type="button" class="cart-bar__btn" id="cartBarBtn">
+        Оформить
       </button>
-      <div class="track-modal__header">
-        <span data-icon="package"></span>
-        <h3>Подробности заказа</h3>
-      </div>
-      <div class="track-modal__body">
-        <div class="track-modal__row">
-          <span class="track-modal__label">Номер заказа</span>
-          <span class="track-modal__value highlight" id="trackOrderId">—</span>
-        </div>
-        <div class="track-modal__row">
-          <span class="track-modal__label">Дата</span>
-          <span class="track-modal__value" id="trackDate">—</span>
-        </div>
-        <div class="track-modal__row">
-          <span class="track-modal__label">Статус</span>
-          <span class="track-modal__value" id="trackStatus">—</span>
-        </div>
-        <div class="track-modal__row">
-          <span class="track-modal__label">Сумма</span>
-          <span class="track-modal__value" id="trackTotal">—</span>
-        </div>
-        <div class="track-modal__row">
-          <span class="track-modal__label">Позиций</span>
-          <span class="track-modal__value" id="trackItems">—</span>
-        </div>
-        <div class="track-modal__items" id="trackOrderItems"></div>
-        <div class="track-modal__track-code">
-          <span>Трек-номер</span>
-          LS-<span id="trackCode">XXXX-XXXX</span>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -189,7 +170,6 @@
 
   <script type="module" src="/js/components.js"></script>
   <script type="module" src="/js/cart-page.js"></script>
-  <script type="module" src="/js/account.js"></script>
 
 </body>
 </html>

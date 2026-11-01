@@ -1,701 +1,604 @@
 /* ============================================
-   account.css — Личный кабинет LSYSTEM
+   account.css — Страница аккаунта LSYSTEM
    ============================================
    ОГЛАВЛЕНИЕ
-     1. ОБЁРТКА / ДАШБОРД
-     2. ШАПКА ЛК
-     3. ЗАКАЗЫ (табы, карточка, статус-цепочка)
-     4. РЕКОМЕНДАЦИИ
-     5. МОДАЛКА ПОДРОБНОСТЕЙ ЗАКАЗА
-     6. АДАПТИВ
+     1. СТРАНИЦА
+     2. ЗАГОЛОВОК
+     3. СЕКЦИИ
+     4. АКТИВНЫЕ ЗАКАЗЫ
+     5. ПОКУПКИ (карточки 1:1)
+     6. ПУСТОЕ СОСТОЯНИЕ
+     7. ИНФОРМАЦИЯ ОБ АККАУНТЕ
+     8. КНОПКА ВЫХОДА
+     9. АДАПТИВ
    ============================================ */
 
 /* ============================================
-   1. ОБЁРТКА / ДАШБОРД
+   1. СТРАНИЦА
    ============================================ */
-.profile-wrapper {
-  position: relative;
-  z-index: 1;
-  flex: 1;
-  max-width: 1300px;
-  margin: 0 auto;
-  padding: 112px 20px 72px;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.account-page {
   min-height: 100vh;
+  padding: 100px 20px 60px;
+  background: var(--bg);
+  transition: background 0.3s;
 }
 
-.dashboard {
-  width: 100%;
-  background: var(--bg-surface-2);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-radius: 28px;
-  border: 1px solid var(--accent-line);
-  padding: 34px;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
-  min-width: 0;
-}
-
-[data-theme="light"] .dashboard {
-  box-shadow: 0 30px 80px rgba(52, 58, 55, 0.14);
-}
-
-/* ============================================
-   2. ШАПКА ЛК
-   ============================================ */
-.dashboard__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 26px;
-  padding-bottom: 22px;
-  border-bottom: 1px solid var(--border-soft);
-  gap: 16px;
-  flex-wrap: wrap;
-  min-width: 0;
-}
-
-.dashboard__identity {
+.account-container {
+  max-width: 1100px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 32px;
   min-width: 0;
 }
 
-.dashboard__eyebrow {
-  color: var(--accent);
+/* ============================================
+   2. ЗАГОЛОВОК
+   ============================================ */
+.account-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border-soft);
+  min-width: 0;
+}
+
+.account-header__eyebrow {
   font-size: 12px;
   font-weight: 700;
+  color: var(--accent-red);
   letter-spacing: 1.8px;
+  text-transform: uppercase;
 }
 
-.dashboard__title {
+.account-header__title {
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 700;
   color: var(--text);
-  font-size: clamp(26px, 3vw, 38px);
-  line-height: 1.05;
-  letter-spacing: -0.8px;
+  letter-spacing: 0.3px;
+  line-height: 1.1;
+  word-break: break-word;
 }
 
-.dashboard__email {
-  font-size: 13px;
+.account-header__email {
+  font-size: 14px;
   color: var(--text-muted);
-  font-weight: 400;
-  letter-spacing: 0.3px;
   word-break: break-all;
   overflow-wrap: anywhere;
 }
-.dashboard__email:empty { display: none; }
-
-.dashboard__actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  align-items: center;
-  min-width: 0;
-}
-
-.dashboard__actions button {
-  padding: 10px 22px;
-  border-radius: 60px;
-  border: 1px solid var(--accent-line);
-  font-weight: 500;
-  font-size: 14px;
-  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-  background: var(--p-surface-soft);
-  color: var(--text-muted);
-  font-family: 'Inter', sans-serif;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.dashboard__actions button svg { width: 16px; height: 16px; }
-.dashboard__actions button:hover {
-  border-color: var(--p-accent-20);
-  color: var(--accent);
-  background: var(--accent-dim);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px var(--p-accent-08);
-}
-
-.dashboard__actions .logout {
-  color: rgba(255, 70, 70, 0.5);
-  border-color: rgba(255, 70, 70, 0.05);
-}
-.dashboard__actions .logout:hover {
-  color: var(--accent-red);
-  border-color: var(--p-error-20);
-  background: var(--p-error-10);
-}
+.account-header__email:empty { display: none; }
 
 /* ============================================
-   3. ЗАКАЗЫ
+   3. СЕКЦИИ
    ============================================ */
-.dashboard__orders {
-  width: 100%;
-  margin-bottom: 0;
-  padding: 18px;
-  border: 1px solid var(--border-soft);
-  border-radius: 20px;
-  background: var(--bg-surface-soft);
-  backdrop-filter: blur(8px);
-  min-width: 0;
-}
-
-.dashboard__orders-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--accent);
-  letter-spacing: 0.5px;
-  margin-bottom: 12px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.dashboard__orders-title .badge {
-  font-size: 13px;
-  font-weight: 400;
-  background: var(--accent-dim);
-  padding: 2px 14px;
-  border-radius: 30px;
-  color: var(--text-muted);
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-.orders-tabs {
-  display: flex;
-  gap: 4px;
-  margin-bottom: 12px;
-  border-bottom: 1px solid var(--border-soft);
-  padding-bottom: 5px;
-  flex-wrap: wrap;
-}
-.orders-tab {
-  padding: 9px 18px;
-  border-radius: 30px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-faint);
-  transition: all 0.3s;
-  cursor: pointer;
-  background: transparent;
-  border: none;
-  font-family: 'Inter', sans-serif;
-  white-space: nowrap;
-}
-.orders-tab:hover { color: var(--text-dim); }
-.orders-tab.active {
-  color: var(--accent);
-  background: var(--accent-dim);
-}
-
-.orders-list {
+.account-section {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-
-.order-card {
-  background: var(--bg-surface-soft);
-  backdrop-filter: blur(4px);
-  border-radius: 16px;
-  border: 1px solid var(--border-soft);
-  padding: 16px 18px;
-  transition: all 0.3s;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 20px;
-  cursor: pointer;
-  position: relative;
-  min-width: 0;
-}
-.order-card:hover {
-  border-color: var(--accent-line);
-  background: rgba(30, 30, 30, 0.7);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
-}
-[data-theme="light"] .order-card:hover {
-  background: rgba(227, 232, 229, 0.9);
-  box-shadow: 0 8px 30px rgba(52, 58, 55, 0.10);
-}
-
-.order-card__info {
-  flex: 1;
-  min-width: 160px;
-  pointer-events: none;
-  word-break: break-word;
-}
-.order-card__name {
-  font-weight: 600;
-  font-size: 16px;
-  color: var(--text);
-  word-break: break-word;
-}
-.order-card__meta {
-  font-size: 13px;
-  color: var(--text-faint);
-  display: flex;
   gap: 16px;
-  flex-wrap: wrap;
-  margin-top: 2px;
+  min-width: 0;
 }
 
-.order-card__delivery {
-  font-size: 12px;
-  color: var(--text-muted);
-  background: var(--p-surface-soft);
-  padding: 2px 12px;
-  border-radius: 30px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.order-card__delivery svg { width: 14px; height: 14px; }
+.account-section[hidden] { display: none !important; }
 
-.order-card--cancelled {
-  border-color: var(--p-error-20) !important;
-  opacity: 0.6;
-}
-.order-card--cancelled .order-card__name {
-  color: var(--text-muted);
-  text-decoration: line-through;
-}
-
-/* --- Цепочка статусов --- */
-.order-status-chain {
+.account-section__head {
   display: flex;
   align-items: center;
-  gap: 4px;
-  flex-wrap: wrap;
-  min-width: 200px;
-  flex-shrink: 0;
-  pointer-events: none;
-  padding: 4px 0;
-}
-
-.chain-step {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  opacity: 0.25;
-  transition: opacity 0.5s ease;
-  min-width: 44px;
-  position: relative;
-}
-.chain-step .step-icon {
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.chain-step .step-icon svg {
-  width: 28px;
-  height: 28px;
-  fill: none;
-  stroke: var(--text-faint);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: stroke 0.5s ease;
-}
-.chain-step .step-label {
-  font-size: 9px;
-  font-weight: 500;
-  color: var(--text-faint);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  transition: color 0.5s ease;
-  white-space: nowrap;
-}
-
-.chain-step.active { opacity: 1; }
-.chain-step.active .step-icon svg {
-  stroke: var(--accent);
-  filter: drop-shadow(0 0 8px var(--p-accent-20));
-  animation: orderStatusPulse 1.8s ease-in-out infinite;
-}
-.chain-step.active .step-label { color: var(--accent); }
-
-.chain-step.done { opacity: 1; }
-.chain-step.done .step-icon svg {
-  stroke: var(--success);
-  filter: drop-shadow(0 0 8px rgba(102, 221, 136, 0.15));
-  animation: orderStatusDone 2.2s ease-in-out infinite;
-}
-.chain-step.done .step-label { color: var(--success); }
-
-.chain-step.cancelled { opacity: 1; }
-.chain-step.cancelled .step-icon svg {
-  stroke: var(--error);
-  filter: drop-shadow(0 0 8px rgba(255, 74, 74, 0.15));
-  animation: orderStatusCancelled 1.2s ease-in-out infinite;
-}
-.chain-step.cancelled .step-label { color: var(--error); }
-
-@keyframes orderStatusPulse {
-  0%, 100% { transform: scale(1); opacity: .75; }
-  50%      { transform: scale(1.14); opacity: 1; }
-}
-@keyframes orderStatusDone {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-3px) rotate(-4deg); }
-}
-@keyframes orderStatusCancelled {
-  0%, 100% { transform: rotate(0); }
-  25%      { transform: rotate(-8deg); }
-  75%      { transform: rotate(8deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chain-step.active .step-icon svg,
-  .chain-step.done .step-icon svg,
-  .chain-step.cancelled .step-icon svg {
-    animation: none;
-  }
-}
-
-.chain-arrow {
-  color: var(--text-invisible);
-  flex-shrink: 0;
-  padding: 0 2px;
-  user-select: none;
-  display: flex;
-  align-items: center;
-}
-.chain-arrow svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: var(--text-invisible);
-  stroke-width: 1.5;
-}
-
-.order-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  position: relative;
-  z-index: 2;
-}
-.order-action-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 1px solid var(--border);
-  background: var(--p-surface-soft);
-  color: var(--text-ghost);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.25s;
-  cursor: pointer;
-  pointer-events: auto;
-}
-.order-action-btn svg { width: 16px; height: 16px; }
-.order-action-btn:hover {
-  border-color: var(--accent-line);
-  color: var(--accent);
-  background: var(--accent-dim);
-  transform: scale(1.05);
-}
-
-.order-action-btn--rate {
-  color: rgba(255, 200, 50, 0.3);
-  border-color: rgba(255, 200, 50, 0.05);
-}
-.order-action-btn--rate:hover {
-  border-color: var(--p-warning-20);
-  color: var(--warning);
-  background: var(--p-warning-06);
-}
-.order-action-btn--cancel {
-  color: rgba(255, 70, 70, 0.3);
-  border-color: rgba(255, 70, 70, 0.05);
-}
-.order-action-btn--cancel:hover {
-  border-color: var(--p-error-20);
-  color: var(--accent-red);
-  background: var(--p-error-10);
-}
-
-.empty-state {
-  color: var(--text-ghost);
-  font-size: 14px;
-  padding: 20px 0;
-  text-align: center;
-}
-.empty-state .icon {
-  width: 28px;
-  height: 28px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 6px;
-  opacity: 0.3;
-}
-.empty-state .icon svg { width: 28px; height: 28px; }
-
-.order-product-card {
-  flex-wrap: nowrap;
-  padding: 10px 12px;
-  gap: 10px 14px;
-  border-radius: 13px;
-}
-.order-product-card__photo {
-  width: 60px;
-  height: 60px;
-  flex: 0 0 60px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 10px;
-  overflow: hidden;
-  background: var(--bg-surface);
-  color: var(--text-faint);
-}
-.order-product-card__photo img { width: 100%; height: 100%; object-fit: cover; }
-.order-product-card .order-card__name { font-size: 14px; }
-.order-product-card .order-card__meta { font-size: 11px; }
-
-.order-details-btn {
-  flex: 0 0 auto;
-  border: 1px solid var(--accent-line);
-  border-radius: 999px;
-  padding: 7px 12px;
-  color: var(--accent);
-  background: var(--accent-dim);
-  cursor: pointer;
-  font: inherit;
-  font-size: 12px;
-  transition: all .25s ease;
-}
-.order-details-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px var(--p-accent-15);
-}
-
-.order-product-card .order-status-chain {
-  min-width: 176px;
-  gap: 2px;
-  padding: 0;
-}
-.order-product-card .chain-step {
-  min-width: 38px;
-  gap: 2px;
-}
-.order-product-card .chain-step .step-icon { width: 26px; height: 26px; }
-.order-product-card .chain-step .step-icon svg { width: 22px; height: 22px; }
-.order-product-card .chain-step .step-label { font-size: 8px; letter-spacing: 0; }
-.order-product-card .chain-arrow { padding: 0; }
-.order-product-card .chain-arrow svg { width: 12px; height: 12px; }
-
-/* ============================================
-   4. МОДАЛКА ПОДРОБНОСТЕЙ ЗАКАЗА
-   ============================================ */
-.track-modal__items {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border-soft);
-}
-.track-modal__item {
-  display: flex;
   justify-content: space-between;
-  gap: 16px;
-  font-size: 13px;
-  color: var(--text-muted);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.account-section__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.3px;
+  flex-wrap: wrap;
   word-break: break-word;
 }
-.track-modal__item b {
+
+.account-section__title svg {
+  width: 22px;
+  height: 22px;
+  color: var(--accent-red);
+  flex-shrink: 0;
+}
+
+.account-section__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 12px;
+  background: var(--accent-red);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ============================================
+   4. АКТИВНЫЕ ЗАКАЗЫ
+   ============================================ */
+.account-orders {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.account-order {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  background: var(--bg-surface-soft);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  transition: border-color 0.25s, transform 0.25s;
+  min-width: 0;
+}
+
+.account-order:hover {
+  border-color: var(--border-accent);
+}
+
+.account-order__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.account-order__id {
+  font-size: 12px;
+  color: var(--text-faint);
+  font-family: 'SF Mono', Monaco, monospace;
+  letter-spacing: 0.3px;
+}
+
+.account-order__status {
+  font-size: 15px;
+  font-weight: 600;
   color: var(--text);
+  word-break: break-word;
+}
+
+.account-order__meta {
+  display: flex;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.account-order__total {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent-red);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.account-order__status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
-.track-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  z-index: 9999;
+.account-order__status-badge--progress {
+  background: rgba(255, 200, 50, 0.12);
+  color: #ffcc44;
+}
+
+.account-order__status-badge--shipping {
+  background: rgba(100, 180, 255, 0.12);
+  color: #66ccff;
+}
+
+.account-order__status-badge--ready {
+  background: rgba(50, 200, 80, 0.12);
+  color: var(--success);
+}
+
+/* ============================================
+   5. ПОКУПКИ — карточки 1:1
+   ============================================ */
+.account-purchases {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+  min-width: 0;
+}
+
+.purchase-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.purchase-card__photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: linear-gradient(145deg, #1e1e1e, #121212);
+  border-radius: 16px;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 0.3s ease, visibility 0s linear 0.3s;
-}
-.track-modal-overlay.open {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transition: opacity 0.3s ease, visibility 0s;
+  border: 1px solid var(--border-soft);
+  transition: border-color 0.25s, transform 0.3s;
 }
 
-.track-modal {
-  background: var(--bg-surface);
-  backdrop-filter: blur(16px);
-  border-radius: 32px;
-  border: 1px solid var(--accent-line);
-  padding: 40px 36px 36px;
-  max-width: 500px;
+[data-theme="light"] .purchase-card__photo {
+  background: linear-gradient(145deg, #eef1ef, #e1e7e3);
+}
+
+.purchase-card__photo:hover {
+  border-color: var(--border-accent);
+  transform: translateY(-2px);
+}
+
+.purchase-card__photo img {
   width: 100%;
-  max-height: 90vh;
-  overflow-y: auto;
-  box-shadow: var(--shadow-strong);
-  position: relative;
-  animation: slideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
-.track-modal__close {
-  position: absolute;
-  top: 16px;
-  right: 20px;
+.purchase-card__photo svg {
+  width: 50%;
+  height: 50%;
+  opacity: 0.25;
 }
 
-.track-modal__header {
+.purchase-card__name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.4;
+  word-break: break-word;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  min-width: 0;
+}
+
+.purchase-card__qty {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.purchase-card__help {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 40px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: 'Inter', sans-serif;
+  text-decoration: none;
+  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  align-self: flex-start;
+  cursor: pointer;
+}
+
+[data-theme="light"] .purchase-card__help {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.purchase-card__help svg {
+  width: 14px;
+  height: 14px;
+  color: var(--accent-red);
+  flex-shrink: 0;
+}
+
+.purchase-card__help:hover {
+  border-color: var(--accent-red);
+  color: var(--accent-red);
+  background: rgba(255, 46, 28, 0.06);
+  transform: translateY(-1px);
+}
+
+/* ============================================
+   6. ПУСТОЕ СОСТОЯНИЕ
+   ============================================ */
+.account-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 50px 24px;
+  background: var(--bg-surface-soft);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-soft);
+  border-radius: 22px;
+  gap: 10px;
+}
+
+.account-empty[hidden] { display: none !important; }
+
+.account-empty__icon {
+  width: 64px;
+  height: 64px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 20px;
-  color: var(--accent);
+  justify-content: center;
+  color: var(--text-ghost);
+  margin-bottom: 4px;
 }
-.track-modal__header svg { width: 32px; height: 32px; }
-.track-modal__header h3 {
-  font-size: 22px;
+
+.account-empty__icon svg {
+  width: 48px;
+  height: 48px;
+}
+
+.account-empty__title {
+  font-size: 20px;
   font-weight: 700;
   color: var(--text);
   word-break: break-word;
 }
 
-.track-modal__body {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.track-modal__row {
-  display: flex;
-  justify-content: space-between;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--border-soft);
-  gap: 12px;
+.account-empty__text {
+  font-size: 14px;
+  color: var(--text-muted);
+  max-width: 320px;
+  line-height: 1.5;
   word-break: break-word;
 }
-.track-modal__row:last-child { border-bottom: none; }
 
-.track-modal__label {
-  color: var(--text-faint);
+.account-empty__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 28px;
+  border-radius: 40px;
+  background: var(--accent-red);
+  color: #fff;
   font-size: 14px;
-  font-weight: 400;
-}
-.track-modal__value {
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 500;
-  text-align: right;
-  word-break: break-word;
-}
-.track-modal__value.highlight       { color: var(--accent); }
-.track-modal__value.status-completed { color: var(--success); }
-.track-modal__value.status-cancelled { color: var(--error); }
-.track-modal__value.status-active    { color: var(--accent); }
-
-.track-modal__track-code {
-  background: var(--p-surface-soft);
-  border-radius: 12px;
-  padding: 12px 16px;
-  text-align: center;
-  font-size: 16px;
   font-weight: 600;
-  color: var(--accent);
-  letter-spacing: 2px;
-  border: 1px solid var(--accent-line);
-  margin-top: 4px;
-  word-break: break-all;
-}
-.track-modal__track-code span {
-  color: var(--text-ghost);
-  font-weight: 400;
-  font-size: 12px;
-  letter-spacing: 0;
-  display: block;
-  margin-bottom: 4px;
-  text-transform: uppercase;
+  text-decoration: none;
+  margin-top: 8px;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+              background 0.25s, box-shadow 0.25s;
+  box-shadow: 0 4px 20px rgba(255, 46, 28, 0.2);
 }
 
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(30px) scale(0.95); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
+.account-empty__btn:hover {
+  background: #ff3d2e;
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 6px 28px rgba(255, 46, 28, 0.32);
 }
 
 /* ============================================
-   6. АДАПТИВ
+   7. ИНФОРМАЦИЯ ОБ АККАУНТЕ
    ============================================ */
-@media (max-width: 1024px) {
-  .order-card { flex-direction: column; align-items: stretch; gap: 6px; }
-  .order-product-card { flex-direction: row; align-items: center; }
-  .order-status-chain { min-width: unset; justify-content: flex-start; flex-wrap: wrap; gap: 2px; }
-  .chain-step { min-width: 36px; }
-  .chain-step .step-icon { width: 26px; height: 26px; }
-  .chain-step .step-icon svg { width: 22px; height: 22px; }
-  .chain-step .step-label { font-size: 7px; }
-  .chain-arrow svg { width: 12px; height: 12px; }
-  .order-actions { justify-content: flex-start; }
+.account-section--info {
+  padding: 24px 26px;
+  background: var(--bg-surface-soft);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-soft);
+  border-radius: 22px;
 }
 
-@media (max-width: 768px) {
-  .profile-wrapper { padding: 80px 16px 40px; }
-  .dashboard { padding: 24px 20px 20px; border-radius: 24px; }
-  .dashboard__header { flex-direction: row; align-items: center; gap: 12px; }
-  .dashboard__email { font-size: 14px; }
-  .orders-tab { padding: 6px 14px; font-size: 13px; }
-  .order-card__delivery { font-size: 11px; }
+.account-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
 
-  .track-modal { padding: 30px 24px 28px; }
-  .track-modal__header h3 { font-size: 19px; }
+.account-info__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border-faint);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.account-info__row:last-child {
+  border-bottom: none;
+}
+
+.account-info__row[hidden] { display: none !important; }
+
+.account-info__label {
+  font-size: 13px;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.account-info__value {
+  font-size: 15px;
+  color: var(--text);
+  font-weight: 500;
+  text-align: right;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* ============================================
+   8. КНОПКА ВЫХОДА
+   ============================================ */
+.account-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 14px 24px;
+  width: 100%;
+  border-radius: 40px;
+  border: 1px solid rgba(255, 46, 28, 0.2);
+  background: rgba(255, 46, 28, 0.04);
+  color: var(--accent-red);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.account-logout svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.account-logout:hover {
+  background: rgba(255, 46, 28, 0.1);
+  border-color: rgba(255, 46, 28, 0.4);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px rgba(255, 46, 28, 0.12);
+}
+
+.account-logout:active {
+  transform: scale(0.98);
+}
+
+/* ============================================
+   9. АДАПТИВ
+   ============================================ */
+@media (max-width: 768px) {
+  .account-page {
+    padding: 80px 16px 40px;
+  }
+
+  .account-container {
+    gap: 24px;
+  }
+
+  .account-header__title {
+    font-size: 28px;
+  }
+
+  .account-section__title {
+    font-size: 18px;
+  }
+
+  .account-section__title svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .account-order {
+    padding: 14px 16px;
+    gap: 12px;
+  }
+
+  .account-order__status {
+    font-size: 14px;
+  }
+
+  .account-order__total {
+    font-size: 15px;
+  }
+
+  .account-purchases {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+
+  .account-section--info {
+    padding: 20px 18px;
+  }
+
+  .account-info__row {
+    padding: 12px 0;
+  }
+
+  .account-info__label {
+    font-size: 12px;
+  }
+
+  .account-info__value {
+    font-size: 14px;
+  }
 }
 
 @media (max-width: 480px) {
-  .profile-wrapper { padding: 80px 12px 40px; }
-  .dashboard { padding: 18px 14px 16px; border-radius: 20px; }
-  .dashboard__header { flex-wrap: wrap; gap: 8px; }
-  .dashboard__email { font-size: 13px; width: 100%; }
-  .dashboard__orders { padding: 14px; }
+  .account-page {
+    padding: 70px 12px 30px;
+  }
 
-  .order-card { padding: 9px 10px; }
-  .order-card__name { font-size: 14px; }
-  .order-status-chain { gap: 2px; }
-  .chain-step { min-width: 30px; }
-  .chain-step .step-icon { width: 22px; height: 22px; }
-  .chain-step .step-icon svg { width: 18px; height: 18px; }
-  .chain-step .step-label { font-size: 6px; letter-spacing: 0.3px; }
-  .chain-arrow svg { width: 10px; height: 10px; }
-  .orders-tab { padding: 4px 12px; font-size: 12px; }
-  .order-card__delivery { font-size: 10px; padding: 1px 10px; }
-  .order-product-card { flex-wrap: wrap; }
-  .order-product-card__photo { width: 60px; height: 60px; flex-basis: 60px; }
-  .order-product-card .order-status-chain { order: 3; width: 100%; justify-content: space-between; }
-  .order-details-btn { margin-left: auto; padding: 7px 11px; font-size: 12px; }
-  .track-modal { padding: 24px 16px 20px; }
-  .track-modal__header h3 { font-size: 17px; }
-  .track-modal__row { flex-direction: column; gap: 4px; align-items: flex-start; }
-  .track-modal__value { text-align: left; }
+  .account-header__title {
+    font-size: 24px;
+  }
+
+  .account-header__email {
+    font-size: 13px;
+  }
+
+  .account-order {
+    flex-wrap: wrap;
+    padding: 12px 14px;
+  }
+
+  .account-order__total {
+    width: 100%;
+    text-align: right;
+  }
+
+  .account-purchases {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .purchase-card__name {
+    font-size: 13px;
+  }
+
+  .purchase-card__help {
+    padding: 6px 12px;
+    font-size: 12px;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .account-info__row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .account-info__value {
+    text-align: left;
+  }
+
+  .account-logout {
+    padding: 12px 20px;
+    font-size: 13px;
+  }
 }
-

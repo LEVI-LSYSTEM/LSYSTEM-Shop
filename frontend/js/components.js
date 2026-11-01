@@ -45,6 +45,9 @@ import {
 
 const COMPONENTS_BASE = '/components/';
 
+const LOGIN_PAGE  = '/pages/login.html';
+const ACCOUNT_PAGE = '/pages/account.html';
+
 // ============================================
 // 3. ЗАГРУЗКА HTML-ФРАГМЕНТОВ
 // ============================================
@@ -97,18 +100,38 @@ function updateCartBadge() {
 
 function updateAuthUI() {
   const user = Auth.getUser();
+  const loggedIn = !!user;
 
+  // email-подписи (если где-то есть)
   document.querySelectorAll('[data-auth-email]').forEach((el) => {
     el.textContent = user?.email ?? '';
   });
 
+  // Ссылка + метка в шапке
+  const authLink  = document.querySelector('[data-auth-link]');
+  const authLabel = document.querySelector('[data-auth-label]');
+
+  if (authLink) {
+    authLink.href  = loggedIn ? ACCOUNT_PAGE : LOGIN_PAGE;
+    authLink.title = loggedIn ? 'Аккаунт' : 'Войти';
+    authLink.setAttribute(
+      'aria-label',
+      loggedIn ? 'Аккаунт' : 'Войти'
+    );
+  }
+
+  if (authLabel) {
+    authLabel.textContent = loggedIn ? 'Account' : 'Sign in';
+  }
+
+  // Элементы внутри аккаунта/корзины (если есть)
   const accountEmail = document.getElementById('userEmail');
   const accountLogin = document.querySelector('.account-login');
   const accountLogout = document.getElementById('logoutBtn');
 
   if (accountEmail) accountEmail.textContent = user?.email ?? '';
-  if (accountLogin) accountLogin.style.display = user ? 'none' : 'inline-flex';
-  if (accountLogout) accountLogout.style.display = user ? 'inline-flex' : 'none';
+  if (accountLogin) accountLogin.style.display = loggedIn ? 'none' : 'inline-flex';
+  if (accountLogout) accountLogout.style.display = loggedIn ? 'inline-flex' : 'none';
 }
 
 // ============================================
@@ -316,7 +339,9 @@ function bindDataActions() {
     switch (action) {
       case 'login':
         e.preventDefault();
-        openModal('authModal');
+        // На странице аккаунта/корзины — уводим на отдельную страницу входа.
+        // Если хочешь модалку — верни openModal('authModal').
+        window.location.href = LOGIN_PAGE;
         break;
 
       case 'logout':
@@ -380,7 +405,6 @@ async function handleWelcomeParam() {
   const params = new URLSearchParams(window.location.search);
 
   if (params.get('welcome') === '1') {
-    // Просто показываем welcome — merge и sync сделает сам cart.ready()
     await Cart.ready();
     toast('Добро пожаловать!', 'success', 3000);
 
@@ -408,6 +432,7 @@ async function init() {
 
   // Ждём готовности cart (внутри произойдёт merge, если нужно)
   try { await Cart.ready(); } catch (e) {}
+
   // Данные витрины
   try {
     await Data.load();
@@ -424,7 +449,7 @@ async function init() {
 
   hydrateIcons();
 
-  ['callModal', 'buyModal', 'requisitesModal', 'authModal', 'checkoutModal']
+  ['callModal', 'buyModal', 'requisitesModal', 'authModal']
     .forEach(bindModal);
 
   renderFooterPartners();

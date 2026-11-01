@@ -1,91 +1,26 @@
 /* ============================================
    base.css — LSYSTEM
    Токены, ресеты, типографика, глобальные кнопки.
-  Светлая — по умолчанию. Тёмные токены сохранены для совместимости.
    ============================================
    ОГЛАВЛЕНИЕ
-    1.  ТЁМНАЯ ТЕМА
-    2.  СВЕТЛАЯ ТЕМА (по умолчанию)
-     3.  РЕСЕТ
-     4.  ТИПОГРАФИКА
-     5.  УТИЛИТЫ (clamp / hidden / sr-only)
-     6.  УНИФИЦИРОВАННЫЕ КНОПКИ (.btn, .btn--primary, .btn--ghost, .btn--icon, .btn--soft)
-     7.  УНИФИЦИРОВАННЫЕ КАРТОЧКИ (.card-surface)
-     8.  УНИФИЦИРОВАННЫЕ ЦЕНЫ (.price-tag, .price-old, .price-badge)
-     9.  ПЛЕЙСХОЛДЕР ИЗОБРАЖЕНИЙ (.img-fallback, .img-placeholder)
-     10. СКРОЛЛБАР
-     11. ПЕРЕХОД ТЕМЫ
+    1.  ТОКЕНЫ (светлая тема)
+    2.  РЕСЕТ
+    3.  ТИПОГРАФИКА
+    4.  УТИЛИТЫ (clamp / hidden / sr-only)
+    5.  УНИФИЦИРОВАННЫЕ КНОПКИ (.btn, .btn--primary, .btn--ghost, .btn--icon, .btn--soft)
+    6.  УНИФИЦИРОВАННЫЕ КАРТОЧКИ (.card-surface)
+    7.  УНИФИЦИРОВАННОЕ ФОТО ТОВАРА (.product-photo)
+    8.  УНИФИЦИРОВАННЫЕ ЦЕНЫ (.price-tag, .price-old, .price-badge)
+    9.  ПЛЕЙСХОЛДЕР ИЗОБРАЖЕНИЙ (.img-fallback, .img-placeholder)
+    10. СКРОЛЛБАР
+    11. ПЕРЕХОД ТЕМЫ
    ============================================ */
 
 /* ============================================
-   1. ТЁМНАЯ ТЕМА (по умолчанию)
+   1. ТОКЕНЫ
    ============================================ */
-[data-theme="dark"] {
-  /* --- Фоны --- */
-  --bg:            #0a0a0a;
-  --bg-alt:        #0d0d0d;
-  --bg-footer:     #080808;
-  --bg-panel:      #1a1a1a;
-  --bg-card:       #262626;
-  --bg-input:      #2a2a2a;
-  --bg-hover:      #2d2d2d;
-  --bg-surface:    rgba(20, 20, 20, 0.75);
-  --bg-surface-2:  rgba(20, 20, 20, 0.55);
-  --bg-surface-3:  rgba(20, 20, 20, 0.4);
-  --bg-surface-soft: rgba(20, 20, 20, 0.6);
-
-  /* --- Текст --- */
-  --text:          #f0ece6;
-  --text-base:     #e0e0e0;
-  --text-dim:      rgba(255, 255, 255, 0.6);
-  --text-muted:    rgba(255, 255, 255, 0.4);
-  --text-faint:    rgba(255, 255, 255, 0.3);
-  --text-ghost:    rgba(255, 255, 255, 0.15);
-  --text-invisible: rgba(255, 255, 255, 0.06);
-
-  /* --- Акценты --- */
-  --accent:        #d4b48c;
-  --accent-soft:   #f0e6d0;
-  --accent-dim:    rgba(212, 180, 140, 0.08);
-  --accent-line:   rgba(212, 180, 140, 0.15);
-  --accent-red:    #ff2e1c;
-  --accent-red-dim: rgba(255, 46, 28, 0.12);
-
-  /* --- Статусы --- */
-  --success:       #66dd88;
-  --error:         #ff4a4a;
-  --warning:       #ffcc44;
-
-  /* --- Границы --- */
-  --border:        rgba(255, 255, 255, 0.04);
-  --border-soft:   rgba(255, 255, 255, 0.03);
-  --border-faint:  rgba(255, 255, 255, 0.02);
-  --border-accent: rgba(212, 180, 140, 0.08);
-
-  /* --- Скругления --- */
-  --r-xs:   6px;
-  --r-sm:   10px;
-  --r-md:   16px;
-  --r-lg:   20px;
-  --r-xl:   24px;
-  --r-2xl:  32px;
-  --r-pill: 60px;
-
-  /* --- Тени --- */
-  --shadow-sm:    0 4px 16px rgba(0, 0, 0, 0.4);
-  --shadow-md:    0 8px 40px rgba(0, 0, 0, 0.5);
-  --shadow-lg:    0 30px 80px rgba(0, 0, 0, 0.7);
-  --shadow-strong: 0 40px 80px rgba(0, 0, 0, 0.8);
-
-  color-scheme: dark;
-}
-
-/* ============================================
-   2. СВЕТЛАЯ ТЕМА
-   ============================================ */
-[data-theme="light"],
 :root {
-  --bg:            #f5f7f5;
+  --bg:            #fff7e7;
   --bg-alt:        #eef1ef;
   --bg-footer:     #e8ecea;
   --bg-panel:      #edf0ee;
@@ -121,35 +56,41 @@
   --border-faint:  rgba(76, 89, 82, 0.06);
   --border-accent: rgba(150, 120, 88, 0.22);
 
+  --r-xs:   6px;
+  --r-sm:   10px;
+  --r-md:   16px;
+  --r-lg:   20px;
+  --r-xl:   24px;
+  --r-2xl:  32px;
+  --r-pill: 60px;
+
   --shadow-sm:    0 4px 16px rgba(52, 58, 55, 0.10);
   --shadow-md:    0 8px 40px rgba(52, 58, 55, 0.14);
   --shadow-lg:    0 30px 80px rgba(52, 58, 55, 0.18);
   --shadow-strong: 0 40px 80px rgba(52, 58, 55, 0.22);
 
-  /* Hero-специфичные (ранее в layout.css) */
   --hero-char-fill: #fa4f3f;
 
   color-scheme: light;
 }
 
-/* Neutral surfaces for components with their own backgrounds */
-[data-theme="light"] .img-placeholder,
-[data-theme="light"] .modal,
-[data-theme="light"] .account-card,
-[data-theme="light"] .order-card {
+.img-placeholder,
+.modal,
+.account-card,
+.order-card {
   background-color: rgba(246, 248, 246, 0.94);
   border-color: rgba(76, 89, 82, 0.12);
 }
 
-[data-theme="light"] input,
-[data-theme="light"] textarea,
-[data-theme="light"] select {
+input,
+textarea,
+select {
   background-color: rgba(235, 239, 236, 0.92);
   color: var(--text);
 }
 
 /* ============================================
-   3. РЕСЕТ
+   2. РЕСЕТ
    ============================================ */
 * {
   margin: 0;
@@ -159,6 +100,8 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-line) transparent;
 }
 
 body {
@@ -205,7 +148,7 @@ svg {
 }
 
 /* ============================================
-   4. ТИПОГРАФИКА
+   3. ТИПОГРАФИКА
    ============================================ */
 h1, h2, h3, h4, h5, h6 {
   font-weight: 700;
@@ -214,7 +157,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* ============================================
-   5. УТИЛИТЫ
+   4. УТИЛИТЫ
    ============================================ */
 .hidden { display: none !important; }
 
@@ -229,7 +172,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* ============================================
-   6. УНИФИЦИРОВАННЫЕ КНОПКИ
+   5. УНИФИЦИРОВАННЫЕ КНОПКИ
    ============================================ */
 
 .btn {
@@ -261,7 +204,6 @@ h1, h2, h3, h4, h5, h6 {
   cursor: default;
 }
 
-/* --- Primary — красная (главные CTA) --- */
 .btn--primary {
   background: var(--accent-red);
   color: #ffffff;
@@ -275,7 +217,6 @@ h1, h2, h3, h4, h5, h6 {
 }
 .btn--primary:active { transform: scale(0.96); }
 
-/* --- Secondary — бежевая --- */
 .btn--secondary {
   background: var(--accent);
   color: #0a0a0a;
@@ -286,7 +227,6 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: 0 4px 24px rgba(212, 180, 140, 0.15);
 }
 
-/* --- Ghost — прозрачная с бордером --- */
 .btn--ghost {
   background: rgba(255, 255, 255, 0.02);
   border-color: var(--border-accent);
@@ -298,8 +238,6 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--accent);
 }
 
-/* --- Soft — «как реквизиты в футере» (полупрозрачная, тонкая) --- */
-/*  Используется для: партнёрской формы, скачивания реквизитов и т.п. */
 .btn--soft {
   display: inline-flex;
   align-items: center;
@@ -345,7 +283,6 @@ h1, h2, h3, h4, h5, h6 {
 }
 .btn--soft:hover svg { transform: rotate(-5deg) scale(1.1); }
 
-/* --- Soft красный — «как реквизиты, но красное» (submit партнёрской формы) --- */
 .btn--soft-red {
   display: inline-flex;
   align-items: center;
@@ -395,7 +332,6 @@ h1, h2, h3, h4, h5, h6 {
 }
 .btn--soft-red:hover svg { transform: rotate(-5deg) scale(1.1); }
 
-/* --- Icon --- */
 .btn--icon {
   width: 40px;
   height: 40px;
@@ -418,7 +354,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* ============================================
-   7. УНИФИЦИРОВАННЫЕ КАРТОЧКИ
+   6. УНИФИЦИРОВАННЫЕ КАРТОЧКИ
    ============================================ */
 .card-surface {
   background: var(--bg-surface-soft);
@@ -428,20 +364,13 @@ h1, h2, h3, h4, h5, h6 {
   -webkit-backdrop-filter: blur(8px);
 }
 
-[data-theme="light"] .card-surface {
-  background: rgba(246, 248, 246, 0.84);
-  border-color: rgba(76, 89, 82, 0.10);
-}
-
 /* ============================================
-   7.1. УНИФИЦИРОВАННОЕ ФОТО ТОВАРА — 1:1
-   Единый формат квадрата для всех карточек товара.
-   Меняешь здесь — меняется везде.
+   7. УНИФИЦИРОВАННОЕ ФОТО ТОВАРА — 1:1
    ============================================ */
 .product-photo {
   aspect-ratio: 1 / 1;
   width: 100%;
-  background: linear-gradient(145deg, #1e1e1e, #121212);
+  background: linear-gradient(145deg, #eef1ef, #e1e7e3);
   border-radius: var(--r-md);
   display: flex;
   align-items: center;
@@ -449,10 +378,6 @@ h1, h2, h3, h4, h5, h6 {
   overflow: hidden;
   position: relative;
   flex-shrink: 0;
-}
-
-[data-theme="light"] .product-photo {
-  background: linear-gradient(145deg, #eef1ef, #e1e7e3);
 }
 
 .product-photo img {
@@ -514,18 +439,13 @@ h1, h2, h3, h4, h5, h6 {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(145deg, #1e1e1e, #121212);
-  color: var(--text-invisible);
+  background: linear-gradient(145deg, #eef1ef, #e1e7e3);
+  color: rgba(52, 58, 55, 0.24);
 }
 .img-placeholder svg {
   width: 50%;
   height: 50%;
   opacity: 0.25;
-}
-
-[data-theme="light"] .img-placeholder {
-  background: linear-gradient(145deg, #eef1ef, #e1e7e3);
-  color: rgba(52, 58, 55, 0.24);
 }
 
 .img-fallback {
@@ -546,16 +466,29 @@ h1, h2, h3, h4, h5, h6 {
    10. СКРОЛЛБАР
    ============================================ */
 ::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+  width: 6px;
+  height: 6px;
 }
-::-webkit-scrollbar-track { background: transparent; }
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
 ::-webkit-scrollbar-thumb {
-  background: rgba(212, 180, 140, 0.15);
-  border-radius: 4px;
+  background: var(--accent-line);
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background-clip: padding-box;
+  transition: background 0.25s ease;
 }
+
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(212, 180, 140, 0.3);
+  background: var(--accent);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 /* ============================================

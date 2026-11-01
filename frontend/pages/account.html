@@ -3,32 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Bag — LSYSTEM</title>
+  <title>Аккаунт — LSYSTEM</title>
 
-  <meta http-equiv="refresh" content="0;url=/pages/cart.html">
-  <script>
-    window.location.replace('/pages/cart.html' + window.location.search + window.location.hash);
-  </script>
-
-  <!-- Favicon -->
   <link rel="icon" type="image/png" sizes="32x32" href="/styles/logo.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/styles/logo.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/styles/logo.png">
   <link rel="shortcut icon" href="/styles/logo.png">
 
-  <!-- Meta -->
   <meta name="theme-color" content="#f5f7f5">
-  <meta name="description" content="Личный кабинет LSYSTEM — управление заказами.">
+  <meta name="description" content="Личный кабинет LSYSTEM.">
   <meta name="robots" content="noindex, nofollow">
 
-  <!-- Styles -->
   <link rel="stylesheet" href="/styles/base.css">
   <link rel="stylesheet" href="/styles/layout.css">
   <link rel="stylesheet" href="/styles/components.css">
   <link rel="stylesheet" href="/styles/pages/common.css">
   <link rel="stylesheet" href="/styles/pages/account.css">
 
-  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
@@ -38,104 +29,97 @@
   <div id="header-placeholder"></div>
   <div id="modals-placeholder"></div>
 
-  <!-- ============================================
-       ЛИЧНЫЙ КАБИНЕТ
-       ============================================ -->
-  <div class="profile-wrapper" id="profileWrapper">
-    <div class="dashboard" id="dashboard">
+  <main class="account-page">
+    <div class="account-container">
 
-      <!-- Шапка ЛК -->
-      <div class="dashboard__header">
-        <div class="dashboard__identity">
-          <span class="dashboard__eyebrow">ЛИЧНЫЙ КАБИНЕТ</span>
-          <div class="dashboard__email" id="userEmail"></div>
-        </div>
-        <div class="dashboard__actions">
-          <button class="account-login" type="button" data-action="login">
-            <span data-icon="login"></span>
-            <span>Войти</span>
-          </button>
-          <button class="logout" id="logoutBtn" type="button" style="display:none" data-action="logout">
-            <span data-icon="logout"></span>
-            <span>Выйти</span>
-          </button>
-        </div>
-      </div>
+      <!-- ============================================
+           ЗАГОЛОВОК
+           ============================================ -->
+      <header class="account-header">
+        <span class="account-header__eyebrow">ЛИЧНЫЙ КАБИНЕТ</span>
+        <h1 class="account-header__title">Аккаунт</h1>
+        <p class="account-header__email" id="accountHeaderEmail"></p>
+      </header>
 
-      <!-- Заказы -->
-      <div class="dashboard__orders account-card" id="ordersBlock">
-        <div class="dashboard__orders-title">
+      <!-- ============================================
+           АКТИВНЫЕ ЗАКАЗЫ
+           ============================================ -->
+      <section class="account-section" id="activeOrdersSection" hidden>
+        <div class="account-section__head">
+          <h2 class="account-section__title">
+            <span data-icon="truck"></span>
+            <span>Активные заказы</span>
+            <span class="account-section__badge" id="activeOrdersCount">0</span>
+          </h2>
+        </div>
+        <div class="account-orders" id="activeOrdersList"></div>
+      </section>
+
+      <!-- ============================================
+           ВАШИ ПОКУПКИ
+           ============================================ -->
+      <section class="account-section" id="purchasesSection" hidden>
+        <div class="account-section__head">
+          <h2 class="account-section__title">
+            <span data-icon="package"></span>
+            <span>Ваши покупки</span>
+            <span class="account-section__badge" id="purchasesCount">0</span>
+          </h2>
+        </div>
+        <div class="account-purchases" id="purchasesList"></div>
+      </section>
+
+      <!-- ============================================
+           ПУСТОЕ СОСТОЯНИЕ (если заказов нет)
+           ============================================ -->
+      <section class="account-empty" id="accountEmpty" hidden>
+        <div class="account-empty__icon">
           <span data-icon="package"></span>
-          <span>Мои заказы</span>
-          <span class="badge" id="ordersCount">0</span>
+        </div>
+        <h2 class="account-empty__title">Пока нет заказов</h2>
+        <p class="account-empty__text">Здесь появятся ваши заказы и покупки</p>
+        <a href="/index.html" class="account-empty__btn">Перейти в магазин</a>
+      </section>
+
+      <!-- ============================================
+           ИНФОРМАЦИЯ ОБ АККАУНТЕ
+           ============================================ -->
+      <section class="account-section account-section--info">
+        <div class="account-section__head">
+          <h2 class="account-section__title">
+            <span data-icon="user"></span>
+            <span>Информация об аккаунте</span>
+          </h2>
         </div>
 
-        <div class="orders-tabs" id="ordersTabs">
-          <button class="orders-tab active" data-tab="active" type="button">
-            Актуальные <span class="count" id="activeCount"></span>
-          </button>
-          <button class="orders-tab" data-tab="completed" type="button">
-            Завершённые <span class="count" id="completedCount"></span>
-          </button>
-        </div>
-
-        <div class="orders-list" id="ordersList">
-          <div class="empty-state">
-            <span class="icon" data-icon="package"></span>
-            У вас пока нет заказов
+        <div class="account-info">
+          <div class="account-info__row">
+            <span class="account-info__label">Email</span>
+            <span class="account-info__value" id="accountInfoEmail">—</span>
+          </div>
+          <div class="account-info__row" id="accountInfoPhoneRow" hidden>
+            <span class="account-info__label">Телефон</span>
+            <span class="account-info__value" id="accountInfoPhone">—</span>
+          </div>
+          <div class="account-info__row" id="accountInfoAddressRow" hidden>
+            <span class="account-info__label">Адрес доставки</span>
+            <span class="account-info__value" id="accountInfoAddress">—</span>
           </div>
         </div>
-      </div>
+
+        <button class="account-logout" type="button" id="accountLogoutBtn">
+          <span data-icon="logout"></span>
+          <span>Выйти из аккаунта</span>
+        </button>
+      </section>
 
     </div>
-  </div>
-
-  <!-- ============================================
-       ПОДРОБНОСТИ ЗАКАЗА
-       ============================================ -->
-  <div class="track-modal-overlay" id="trackModalOverlay">
-    <div class="track-modal">
-      <button class="track-modal__close" type="button" data-modal-close aria-label="Закрыть">
-        <span data-icon="close"></span>
-      </button>
-      <div class="track-modal__header">
-        <span data-icon="package"></span>
-        <h3>Подробности заказа</h3>
-      </div>
-      <div class="track-modal__body">
-        <div class="track-modal__row">
-          <span class="track-modal__label">Номер заказа</span>
-          <span class="track-modal__value highlight" id="trackOrderId">—</span>
-        </div>
-        <div class="track-modal__row">
-          <span class="track-modal__label">Дата</span>
-          <span class="track-modal__value" id="trackDate">—</span>
-        </div>
-        <div class="track-modal__row">
-          <span class="track-modal__label">Статус</span>
-          <span class="track-modal__value" id="trackStatus">—</span>
-        </div>
-        <div class="track-modal__row">
-          <span class="track-modal__label">Сумма</span>
-          <span class="track-modal__value" id="trackTotal">—</span>
-        </div>
-        <div class="track-modal__row">
-          <span class="track-modal__label">Позиций</span>
-          <span class="track-modal__value" id="trackItems">—</span>
-        </div>
-        <div class="track-modal__items" id="trackOrderItems"></div>
-        <div class="track-modal__track-code">
-          <span>Трек-номер</span>
-          LS-<span id="trackCode">XXXX-XXXX</span>
-        </div>
-      </div>
-    </div>
-  </div>
+  </main>
 
   <div id="footer-placeholder"></div>
 
   <script type="module" src="/js/components.js"></script>
-  <script type="module" src="/js/account.js"></script>
+  <script type="module" src="/js/account-page.js"></script>
 
 </body>
 </html>
