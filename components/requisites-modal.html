@@ -1,0 +1,81 @@
+<!-- ===== МОДАЛКА РЕКВИЗИТОВ ===== -->
+<div class="modal-overlay" id="requisitesModal">
+    <div class="modal modal--requisites">
+        <button class="modal__close" id="requisitesModalClose" aria-label="Закрыть окно"><svg class="icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="../assets/icons.svg#icon-close"></use></svg></button>
+        <div class="modal__content">
+            <div class="requisites-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#d4b48c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="M8 12h8"/>
+                    <path d="M10 16h4"/>
+                    <path d="M2 8h20"/>
+                </svg>
+            </div>
+            <h2 class="modal__title">Реквизиты для B2B</h2>
+            <p class="modal__subtitle">Для заключения контрактов и выставления счетов</p>
+
+            <div class="requisites-grid">
+                <div class="requisites-item">
+                    <span class="requisites-label">Полное наименование</span>
+                    <span class="requisites-value">ООО «ЛСИСТЕМ»</span>
+                </div>
+                <div class="requisites-item">
+                    <span class="requisites-label">ИНН</span>
+                    <span class="requisites-value">7701234567</span>
+                </div>
+                <div class="requisites-item">
+                    <span class="requisites-label">КПП</span>
+                    <span class="requisites-value">770101001</span>
+                </div>
+                <div class="requisites-item">
+                    <span class="requisites-label">ОГРН</span>
+                    <span class="requisites-value">1234567890123</span>
+                </div>
+                <div class="requisites-item">
+                    <span class="requisites-label">Расчётный счёт</span>
+                    <span class="requisites-value">40702810123450000001</span>
+                </div>
+                <div class="requisites-item">
+                    <span class="requisites-label">Банк</span>
+                    <span class="requisites-value">ПАО «СБЕРБАНК» г. Москва</span>
+                </div>
+                <div class="requisites-item">
+                    <span class="requisites-label">БИК</span>
+                    <span class="requisites-value">044525225</span>
+                </div>
+                <div class="requisites-item">
+                    <span class="requisites-label">Корреспондентский счёт</span>
+                    <span class="requisites-value">30101810400000000225</span>
+                </div>
+                <div class="requisites-item">
+                    <span class="requisites-label">Юридический адрес</span>
+                    <span class="requisites-value">123456, г. Москва, ул. Звуковая, д. 7, офис 301</span>
+                </div>
+                <div class="requisites-item">
+                    <span class="requisites-label">Почтовый адрес</span>
+                    <span class="requisites-value">123456, г. Москва, ул. Звуковая, д. 7, офис 301</span>
+                </div>
+            </div>
+
+            <div class="requisites-actions">
+                <button class="requisites-btn requisites-btn--copy" id="copyRequisitesBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    Скопировать все
+                </button>
+                <button class="requisites-btn requisites-btn--download" id="downloadRequisitesBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    Скачать PDF
+                </button>
+            </div>
+
+            <p class="requisites-note">Для получения подписанного договора свяжитесь с нашим менеджером</p>
+        </div>
+    </div>
+</div>

@@ -1,16 +1,30 @@
+# LSYSTEM — демо-магазин акустики
 
-# LSYSTEM Shop
+Статический сайт на HTML, CSS и JavaScript. Для локального демо не нужны сборщик, npm или серверная часть: каталог загружается из `mainpage/js/demo-data.js` и работает непосредственно на GitHub Pages.
 
-A demo online store project
+## Запуск локально
 
-## License
+Откройте `index.html` в браузере или запустите любой статический HTTP-сервер из корня проекта. HTTP-сервер предпочтительнее для корректной загрузки общих HTML-компонентов.
 
-This project is licensed under the Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0) License.
+## Публикация на GitHub Pages
 
-You are free to:
-- Share and adapt the project, as long as you give appropriate credit.
+1. Загрузите проект в GitHub-репозиторий.
+2. В **Settings → Pages → Build and deployment** выберите **GitHub Actions**.
+3. Опубликуйте изменения в ветку `main` или `master` либо запустите workflow **Deploy static site to GitHub Pages** вручную.
+4. После успешного workflow сайт будет доступен по адресу GitHub Pages репозитория. Корневой `index.html` перенаправит на `mainpage/index.html`.
 
-You may not:
-- Use the project for commercial purposes.
+Workflow публикует статические файлы напрямую, поэтому проект корректно работает и в репозитории вида `https://username.github.io/repository/`.
 
-Learn more: https://creativecommons.org/licenses/by-nc/4.0/legalcode
+## Данные
+
+- Демо-каталог, категории, подкатегории и партнёры: `mainpage/js/demo-data.js`.
+- Магазин полностью статический: товары и категории берутся из `mainpage/js/demo-data.js`; внешний backend и сетевые запросы для каталога не нужны.
+- В демо используются условные товары и цены. Замените их на реальные данные, которые можно публиковать.
+
+## Структура
+
+- `mainpage/` — главная страница, каталог, партнёрская страница и клиентский JavaScript.
+- `Catalog/` — карточка товара.
+- `Account/` — корзина и личный кабинет.
+- `helper/` — страница помощи.
+- `components/` — общие HTML-компоненты.

@@ -1,0 +1,685 @@
+/* ============================================
+   catalog.css — Стили для каталога и страницы товара
+   ============================================ */
+
+/* ============================================
+   1. ОБЩИЕ СТИЛИ ДЛЯ СТРАНИЦЫ ТОВАРА
+   ============================================ */
+.product-page {
+    padding: 100px 20px 60px;
+    min-height: 100vh;
+    background: #0a0a0a;
+}
+
+.product-wrapper {
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+/* ============================================
+   2. ХЛЕБНЫЕ КРОШКИ
+   ============================================ */
+.product-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.15);
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.product-breadcrumb a {
+    color: rgba(255, 255, 255, 0.25);
+    transition: color 0.2s;
+    text-decoration: none;
+}
+
+.product-breadcrumb a:hover {
+    color: #d4b48c;
+}
+
+.product-breadcrumb-current {
+    color: #d4b48c;
+}
+
+/* ============================================
+   3. ЛЕЙАУТ СТРАНИЦЫ ТОВАРА
+   ============================================ */
+.product-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 50px;
+}
+
+/* ============================================
+   4. ГАЛЕРЕЯ
+   ============================================ */
+.product-gallery {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.product-gallery-main {
+    aspect-ratio: 1/1;
+    background: linear-gradient(145deg, #1a1a1a, #0f0f0f);
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease;
+    overflow: hidden;
+    position: relative;
+}
+
+.product-gallery-main svg {
+    width: 60%;
+    height: 60%;
+    opacity: 0.3;
+}
+
+.product-gallery-thumbs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.product-gallery-item {
+    aspect-ratio: 1/1;
+    background: linear-gradient(145deg, #161616, #0e0e0e);
+    border-radius: 16px;
+    border: 2px solid transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+}
+
+.product-gallery-item svg {
+    width: 50%;
+    height: 50%;
+    opacity: 0.25;
+}
+
+.product-gallery-item:hover {
+    border-color: rgba(212, 180, 140, 0.1);
+    background: #1a1a1a;
+}
+
+.product-gallery-item.active {
+    border-color: #d4b48c;
+    background: rgba(212, 180, 140, 0.04);
+}
+
+.product-gallery-item.active svg {
+    opacity: 0.4;
+}
+
+/* ============================================
+   5. ИНФОРМАЦИЯ О ТОВАРЕ
+   ============================================ */
+.product-info {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.product-header {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.product-title {
+    font-size: 36px;
+    font-weight: 700;
+    color: #f0ece6;
+    letter-spacing: 0.5px;
+    line-height: 1.1;
+}
+
+.product-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.product-badge {
+    padding: 2px 14px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.product-badge--new {
+    background: rgba(255, 46, 28, 0.12);
+    color: #ff2e1c;
+    border: 1px solid rgba(255, 46, 28, 0.08);
+}
+
+.product-stock {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.product-stock--in {
+    color: #66dd88;
+}
+
+.product-stock--out {
+    color: #ff4444;
+}
+
+.product-brand {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.15);
+    letter-spacing: 0.5px;
+}
+
+/* ============================================
+   БЛОК ЦЕН (обновлённый)
+   ============================================ */
+.product-price-block {
+    padding: 16px 0 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+.product-demo-note {
+    margin: 8px 0 0;
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* ——— Диапазон цен (мин — рекомендованная) ——— */
+.product-price-range {
+    font-size: 14px;
+    color: #d4b48c;
+    margin-bottom: 4px;
+    letter-spacing: 0.3px;
+    font-weight: 400;
+    opacity: 0.6;
+}
+
+.product-price-range span {
+    color: #d4b48c;
+    font-weight: 500;
+}
+
+/* ——— Рекомендованная цена (ГЛАВНАЯ) ——— */
+.product-price-current {
+    font-size: 38px;
+    font-weight: 800;
+    color: #f0ece6;
+    letter-spacing: -0.5px;
+    text-shadow: 0 0 40px rgba(255, 255, 255, 0.02);
+}
+
+.product-price-note {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.04);
+    margin-top: 4px;
+}
+
+/* ============================================
+   7. ОПИСАНИЕ
+   ============================================ */
+.product-description {
+    font-size: 16px;
+    line-height: 1.8;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+/* ============================================
+   8. КНОПКИ ДЕЙСТВИЙ
+   ============================================ */
+.product-actions {
+    display: flex;
+    gap: 12px;
+    margin: 4px 0;
+}
+
+.product-buy-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px 32px;
+    border-radius: 60px;
+    border: none;
+    background: #ff2e1c;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    cursor: pointer;
+    box-shadow: 0 4px 24px rgba(255, 46, 28, 0.15);
+}
+
+.product-buy-btn:hover {
+    background: #d4b48c;
+    color: #0a0a0a;
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 8px 40px rgba(212, 180, 140, 0.15);
+}
+
+.product-buy-btn:active {
+    transform: scale(0.94);
+}
+
+.product-buy-btn svg {
+    flex-shrink: 0;
+}
+
+.product-fav-btn {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    background: rgba(255, 255, 255, 0.01);
+    color: rgba(255, 255, 255, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.product-fav-btn:hover {
+    border-color: rgba(212, 180, 140, 0.08);
+    background: rgba(212, 180, 140, 0.02);
+    color: #d4b48c;
+}
+
+.product-fav-btn.active {
+    border-color: rgba(255, 46, 28, 0.1);
+    background: rgba(255, 46, 28, 0.03);
+    color: #ff2e1c;
+}
+
+.product-fav-btn:active {
+    transform: scale(0.88);
+}
+
+/* ============================================
+   9. ХАРАКТЕРИСТИКИ
+   ============================================ */
+.product-specs {
+    background: rgba(255, 255, 255, 0.01);
+    border-radius: 16px;
+    padding: 20px 24px;
+    border: 1px solid rgba(255, 255, 255, 0.01);
+}
+
+.product-specs-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #d4b48c;
+    margin-bottom: 14px;
+    letter-spacing: 0.5px;
+}
+
+.product-spec-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.01);
+}
+
+.product-spec-item:last-child {
+    border-bottom: none;
+}
+
+.product-spec-label {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.2);
+}
+
+.product-spec-value {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.5);
+    font-weight: 500;
+}
+
+/* ============================================
+   10. ОСОБЕННОСТИ
+   ============================================ */
+.product-features {
+    background: rgba(255, 255, 255, 0.01);
+    border-radius: 16px;
+    padding: 20px 24px;
+    border: 1px solid rgba(255, 255, 255, 0.01);
+}
+
+.product-features-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #d4b48c;
+    margin-bottom: 12px;
+    letter-spacing: 0.5px;
+}
+
+.product-features-list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.product-features-list li {
+    padding-left: 24px;
+    position: relative;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.4);
+    line-height: 1.5;
+}
+
+.product-features-list li::before {
+    content: '✦';
+    position: absolute;
+    left: 0;
+    color: #d4b48c;
+    font-size: 12px;
+}
+
+/* ============================================
+   11. ТОВАР НЕ НАЙДЕН
+   ============================================ */
+.product-not-found {
+    text-align: center;
+    padding: 80px 20px;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.product-not-found h2 {
+    font-size: 32px;
+    color: #d4b48c;
+    margin-bottom: 12px;
+}
+
+.product-not-found p {
+    font-size: 18px;
+    color: rgba(255, 255, 255, 0.2);
+    margin-bottom: 24px;
+}
+
+.product-back-link {
+    display: inline-block;
+    padding: 12px 32px;
+    border-radius: 60px;
+    border: 1px solid rgba(212, 180, 140, 0.08);
+    color: #d4b48c;
+    font-weight: 500;
+    transition: all 0.3s;
+    text-decoration: none;
+}
+
+.product-back-link:hover {
+    background: #d4b48c;
+    color: #0a0a0a;
+}
+
+/* ============================================
+   12. УВЕДОМЛЕНИЕ
+   ============================================ */
+.product-notification {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10000;
+    background: rgba(20, 20, 20, 0.95);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(212, 180, 140, 0.06);
+    border-radius: 16px;
+    padding: 16px 24px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+    transition: all 0.3s ease;
+    min-width: 300px;
+    max-width: 90vw;
+}
+
+.product-notification-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    color: #f0ece6;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.product-notification-content a {
+    color: #d4b48c;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 6px 16px;
+    border-radius: 30px;
+    border: 1px solid rgba(212, 180, 140, 0.06);
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.product-notification-content a:hover {
+    background: rgba(212, 180, 140, 0.04);
+    border-color: rgba(212, 180, 140, 0.08);
+}
+
+/* ============================================
+   13. АДАПТИВ
+   ============================================ */
+@media (max-width: 1024px) {
+    .product-layout {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+    .product-gallery-main {
+        aspect-ratio: 4/3;
+    }
+}
+
+@media (max-width: 768px) {
+    .product-page {
+        padding: 80px 16px 40px;
+    }
+    .product-title {
+        font-size: 28px;
+    }
+    .product-price-current {
+        font-size: 30px;
+    }
+    .product-price-old {
+        font-size: 16px;
+    }
+    .product-price-badge {
+        font-size: 11px;
+        padding: 3px 12px;
+    }
+    .product-actions {
+        flex-wrap: wrap;
+    }
+    .product-buy-btn {
+        font-size: 16px;
+        padding: 14px 24px;
+    }
+    .product-fav-btn {
+        width: 52px;
+        height: 52px;
+    }
+    .product-gallery-thumbs {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+    }
+    .product-price-range {
+        font-size: 13px;
+    }
+    .product-price-recommended {
+        font-size: 13px;
+    }
+    .product-price-recommended span {
+        font-size: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .product-page {
+        padding: 70px 12px 30px;
+    }
+    .product-title {
+        font-size: 22px;
+    }
+    .product-price-current {
+        font-size: 26px;
+    }
+    .product-price-old {
+        font-size: 15px;
+    }
+    .product-price-badge {
+        font-size: 10px;
+        padding: 2px 10px;
+    }
+    .product-price-range {
+        font-size: 12px;
+    }
+    .product-price-recommended {
+        font-size: 12px;
+    }
+    .product-price-recommended span {
+        font-size: 14px;
+    }
+    .product-buy-btn {
+        font-size: 14px;
+        padding: 12px 20px;
+    }
+    .product-fav-btn {
+        width: 48px;
+        height: 48px;
+    }
+    .product-specs,
+    .product-features {
+        padding: 16px;
+    }
+    .product-notification {
+        bottom: 16px;
+        min-width: auto;
+        width: 92vw;
+        padding: 14px 18px;
+    }
+    .product-notification-content {
+        font-size: 13px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .product-gallery-thumbs {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+    }
+}
+
+/* ============================================
+   АНИМАЦИЯ КНОПКИ "КУПИТЬ" (сдержанная)
+   ============================================ */
+
+.product-buy-btn {
+    position: relative;
+    overflow: hidden;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px 32px;
+    border-radius: 60px;
+    border: none;
+    background: #ff2e1c;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    cursor: pointer;
+    box-shadow: 0 4px 24px rgba(255, 46, 28, 0.12);
+}
+
+/* ——— Волновая анимация при наведении ——— */
+.product-buy-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+    transition: left 0.5s ease;
+}
+
+.product-buy-btn:hover::before {
+    left: 100%;
+}
+
+/* ——— Ховер ——— */
+.product-buy-btn:hover {
+    background: #d4b48c;
+    color: #0a0a0a;
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 8px 40px rgba(212, 180, 140, 0.15);
+}
+
+/* ——— Активное состояние ——— */
+.product-buy-btn:active {
+    transform: scale(0.94);
+}
+
+/* ——— Иконка при ховере ——— */
+.product-buy-btn svg {
+    flex-shrink: 0;
+    transition: transform 0.3s ease;
+}
+
+.product-buy-btn:hover svg {
+    transform: rotate(-5deg) scale(1.1);
+}
+
+/* ============================================
+   БОЛЬШАЯ ЦЕНА НА СТРАНИЦЕ ТОВАРА
+   ============================================ */
+.product-price--large {
+    font-size: 42px;
+    font-weight: 800;
+    color: #d4b48c;
+    letter-spacing: 1px;
+    padding: 4px 0;
+}
+
+.product-price-block {
+    padding: 16px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+/* Адаптив */
+@media (max-width: 768px) {
+    .product-price--large {
+        font-size: 34px;
+    }
+}
+
+@media (max-width: 480px) {
+    .product-price--large {
+        font-size: 28px;
+    }
+}

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LSYSTEM — ЗВУК. ВЕЗДЕ</title>
+
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="../helper/helper.css">
+    <link rel="stylesheet" href="../Catalog/catalog.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap"></noscript>
+
+</head>
+<body>
+
+<!-- ===== ШАПКА ===== -->
+<header class="header">
+    <div class="header__container">
+        <!-- Левая часть - фиксированная ширина -->
+        <div class="header__left">
+            <a href="../helper/helper.html" class="header__link" data-page="help" title="Помощь">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                <span>Помощь</span>
+            </a>
+            <a href="#" class="header__link" id="callButton" title="Горячая линия">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+                </svg>
+                <span>Горячая линия</span>
+            </a>
+             <a href="../Account/account.html" class="header__link" id="profileButton" title="Личный кабинет">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+                <span>Личный кабинет</span>
+            </a>
+        </div>
+
+        <!-- Логотип по центру -->
+        <div class="header__center">
+            <a href="../mainpage/index.html" class="logo">
+                <img src="../mainpage/logo.png" alt="LSYSTEM" class="logo__image">
+                <span class="logo__text">LSYSTEM</span>
+            </a>
+        </div>
+
+        <!-- Правая часть - фиксированная ширина -->
+        <div class="header__right">
+            <a href="../mainpage/index.html#catalog" class="header__link header__link--active" data-page="catalog" title="Каталог">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="2" width="20" height="20" rx="2.18"/>
+                    <line x1="8" y1="2" x2="8" y2="22"/>
+                    <line x1="16" y1="2" x2="16" y2="22"/>
+                    <line x1="2" y1="8" x2="22" y2="8"/>
+                    <line x1="2" y1="16" x2="22" y2="16"/>
+                </svg>
+                <span>Каталог</span>
+            </a>
+            <a href="../Account/account.html" class="header__link" id="cartButton" title="Корзина">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="21" r="1"/>
+                    <circle cx="20" cy="21" r="1"/>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                </svg>
+                <span>Корзина</span>
+            </a>
+            <a href="partners.html" class="header__link" data-page="partners" title="Партнерам">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <span>Партнерам</span>
+            </a>
+        </div>
+    </div>
+</header>
+
+    <!-- ===== ПЛЕЙСХОЛДЕРЫ ДЛЯ ОСТАЛЬНЫХ КОМПОНЕНТОВ ===== -->
+    <div id="call-modal-placeholder"></div>
+    <div id="buy-modal-placeholder"></div>
+    <div id="requisites-modal-placeholder"></div>
+
+    <!-- ===== HERO-БЛОК ===== -->
+    <section class="hero" id="hero">
+        <!-- Софиты -->
+        <div class="hero__spotlights">
+            <div class="hero__spot"></div>
+            <div class="hero__spot"></div>
+            <div class="hero__spot"></div>
+            <div class="hero__spot"></div>
+            <div class="hero__spot"></div>
+            <div class="hero__side-spot"></div>
+            <div class="hero__side-spot"></div>
+            <div class="hero__floor-spot"></div>
+            <div class="hero__floor-spot"></div>
+            <div class="hero__floor-spot"></div>
+        </div>
+
+        <!-- Дальние мигающие софиты -->
+        <div class="hero__far-spotlights">
+            <div class="far-spot"></div>
+            <div class="far-spot"></div>
+            <div class="far-spot"></div>
+            <div class="far-spot"></div>
+            <div class="far-spot"></div>
+            <div class="far-spot"></div>
+            <div class="far-spot"></div>
+            <div class="far-spot"></div>
+            <div class="far-spot"></div>
+            <div class="far-spot"></div>
+        </div>
+
+        <!-- Пол -->
+        <div class="hero__floor">
+            <div class="hero__floor-inner"></div>
+        </div>
+        <div class="hero__floor-glow"></div>
+        <div class="hero__floor-shadow"></div>
+
+        <!-- Провода -->
+        <div class="hero__cables">
+            <div class="hero__cable-thick"></div>
+            <div class="hero__cable-thin"></div>
+        </div>
+
+        <!-- Дымка и эффекты -->
+        <div class="hero__haze"></div>
+        <div class="hero__metal"></div>
+        <div class="hero__vignette"></div>
+
+        <!-- Частицы -->
+        <div class="hero__particles">
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+        </div>
+
+        <!-- Контент -->
+        <div class="hero__content">
+            <!-- Неоновая вывеска -->
+            <div class="hero__neon">
+                <h1 class="hero__title">
+                    <span class="hero__line">
+                        <span class="hero__char" data-char="З">З</span>
+                        <span class="hero__char" data-char="В">В</span>
+                        <span class="hero__char" data-char="У">У</span>
+                        <span class="hero__char" data-char="К">К</span>
+                    </span>
+                    <span class="hero__line">
+                        <span class="hero__char" data-char="В">В</span>
+                        <span class="hero__char" data-char="Е">Е</span>
+                        <span class="hero__char" data-char="З">З</span>
+                        <span class="hero__char" data-char="Д">Д</span>
+                        <span class="hero__char" data-char="Е">Е</span>
+                    </span>
+                </h1>
+            </div>
+
+            <!-- Карточка товара с автолистанием -->
+            <div class="hero__card-wrapper">
+                <button class="hero__arrow hero__arrow--prev" id="prevCard" aria-label="Предыдущий товар">‹</button>
+                <div class="hero__card-container">
+                    <div class="hero__card-slider" id="cardSlider"></div>
+                </div>
+                <button class="hero__arrow hero__arrow--next" id="nextCard" aria-label="Следующий товар">›</button>
+            </div>
+
+            <!-- Индикаторы -->
+            <div class="hero__dots" id="dotsContainer"></div>
+
+            <!-- Кнопка в каталог -->
+            <a href="#catalog" class="hero__cta">
+                <span>Перейти в каталог</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                    <polyline points="12 5 19 12 12 19"/>
+                </svg>
+            </a>
+        </div>
+    </section>
+
+<!-- ===== КАТАЛОГ ===== -->
+    <section class="catalog" id="catalog">
+        <div class="catalog__container">
+            <h2 class="catalog__title">Каталог</h2>
+            <p class="catalog__demo-note">Демо-каталог: товары, цены и наличие приведены для примера.</p>
+
+            <!-- Категории -->
+            <div class="catalog__categories" id="categoriesContainer"></div>
+
+            <!-- Подкатегории -->
+            <div class="catalog__subcategories" id="subcategoriesContainer"></div>
+
+            <!-- Поиск и фильтры -->
+            <div class="catalog__filters-row">
+                <div class="catalog__search-wrapper">
+                    <input type="text" class="catalog__search" id="searchInput" placeholder="Поиск товаров..." autocomplete="off">
+                    <svg class="catalog__search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <button class="catalog__search-clear" id="searchClear" aria-label="Очистить поиск"><svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="../assets/icons.svg#icon-close"></use></svg></button>
+                </div>
+
+                <div class="catalog__filters">
+                    <div class="catalog__filter-group">
+                        <label class="catalog__filter-label">Цена</label>
+                        <div class="catalog__price-slider">
+                            <input type="range" min="0" max="500000" value="500000" class="catalog__slider" id="priceSlider">
+                            <span class="catalog__price-value" id="priceValue">500 000 ₽</span>
+                        </div>
+                    </div>
+                    <div class="catalog__filter-group">
+                        <label class="catalog__filter-label">Новинки</label>
+                        <label class="catalog__toggle">
+                            <input type="checkbox" id="newOnly">
+                            <span class="catalog__toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="catalog__filter-group">
+                        <label class="catalog__filter-label">В наличии</label>
+                        <label class="catalog__toggle">
+                            <input type="checkbox" id="inStockOnly" checked>
+                            <span class="catalog__toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Сетка товаров -->
+            <div class="catalog__grid" id="catalogGrid"></div>
+
+            <!-- Кнопка показать больше -->
+            <button class="catalog__load-more" id="loadMore">Показать больше</button>
+        </div>
+    </section>
+
+    <div id="cartModalPlaceholder"></div>
+
+    <!-- ===== ПОДВАЛ ===== -->
+    <div id="footer-placeholder"></div>
+
+    <!-- ===== ПОДКЛЮЧЕНИЕ СКРИПТОВ ===== -->
+
+    <!-- Локальные данные, состояние и компоненты -->
+    <script src="js/icons.js" defer></script>
+    <script src="js/demo-data.js" defer></script>
+    <script src="js/global-state.js" defer></script>
+    <script src="js/components.js" defer></script>
+    <script src="main.js" defer></script>
+
+</body>
+</html>

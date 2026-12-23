@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Партнерам — LSYSTEM</title>
+
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="../helper/helper.css">
+    <link rel="stylesheet" href="../Catalog/catalog.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===== СТИЛИ ДЛЯ СТРАНИЦЫ ПАРТНЁРАМ ===== */
+        .partners-page {
+            padding: 100px 20px 60px;
+            min-height: 100vh;
+            background: #0a0a0a;
+        }
+
+        .partners-container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* ===== ЗАГОЛОВОК ===== */
+        .partners-header {
+            text-align: center;
+            padding: 40px 0 50px;
+            position: relative;
+        }
+
+        .partners-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #d4b48c, transparent);
+        }
+
+        .partners-header h1 {
+            font-size: 48px;
+            font-weight: 900;
+            color: #f0ece6;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .partners-header h1 span {
+            color: #d4b48c;
+        }
+
+        .partners-header p {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.3);
+            font-weight: 300;
+        }
+
+        /* ===== СЕКЦИИ ===== */
+        .partners-section {
+            margin-bottom: 60px;
+        }
+
+        .partners-section__title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #d4b48c;
+            margin-bottom: 24px;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .partners-section__title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(212, 180, 140, 0.08);
+        }
+
+        /* ===== ВОЗМОЖНОСТИ ===== */
+        .opportunities-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .opportunities-text {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .opportunities-text h3 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #f0ece6;
+        }
+
+        .opportunities-text p {
+            font-size: 16px;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .opportunities-text ul {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .opportunities-text ul li {
+            padding-left: 28px;
+            position: relative;
+            font-size: 15px;
+            color: rgba(255, 255, 255, 0.5);
+            line-height: 1.5;
+        }
+
+        .opportunities-text ul li::before {
+            content: '✦';
+            position: absolute;
+            left: 0;
+            color: #d4b48c;
+            font-size: 16px;
+        }
+
+        .opportunities-image {
+            background: linear-gradient(145deg, #1a1a1a, #0f0f0f);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .opportunities-image svg {
+            width: 70%;
+            height: 70%;
+            opacity: 0.15;
+        }
+
+        .opportunities-image .badge {
+            position: absolute;
+            padding: 8px 20px;
+            border-radius: 30px;
+            background: rgba(212, 180, 140, 0.04);
+            border: 1px solid rgba(212, 180, 140, 0.06);
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .opportunities-image .badge:nth-child(2) {
+            top: 20px;
+            left: 20px;
+        }
+        .opportunities-image .badge:nth-child(3) {
+            bottom: 20px;
+            right: 20px;
+        }
+        .opportunities-image .badge:nth-child(4) {
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 18px;
+            padding: 12px 28px;
+            background: rgba(212, 180, 140, 0.02);
+        }
+
+        /* ===== ПРАЙС (из базы) ===== */
+        .price-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .price-card {
+            background: rgba(20, 20, 20, 0.6);
+            border-radius: 16px;
+            padding: 20px 18px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .price-card:hover {
+            border-color: rgba(212, 180, 140, 0.08);
+            transform: translateY(-4px);
+        }
+
+        .price-card .photo {
+            width: 100%;
+            aspect-ratio: 1/1;
+            background: #161616;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(145deg, #1e1e1e, #121212);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .price-card .photo .placeholder {
+            font-size: 48px;
+            opacity: 0.15;
+        }
+
+        .price-card .photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .price-card .photo .photo-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 4px 0;
+            background: rgba(0,0,0,0.5);
+            font-size: 10px;
+            color: rgba(255,255,255,0.15);
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .price-card .title {
+            font-weight: 600;
+            font-size: 16px;
+            color: #f0ece6;
+        }
+
+        .price-card .price {
+            font-weight: 700;
+            font-size: 20px;
+            color: #d4b48c;
+            margin-top: 4px;
+        }
+
+        .price-card .note {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.15);
+            margin-top: 4px;
+        }
+
+        .price-note {
+            text-align: center;
+            padding: 16px 0 8px;
+            font-size: 15px;
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .price-note strong {
+            color: #d4b48c;
+            font-weight: 600;
+        }
+
+        /* ===== УСЛОВИЯ СДЕЛКИ ===== */
+        .conditions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .condition-item {
+            background: rgba(20, 20, 20, 0.4);
+            border-radius: 14px;
+            padding: 18px 22px;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: all 0.3s;
+        }
+
+        .condition-item:hover {
+            background: rgba(20, 20, 20, 0.6);
+            border-color: rgba(212, 180, 140, 0.04);
+        }
+
+        .condition-item .icon {
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .condition-item .text {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.5);
+            line-height: 1.4;
+        }
+
+        .condition-item .text strong {
+            color: #f0ece6;
+            font-weight: 600;
+        }
+
+        /* ============================================
+           ФОРМА СВЯЗИ
+           ============================================ */
+        .contact-section {
+            background: linear-gradient(145deg, rgba(30, 28, 25, 0.8), rgba(15, 15, 15, 0.9));
+            border-radius: 24px;
+            padding: 48px 40px;
+            border: 1px solid rgba(212, 180, 140, 0.06);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .contact-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(212, 180, 140, 0.02), transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .contact-section__header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 6px;
+        }
+
+        .contact-section__header .icon {
+            font-size: 32px;
+        }
+
+        .contact-section__title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #f0ece6;
+            letter-spacing: 0.5px;
+        }
+
+        .contact-section__title span {
+            color: #d4b48c;
+        }
+
+        .contact-section__sub {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.3);
+            margin-bottom: 24px;
+        }
+
+        .contact-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            max-width: 700px;
+        }
+
+        .contact-form .field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .contact-form .field label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #f0ece6;
+            letter-spacing: 0.3px;
+            margin-bottom: 2px;
+        }
+
+        .contact-form .field input,
+        .contact-form .field textarea {
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, 0.02);
+            color: #f0ece6;
+            font-size: 16px;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.3s;
+            width: 100%;
+        }
+
+        .contact-form .field input:focus,
+        .contact-form .field textarea:focus {
+            outline: none;
+            border-color: rgba(212, 180, 140, 0.15);
+        }
+
+        .contact-form .field input::placeholder,
+        .contact-form .field textarea::placeholder {
+            color: rgba(255, 255, 255, 0.12);
+        }
+
+        .contact-form .field--full {
+            grid-column: 1 / -1;
+        }
+
+        .contact-form .field--phone input {
+            border-color: rgba(212, 180, 140, 0.08);
+            font-size: 18px;
+            font-weight: 600;
+            color: #f0ece6;
+        }
+
+        .contact-form .field--phone input:focus {
+            border-color: rgba(212, 180, 140, 0.2);
+        }
+
+        .contact-form .submit-btn {
+            grid-column: 1 / -1;
+            padding: 16px 32px;
+            border-radius: 40px;
+            border: none;
+            background: #d4b48c;
+            color: #0a0a0a;
+            font-size: 18px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .contact-form .submit-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 30px rgba(212, 180, 140, 0.15);
+        }
+
+        .contact-form .submit-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* ============================================
+           КАНАЛЫ СВЯЗИ (без email)
+           ============================================ */
+        .contact-channels {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .contact-channels__label {
+            display: block;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.15);
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .contact-channels__list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .channel-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 22px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .channel-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .channel-btn:hover::before {
+            left: 100%;
+        }
+
+        .channel-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+        }
+
+        .channel-btn:active {
+            transform: scale(0.95);
+        }
+
+        .channel-btn__icon {
+            font-size: 18px;
+        }
+
+        .channel-btn__name {
+            font-weight: 600;
+        }
+
+        .channel-btn__badge {
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 2px 10px;
+            border-radius: 30px;
+            opacity: 0.6;
+            font-weight: 400;
+        }
+
+        /* ——— Telegram ——— */
+        .channel-btn--tg {
+            background: rgba(50, 150, 255, 0.12);
+            color: #66ccff;
+            border: 1px solid rgba(50, 150, 255, 0.15);
+        }
+
+        .channel-btn--tg:hover {
+            background: rgba(50, 150, 255, 0.2);
+            border-color: rgba(50, 150, 255, 0.3);
+            box-shadow: 0 8px 30px rgba(50, 150, 255, 0.15);
+        }
+
+        .channel-btn--tg .channel-btn__badge {
+            background: rgba(50, 150, 255, 0.08);
+            color: #66ccff;
+        }
+
+        /* ——— WhatsApp ——— */
+        .channel-btn--wa {
+            background: rgba(50, 200, 80, 0.12);
+            color: #66dd88;
+            border: 1px solid rgba(50, 200, 80, 0.15);
+        }
+
+        .channel-btn--wa:hover {
+            background: rgba(50, 200, 80, 0.2);
+            border-color: rgba(50, 200, 80, 0.3);
+            box-shadow: 0 8px 30px rgba(50, 200, 80, 0.15);
+        }
+
+        .channel-btn--wa .channel-btn__badge {
+            background: rgba(50, 200, 80, 0.08);
+            color: #66dd88;
+        }
+
+        /* ——— Телефон (открывает модалку) ——— */
+        .channel-btn--phone {
+            background: rgba(255, 46, 28, 0.08);
+            color: #ff4a3a;
+            border: 1px solid rgba(255, 46, 28, 0.1);
+            cursor: pointer;
+        }
+
+        .channel-btn--phone:hover {
+            background: rgba(255, 46, 28, 0.15);
+            border-color: rgba(255, 46, 28, 0.2);
+            box-shadow: 0 8px 30px rgba(255, 46, 28, 0.1);
+        }
+
+        .channel-btn--phone .channel-btn__badge {
+            background: rgba(255, 46, 28, 0.06);
+            color: #ff4a3a;
+        }
+
+        /* ===== АДАПТИВ ===== */
+        @media (max-width: 1024px) {
+            .opportunities-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .opportunities-image {
+                min-height: 200px;
+                padding: 24px;
+            }
+            .partners-header h1 {
+                font-size: 36px;
+            }
+            .contact-form {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .partners-page {
+                padding: 80px 16px 40px;
+            }
+            .partners-header h1 {
+                font-size: 28px;
+            }
+            .partners-header p {
+                font-size: 15px;
+            }
+            .partners-section__title {
+                font-size: 22px;
+            }
+            .price-grid {
+                grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+                gap: 12px;
+            }
+            .conditions-grid {
+                grid-template-columns: 1fr;
+            }
+            .contact-section {
+                padding: 28px 20px;
+            }
+            .contact-section__title {
+                font-size: 22px;
+            }
+            .contact-form {
+                grid-template-columns: 1fr;
+            }
+            .contact-form .field--full {
+                grid-column: 1;
+            }
+            .contact-form .submit-btn {
+                grid-column: 1;
+            }
+            .portfolio-grid {
+                grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            }
+            .opportunities-image .badge:nth-child(4) {
+                font-size: 14px;
+                padding: 8px 18px;
+            }
+            .contact-channels__list {
+                flex-direction: column;
+                gap: 8px;
+            }
+            .channel-btn {
+                justify-content: center;
+                padding: 14px 20px;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .price-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+            .price-card {
+                padding: 14px 12px;
+            }
+            .price-card .price {
+                font-size: 17px;
+            }
+            .partners-header h1 {
+                font-size: 24px;
+            }
+            .opportunities-text ul li {
+                font-size: 14px;
+            }
+            .contact-section {
+                padding: 20px 16px;
+            }
+            .contact-section__title {
+                font-size: 19px;
+            }
+            .contact-form .field input,
+            .contact-form .field textarea {
+                font-size: 14px;
+                padding: 12px 14px;
+            }
+            .contact-form .submit-btn {
+                font-size: 16px;
+                padding: 14px 24px;
+            }
+            .channel-btn {
+                font-size: 13px;
+                padding: 12px 16px;
+            }
+            .channel-btn__icon {
+                font-size: 16px;
+            }
+            .channel-btn__badge {
+                font-size: 8px;
+                padding: 1px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== ШАПКА ===== -->
+<header class="header">
+    <div class="header__container">
+        <!-- Левая часть - фиксированная ширина -->
+        <div class="header__left">
+            <a href="../helper/helper.html" class="header__link" data-page="help" title="Помощь">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                <span>Помощь</span>
+            </a>
+            <a href="#" class="header__link" id="callButton" title="Горячая линия">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+                </svg>
+                <span>Горячая линия</span>
+            </a>
+             <a href="../Account/account.html" class="header__link" id="profileButton" title="Личный кабинет">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+                <span>Личный кабинет</span>
+            </a>
+        </div>
+
+        <!-- Логотип по центру -->
+        <div class="header__center">
+            <a href="../mainpage/index.html" class="logo">
+                <img src="../mainpage/logo.png" alt="LSYSTEM" class="logo__image">
+                <span class="logo__text">LSYSTEM</span>
+            </a>
+        </div>
+
+        <!-- Правая часть - фиксированная ширина -->
+        <div class="header__right">
+            <a href="../mainpage/index.html#catalog" class="header__link header__link--active" data-page="catalog" title="Каталог">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="2" width="20" height="20" rx="2.18"/>
+                    <line x1="8" y1="2" x2="8" y2="22"/>
+                    <line x1="16" y1="2" x2="16" y2="22"/>
+                    <line x1="2" y1="8" x2="22" y2="8"/>
+                    <line x1="2" y1="16" x2="22" y2="16"/>
+                </svg>
+                <span>Каталог</span>
+            </a>
+            <a href="../Account/account.html" class="header__link" id="cartButton" title="Корзина">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="21" r="1"/>
+                    <circle cx="20" cy="21" r="1"/>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                </svg>
+                <span>Корзина</span>
+            </a>
+            <a href="partners.html" class="header__link" data-page="partners" title="Партнерам">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <span>Партнерам</span>
+            </a>
+        </div>
+    </div>
+</header>
+
+    <!-- ===== ПЛЕЙСХОЛДЕРЫ ДЛЯ КОМПОНЕНТОВ ===== -->
+    <div id="call-modal-placeholder"></div>
+    <div id="buy-modal-placeholder"></div>
+    <div id="requisites-modal-placeholder"></div>
+    <div id="cartModalPlaceholder"></div>
+
+    <!-- ===== СТРАНИЦА ПАРТНЁРАМ ===== -->
+    <main class="partners-page">
+        <div class="partners-container">
+
+            <!-- ===== ЗАГОЛОВОК ===== -->
+            <div class="partners-header">
+                <h1>Партнёрам <span>LSYSTEM</span></h1>
+                <p>Каталог и оптовые условия для дилеров. Цены, наличие и сроки уточняются при заявке.</p>
+            </div>
+
+            <!-- ===== 1. ВОЗМОЖНОСТИ ===== -->
+            <section class="partners-section">
+                <h2 class="partners-section__title"><svg class="icon-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="../assets/icons.svg#icon-store"></use></svg> Для дилеров</h2>
+                <div class="opportunities-grid">
+                    <div class="opportunities-text">
+                        <h3>Порядок работы</h3>
+                        <p>Оставьте запрос, чтобы получить актуальный каталог и обсудить оптовые условия.</p>
+                        <ul>
+                            <li>Выберите модели из каталога</li>
+                            <li>Уточните цену и наличие</li>
+                            <li>Согласуйте объём и сроки поставки</li>
+                            <li>Получите счёт и документы</li>
+                        </ul>
+                    </div>
+                    <div class="opportunities-image">
+                        <svg viewBox="0 0 200 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="20" y="30" width="160" height="90" rx="10" stroke="#d4b48c" stroke-width="1.5" opacity="0.15"/>
+                            <circle cx="70" cy="75" r="25" stroke="#d4b48c" stroke-width="1.5" opacity="0.12"/>
+                            <circle cx="130" cy="75" r="25" stroke="#d4b48c" stroke-width="1.5" opacity="0.12"/>
+                            <path d="M30 50 L60 50 M140 50 L170 50" stroke="#d4b48c" stroke-width="1.5" opacity="0.08"/>
+                            <path d="M30 70 L60 70 M140 70 L170 70" stroke="#d4b48c" stroke-width="1.5" opacity="0.08"/>
+                            <path d="M30 90 L60 90 M140 90 L170 90" stroke="#d4b48c" stroke-width="1.5" opacity="0.08"/>
+                            <circle cx="100" cy="75" r="8" stroke="#d4b48c" stroke-width="1.5" opacity="0.06"/>
+                        </svg>
+                        <span class="badge"><svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="../assets/icons.svg#icon-store"></use></svg> Оптовые условия</span>
+                        <span class="badge"><svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="../assets/icons.svg#icon-truck"></use></svg> Условия поставки</span>
+                        <span class="badge"><svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="../assets/icons.svg#icon-headphones"></use></svg> Акустика LSYSTEM</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== 2. ПРАЙС (из базы данных) ===== -->
+            <section class="partners-section" id="partners-price">
+                <h2 class="partners-section__title"><svg class="icon-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="../assets/icons.svg#icon-clipboard"></use></svg> Прайс-лист</h2>
+                <div class="price-grid" id="priceGrid">
+                    <!-- Загружается из JS -->
+                    <div style="grid-column:1/-1; text-align:center; padding:40px; color:rgba(255,255,255,0.15);">
+                        <svg class="icon-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="../assets/icons.svg#icon-clock"></use></svg> Загрузка товаров...
+                    </div>
+                </div>
+                <div class="price-note">
+                    <svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="../assets/icons.svg#icon-info"></use></svg>
+                    <strong>Демо-данные:</strong> цены и наличие приведены для примера.
+                </div>
+            </section>
+
+            <!-- ===== 3. УСЛОВИЯ СДЕЛКИ ===== -->
+            <section class="partners-section">
+                <h2 class="partners-section__title"><svg class="icon-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="../assets/icons.svg#icon-clipboard"></use></svg> Пример условий</h2>
+                <p class="price-note">Демо-текст. Фактические условия согласуются при оформлении заявки.</p>
+                <div class="conditions-grid">
+                    <div class="condition-item">
+                        <span class="icon"><svg class="icon-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="../assets/icons.svg#icon-package"></use></svg></span>
+                        <span class="text"><strong>Объём заказа</strong><br>Согласуется по списку товаров</span>
+                    </div>
+                    <div class="condition-item">
+                        <span class="icon"><svg class="icon-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="../assets/icons.svg#icon-calendar"></use></svg></span>
+                        <span class="text"><strong>Срок поставки</strong><br>Уточняется при подтверждении наличия</span>
+                    </div>
+                    <div class="condition-item">
+                        <span class="icon"><svg class="icon-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="../assets/icons.svg#icon-wallet"></use></svg></span>
+                        <span class="text"><strong>Оплата</strong><br>Условия фиксируются в счёте и договоре</span>
+                    </div>
+                    <div class="condition-item">
+                        <span class="icon"><svg class="icon-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="../assets/icons.svg#icon-refresh"></use></svg></span>
+                        <span class="text"><strong>Гарантия</strong><br>По документам производителя</span>
+                    </div>
+                    <div class="condition-item">
+                        <span class="icon"><svg class="icon-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="../assets/icons.svg#icon-truck"></use></svg></span>
+                        <span class="text"><strong>Доставка</strong><br>Способ и стоимость согласуются отдельно</span>
+                    </div>
+                    <div class="condition-item">
+                        <span class="icon"><svg class="icon-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="../assets/icons.svg#icon-file"></use></svg></span>
+                        <span class="text"><strong>Документы</strong><br>Состав зависит от условий сделки</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== 4. ФОРМА СВЯЗИ ===== -->
+            <section class="partners-section">
+                <div class="contact-section">
+                    <div class="contact-section__header">
+                        <span class="icon"><svg class="icon-svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="../assets/icons.svg#icon-phone"></use></svg></span>
+                        <h2 class="contact-section__title">Контакты</h2>
+                    </div>
+                    <p class="contact-section__sub">Оставьте контакты и укажите интересующие модели.</p>
+                    <p class="price-note">Демо-форма: данные не отправляются и не сохраняются.</p>
+
+                    <form class="contact-form" id="partnerForm">
+                        <div class="field field--full field--phone">
+                            <label><svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="../assets/icons.svg#icon-phone"></use></svg> Номер телефона *</label>
+                            <input type="tel" id="partnerPhone" placeholder="+7 (___) ___-__-__" required>
+                        </div>
+                        <div class="field">
+                            <label><svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="../assets/icons.svg#icon-user"></use></svg> Имя</label>
+                            <input type="text" id="partnerName" placeholder="Имя">
+                        </div>
+                        <div class="field">
+                            <label><svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="../assets/icons.svg#icon-building"></use></svg> Компания</label>
+                            <input type="text" id="partnerCompany" placeholder="Название компании">
+                        </div>
+                        <div class="field field--full">
+                            <label><svg class="icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="../assets/icons.svg#icon-message"></use></svg> Комментарий</label>
+                            <textarea id="partnerComment" rows="3" placeholder="Дополнительная информация..."></textarea>
+                        </div>
+                        <button type="submit" class="submit-btn">
+                            <svg class="icon-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="../assets/icons.svg#icon-file"></use></svg>
+                            Запросить условия
+                        </button>
+                    </form>
+
+                    <!-- ===== КАНАЛЫ СВЯЗИ (без email) ===== -->
+                    <div class="contact-channels">
+                        <span class="contact-channels__label">Связаться напрямую:</span>
+                        <div class="contact-channels__list">
+                            <a href="https://t.me/lsystem_support" target="_blank" class="channel-btn channel-btn--tg">
+                                <span class="channel-btn__icon"><svg class="icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="../assets/icons.svg#icon-send"></use></svg></span>
+                                <span class="channel-btn__name">Telegram</span>
+                            </a>
+                            <a href="https://wa.me/78005553535" target="_blank" class="channel-btn channel-btn--wa">
+                                <span class="channel-btn__icon"><svg class="icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="../assets/icons.svg#icon-message"></use></svg></span>
+                                <span class="channel-btn__name">WhatsApp</span>
+                            </a>
+                            <button class="channel-btn channel-btn--phone" id="callButtonPartner">
+                                <span class="channel-btn__icon"><svg class="icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><use href="../assets/icons.svg#icon-phone"></use></svg></span>
+                                <span class="channel-btn__name">Позвонить</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ===== ПОДВАЛ ===== -->
+    <div id="footer-placeholder"></div>
+
+    <!-- ===== СКРИПТЫ ===== -->
+    <script src="js/icons.js"></script>
+    <script src="js/demo-data.js"></script>
+    <script src="js/global-state.js"></script>
+    <script src="js/components.js"></script>
+    <script src="main.js"></script>
+
+    <script>
+        // ============================================
+        // ЗАГРУЗКА ТОВАРОВ ДЛЯ ПРАЙСА
+        // ============================================
+        async function loadPriceProducts() {
+            const grid = document.getElementById('priceGrid');
+            if (!grid) return;
+
+            try {
+                // Ждём, пока LSYSTEM загрузится
+                let attempts = 0;
+                while (!window.LSYSTEM && attempts < 20) {
+                    await new Promise(resolve => setTimeout(resolve, 200));
+                    attempts++;
+                }
+
+                const L = window.LSYSTEM;
+                if (!L) {
+                    grid.innerHTML = `
+                        <div style="grid-column:1/-1; text-align:center; padding:40px; color:rgba(255,255,255,0.15);">
+                             Не удалось загрузить товары
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Получаем товары (первые 4 для отображения)
+                const products = L.getProducts();
+                const displayProducts = products.slice(0, 4);
+
+                if (displayProducts.length === 0) {
+                    grid.innerHTML = `
+                        <div style="grid-column:1/-1; text-align:center; padding:40px; color:rgba(255,255,255,0.15);">
+                            Товары временно недоступны
+                        </div>
+                    `;
+                    return;
+                }
+
+                grid.innerHTML = '';
+                displayProducts.forEach(product => {
+                    const card = document.createElement('div');
+                    card.className = 'price-card';
+                    card.innerHTML = `
+                        <div class="photo">
+                            <div class="placeholder"></div>
+                            <div class="photo-label">Фото товара</div>
+                        </div>
+                        <div class="title">${product.title}</div>
+                        <div class="price">${product.priceFormatted || new Intl.NumberFormat('ru-RU').format(product.price) + ' ₽'}</div>
+                        <div class="note">розничная цена</div>
+                    `;
+                    grid.appendChild(card);
+                });
+
+            } catch (e) {
+                console.error('Ошибка загрузки товаров:', e);
+                grid.innerHTML = `
+                    <div style="grid-column:1/-1; text-align:center; padding:40px; color:rgba(255,255,255,0.15);">
+                         Ошибка загрузки товаров
+                    </div>
+                `;
+            }
+        }
+
+        // ============================================
+        // КНОПКА "ПОЗВОНИТЬ" — ОТКРЫВАЕТ МОДАЛКУ
+        // ============================================
+        document.getElementById('callButtonPartner')?.addEventListener('click', function() {
+            if (typeof window.openCallModal === 'function') {
+                window.openCallModal();
+            } else if (typeof window.openCallModalExternal === 'function') {
+                window.openCallModalExternal();
+            } else {
+                // Фолбэк
+                const modal = document.getElementById('callModal');
+                if (modal) {
+                    modal.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                }
+            }
+        });
+
+        // ============================================
+        // ОБРАБОТКА ФОРМЫ
+        // ============================================
+        document.getElementById('partnerForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const phone = document.getElementById('partnerPhone')?.value.trim();
+
+            if (!phone) {
+                alert('Пожалуйста, введите номер телефона');
+                return;
+            }
+
+            alert('Демо-режим: данные формы не отправлены и не сохранены. Для связи используйте контакты ниже.');
+            this.reset();
+        });
+
+        // Маска для телефона
+        document.getElementById('partnerPhone')?.addEventListener('input', function() {
+            let value = this.value.replace(/\D/g, '');
+            if (value.length > 11) value = value.slice(0, 11);
+            let formatted = '';
+            if (value.length > 0) {
+                formatted = '+7';
+                if (value.length > 1) {
+                    formatted += ' (' + value.slice(1, 4);
+                }
+                if (value.length > 4) {
+                    formatted += ') ' + value.slice(4, 7);
+                }
+                if (value.length > 7) {
+                    formatted += '-' + value.slice(7, 9);
+                }
+                if (value.length > 9) {
+                    formatted += '-' + value.slice(9, 11);
+                }
+            }
+            this.value = formatted;
+        });
+
+        // ============================================
+        // ЗАПУСК ЗАГРУЗКИ ТОВАРОВ
+        // ============================================
+        // Ждём загрузку страницы и LSYSTEM
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', loadPriceProducts);
+        } else {
+            loadPriceProducts();
+        }
+
+        // Также подписываемся на обновление данных
+        if (window.LSYSTEM) {
+            window.LSYSTEM.onUpdate(() => {
+                loadPriceProducts();
+            });
+        }
+
+    </script>
+
+</body>
+</html>

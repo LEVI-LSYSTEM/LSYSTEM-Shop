@@ -1,0 +1,390 @@
+/* ============================================
+   helper.css — Стили для страницы помощи
+   ============================================ */
+
+.helper-page {
+    padding: 100px 20px 40px;
+    min-height: 100vh;
+    background: #0a0a0a;
+}
+
+.helper-container {
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+/* ===== ЗАГОЛОВОК ===== */
+.helper-header {
+    margin-bottom: 40px;
+}
+
+.helper-title {
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 700;
+    color: #d4b48c;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+}
+
+.helper-subtitle {
+    font-size: 18px;
+    color: rgba(255, 255, 255, 0.4);
+    font-weight: 300;
+    letter-spacing: 0.3px;
+    max-width: 600px;
+}
+
+/* ===== ЛЕЙАУТ (выравнивание по высоте) ===== */
+.helper-layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 30px;
+    align-items: stretch;
+}
+
+/* ===== САЙДБАР ===== */
+.helper-sidebar {
+    background: rgba(20, 20, 20, 0.6);
+    backdrop-filter: blur(8px);
+    border-radius: 24px;
+    padding: 24px 20px;
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3);
+    position: sticky;
+    top: 90px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+    min-height: 500px;
+}
+
+.helper-sidebar::-webkit-scrollbar {
+    width: 3px;
+}
+.helper-sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+.helper-sidebar::-webkit-scrollbar-thumb {
+    background: rgba(212, 180, 140, 0.15);
+    border-radius: 4px;
+}
+
+/* ===== ПОИСК ===== */
+.helper-search-wrapper {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.helper-search {
+    width: 100%;
+    padding: 12px 16px 12px 44px;
+    border-radius: 14px;
+    border: 1px solid rgba(212, 180, 140, 0.08);
+    background: rgba(0, 0, 0, 0.4);
+    color: #fff;
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.helper-search::placeholder {
+    color: rgba(255, 255, 255, 0.2);
+}
+
+.helper-search:focus {
+    outline: none;
+    border-color: rgba(212, 180, 140, 0.2);
+    box-shadow: 0 0 20px rgba(212, 180, 140, 0.03);
+}
+
+.helper-search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(255, 255, 255, 0.15);
+    pointer-events: none;
+}
+
+/* ===== КАТЕГОРИИ ===== */
+.helper-nav {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.helper-categories {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.helper-categories li {
+    padding: 10px 14px;
+    border-radius: 12px;
+    color: rgba(255, 255, 255, 0.4);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 14px;
+    font-weight: 400;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid transparent;
+}
+
+.helper-categories li:hover {
+    background: rgba(212, 180, 140, 0.04);
+    color: #d4b48c;
+}
+
+.helper-categories li.active {
+    background: rgba(212, 180, 140, 0.06);
+    color: #d4b48c;
+    border-color: rgba(212, 180, 140, 0.06);
+}
+
+/* ===== МАРКЕТПЛЕЙСЫ (вместо поддержки) ===== */
+.helper-marketplace {
+    flex-shrink: 0;
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.03);
+    text-align: center;
+}
+
+.helper-marketplace-icon {
+    font-size: 28px;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.helper-marketplace-text {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.3);
+    margin-bottom: 10px;
+    line-height: 1.5;
+}
+
+.helper-marketplace-links {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.helper-marketplace-link {
+    padding: 4px 14px;
+    border-radius: 30px;
+    border: 1px solid rgba(212, 180, 140, 0.06);
+    color: rgba(212, 180, 140, 0.4);
+    font-size: 13px;
+    text-decoration: none;
+    transition: all 0.25s;
+}
+
+.helper-marketplace-link:hover {
+    border-color: rgba(212, 180, 140, 0.15);
+    color: #d4b48c;
+    background: rgba(212, 180, 140, 0.03);
+}
+
+/* ===== ОТВЕТЫ ===== */
+.helper-answers {
+    background: rgba(20, 20, 20, 0.6);
+    backdrop-filter: blur(8px);
+    border-radius: 24px;
+    padding: 30px 32px;
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3);
+    min-height: 500px;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s;
+}
+
+.helper-answers-content {
+    flex: 1;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.helper-answers-title {
+    font-size: 26px;
+    font-weight: 600;
+    color: #f0ece6;
+    margin-bottom: 12px;
+    letter-spacing: 0.5px;
+}
+
+.helper-answers-text {
+    font-size: 16px;
+    line-height: 1.8;
+    color: rgba(255, 255, 255, 0.6);
+    margin-bottom: 24px;
+}
+
+/* ============================================
+   ДЕТАЛИ ОТВЕТА
+   ============================================ */
+.helper-answers-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+}
+
+.helper-answers-detail {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 14px;
+    padding: 14px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.02);
+    transition: all 0.3s;
+}
+
+.helper-answers-detail:hover {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(212, 180, 140, 0.06);
+}
+
+.helper-answers-detail-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #d4b48c;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 4px;
+}
+
+.helper-answers-detail-value {
+    font-size: 16px;
+    font-weight: 500;
+    color: #f0ece6;
+    letter-spacing: 0.3px;
+}
+
+/* ===== СТИЛИ ДЛЯ ЛОАДЕРА ===== */
+.loading-categories {
+    color: rgba(255, 255, 255, 0.2) !important;
+    cursor: default !important;
+    padding: 12px 14px !important;
+    font-size: 14px !important;
+}
+
+.no-categories {
+    color: rgba(255, 255, 255, 0.2) !important;
+    cursor: default !important;
+    padding: 12px 14px !important;
+    font-size: 14px !important;
+}
+
+/* ============================================
+   АДАПТИВ
+   ============================================ */
+@media (max-width: 1024px) {
+    .helper-layout {
+        grid-template-columns: 280px 1fr;
+        gap: 20px;
+    }
+}
+
+@media (max-width: 768px) {
+    .helper-page {
+        padding: 80px 16px 30px;
+    }
+
+    .helper-layout {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        align-items: start;
+    }
+
+    .helper-sidebar {
+        position: relative;
+        top: 0;
+        max-height: none;
+        min-height: auto;
+        padding: 18px 16px;
+    }
+
+    .helper-answers {
+        padding: 24px 18px;
+        min-height: 250px;
+    }
+
+    .helper-answers-title {
+        font-size: 22px;
+    }
+
+    .helper-answers-details {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .helper-title {
+        font-size: 28px;
+    }
+
+    .helper-subtitle {
+        font-size: 15px;
+    }
+
+    .helper-marketplace-links {
+        gap: 8px;
+    }
+
+    .helper-marketplace-link {
+        font-size: 12px;
+        padding: 3px 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .helper-answers-details {
+        grid-template-columns: 1fr;
+    }
+
+    .helper-sidebar {
+        padding: 14px 12px;
+    }
+
+    .helper-categories li {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+
+    .helper-answers {
+        padding: 18px 14px;
+    }
+
+    .helper-answers-title {
+        font-size: 19px;
+    }
+
+    .helper-answers-text {
+        font-size: 14px;
+    }
+
+    .helper-answers-detail-label {
+        font-size: 11px;
+    }
+
+    .helper-answers-detail-value {
+        font-size: 14px;
+    }
+
+    .helper-marketplace-text {
+        font-size: 13px;
+    }
+}
